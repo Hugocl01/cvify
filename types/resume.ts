@@ -1,0 +1,77 @@
+export interface PersonalInfo {
+  fullName: string
+  jobTitle: string
+  email: string
+  phone: string
+  location: string
+  website: string
+  linkedin: string
+  photo: string | null
+}
+
+export interface Experience {
+  id: string
+  company: string
+  position: string
+  startDate: string
+  endDate: string
+  description: string
+}
+
+export interface Education {
+  id: string
+  institution: string
+  degree: string
+  startDate: string
+  endDate: string
+  description: string
+}
+
+export interface Language {
+  id: string
+  name: string
+  level: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'Nativo'
+}
+
+export interface Certification {
+  id: string
+  name: string
+  issuer: string
+  date: string
+  url: string
+}
+
+export interface Project {
+  id: string
+  name: string
+  description: string
+  url: string
+  technologies: string[]
+}
+
+export type SectionType = 'experience' | 'education' | 'skills' | 'languages' | 'certifications' | 'projects'
+
+export interface ResumeData {
+  personalInfo: PersonalInfo
+  experiences: Experience[]
+  education: Education[]
+  skills: string[]
+  languages: Language[]
+  certifications: Certification[]
+  projects: Project[]
+  sectionOrder: SectionType[]
+}
+
+export type TemplateType = 'modern' | 'classic' | 'linkedin' | 'minimal' | 'executive' | 'compact' | 'creative' | 'timeline' | 'professional' | 'elegant' | 'editorial' | 'developer' | 'infographic' | 'duotone'
+
+export type FontFamily = 'sans' | 'serif' | 'mono' | 'editorial' | 'rounded' | 'display'
+
+export interface ResumeSettings {
+  template: TemplateType
+  primaryColor: string
+  fontFamily: FontFamily
+  /** Percentage scale applied to the base font sizes, e.g. 100 = default */
+  fontScale: number
+  /** CSS line-height multiplier */
+  lineHeight: number
+}
