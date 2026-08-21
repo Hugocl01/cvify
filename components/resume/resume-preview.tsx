@@ -19,29 +19,28 @@ function formatDate(dateString: string): string {
   return date.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })
 }
 
+export const FONT_FAMILY_STACKS: Record<ResumeSettings['fontFamily'], string> = {
+  sans: 'Inter, system-ui, sans-serif',
+  serif: 'Lora, Georgia, serif',
+  mono: '"IBM Plex Mono", ui-monospace, monospace',
+  editorial: '"Playfair Display", Georgia, serif',
+  rounded: 'Quicksand, system-ui, sans-serif',
+  display: 'Outfit, system-ui, sans-serif',
+}
+
+const BASE_FONT_SIZES = { base: 12, heading: 20, subheading: 14 }
+
 function getTypographyStyles(settings: ResumeSettings) {
-  const fontFamilies = {
-    sans: 'system-ui, -apple-system, sans-serif',
-    serif: 'Georgia, Cambria, serif',
-    mono: 'ui-monospace, SFMono-Regular, monospace',
-  }
-
-  const fontSizes = {
-    small: { base: '11px', heading: '18px', subheading: '13px' },
-    medium: { base: '12px', heading: '20px', subheading: '14px' },
-    large: { base: '13px', heading: '22px', subheading: '15px' },
-  }
-
-  const lineHeights = {
-    compact: 1.3,
-    normal: 1.5,
-    relaxed: 1.7,
-  }
+  const scale = settings.fontScale / 100
 
   return {
-    fontFamily: fontFamilies[settings.fontFamily],
-    fontSize: fontSizes[settings.fontSize],
-    lineHeight: lineHeights[settings.lineSpacing],
+    fontFamily: FONT_FAMILY_STACKS[settings.fontFamily],
+    fontSize: {
+      base: `${(BASE_FONT_SIZES.base * scale).toFixed(1)}px`,
+      heading: `${(BASE_FONT_SIZES.heading * scale).toFixed(1)}px`,
+      subheading: `${(BASE_FONT_SIZES.subheading * scale).toFixed(1)}px`,
+    },
+    lineHeight: settings.lineHeight,
   }
 }
 
@@ -1719,6 +1718,1048 @@ function DuotoneTemplate({ data, settings }: ResumePreviewProps) {
   )
 }
 
+// ATS Basico — single column, no color, no icons/tables/graphics: maximum parser compatibility
+function ATSBasicTemplate({ data, settings }: ResumePreviewProps) {
+  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const typo = getTypographyStyles(settings)
+
+  const sectionHeader = (title: string) => (
+    <h2 className="text-xs font-bold uppercase tracking-wide text-black border-b border-black pb-1 mb-2">{title}</h2>
+  )
+
+  const renderSection = (section: SectionType) => {
+    switch (section) {
+      case 'experience':
+        if (experiences.length === 0) return null
+        return (
+          <div key={section} className="mb-4">
+            {sectionHeader('Experiencia')}
+            <div className="space-y-3">
+              {experiences.map((exp) => (
+                <div key={exp.id}>
+                  <p className="font-bold text-black">{exp.position || 'Cargo'} - {exp.company || 'Empresa'}</p>
+                  <p className="text-black">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</p>
+                  {exp.description && <p className="text-black mt-1">{exp.description}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'education':
+        if (education.length === 0) return null
+        return (
+          <div key={section} className="mb-4">
+            {sectionHeader('Educacion')}
+            <div className="space-y-2">
+              {education.map((edu) => (
+                <div key={edu.id}>
+                  <p className="font-bold text-black">{edu.degree || 'Titulo'} - {edu.institution || 'Institucion'}</p>
+                  <p className="text-black">{formatDate(edu.startDate)} - {edu.endDate ? formatDate(edu.endDate) : 'Presente'}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'skills':
+        if (skills.length === 0) return null
+        return (
+          <div key={section} className="mb-4">
+            {sectionHeader('Habilidades')}
+            <p className="text-black">{skills.join(', ')}</p>
+          </div>
+        )
+      case 'languages':
+        if (languages.length === 0) return null
+        return (
+          <div key={section} className="mb-4">
+            {sectionHeader('Idiomas')}
+            <p className="text-black">{languages.map((l) => `${l.name} (${l.level})`).join(', ')}</p>
+          </div>
+        )
+      case 'certifications':
+        if (certifications.length === 0) return null
+        return (
+          <div key={section} className="mb-4">
+            {sectionHeader('Certificaciones')}
+            <div className="space-y-1">
+              {certifications.map((cert) => (
+                <p key={cert.id} className="text-black">
+                  {cert.name} - {cert.issuer}{cert.date && `, ${formatDate(cert.date)}`}
+                </p>
+              ))}
+            </div>
+          </div>
+        )
+      case 'projects':
+        if (projects.length === 0) return null
+        return (
+          <div key={section} className="mb-4">
+            {sectionHeader('Proyectos')}
+            <div className="space-y-2">
+              {projects.map((proj) => (
+                <div key={proj.id}>
+                  <p className="font-bold text-black">{proj.name}</p>
+                  {proj.description && <p className="text-black">{proj.description}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      default:
+        return null
+    }
+  }
+
+  return (
+    <div
+      className="p-8 bg-white h-full text-black"
+      style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight, fontSize: typo.fontSize.base }}
+    >
+      <div className="mb-4">
+        <h1 className="font-bold text-black" style={{ fontSize: typo.fontSize.heading }}>
+          {personalInfo.fullName || 'Tu Nombre'}
+        </h1>
+        <p className="text-black" style={{ fontSize: typo.fontSize.subheading }}>{personalInfo.jobTitle || 'Tu Cargo'}</p>
+        <p className="text-black mt-1">
+          {[personalInfo.email, personalInfo.phone, personalInfo.location, personalInfo.linkedin]
+            .filter(Boolean)
+            .join(' | ')}
+        </p>
+      </div>
+      {sectionOrder.map(renderSection)}
+    </div>
+  )
+}
+
+// ATS Plus — same parser-safe single column as ATS Basico, with primaryColor limited to the name and one rule
+function ATSPlusTemplate({ data, settings }: ResumePreviewProps) {
+  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const primaryColor = settings.primaryColor
+  const typo = getTypographyStyles(settings)
+
+  const sectionHeader = (title: string) => (
+    <h2 className="text-xs font-bold uppercase tracking-wide text-gray-900 mb-2">{title}</h2>
+  )
+
+  const renderSection = (section: SectionType) => {
+    switch (section) {
+      case 'experience':
+        if (experiences.length === 0) return null
+        return (
+          <div key={section} className="mb-4">
+            {sectionHeader('Experiencia')}
+            <div className="space-y-3">
+              {experiences.map((exp) => (
+                <div key={exp.id}>
+                  <p className="font-bold text-gray-900">{exp.position || 'Cargo'} - {exp.company || 'Empresa'}</p>
+                  <p className="text-gray-500">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</p>
+                  {exp.description && <p className="text-gray-700 mt-1">{exp.description}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'education':
+        if (education.length === 0) return null
+        return (
+          <div key={section} className="mb-4">
+            {sectionHeader('Educacion')}
+            <div className="space-y-2">
+              {education.map((edu) => (
+                <div key={edu.id}>
+                  <p className="font-bold text-gray-900">{edu.degree || 'Titulo'} - {edu.institution || 'Institucion'}</p>
+                  <p className="text-gray-500">{formatDate(edu.startDate)} - {edu.endDate ? formatDate(edu.endDate) : 'Presente'}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'skills':
+        if (skills.length === 0) return null
+        return (
+          <div key={section} className="mb-4">
+            {sectionHeader('Habilidades')}
+            <p className="text-gray-700">{skills.join(', ')}</p>
+          </div>
+        )
+      case 'languages':
+        if (languages.length === 0) return null
+        return (
+          <div key={section} className="mb-4">
+            {sectionHeader('Idiomas')}
+            <p className="text-gray-700">{languages.map((l) => `${l.name} (${l.level})`).join(', ')}</p>
+          </div>
+        )
+      case 'certifications':
+        if (certifications.length === 0) return null
+        return (
+          <div key={section} className="mb-4">
+            {sectionHeader('Certificaciones')}
+            <div className="space-y-1">
+              {certifications.map((cert) => (
+                <p key={cert.id} className="text-gray-700">
+                  {cert.name} - {cert.issuer}{cert.date && `, ${formatDate(cert.date)}`}
+                </p>
+              ))}
+            </div>
+          </div>
+        )
+      case 'projects':
+        if (projects.length === 0) return null
+        return (
+          <div key={section} className="mb-4">
+            {sectionHeader('Proyectos')}
+            <div className="space-y-2">
+              {projects.map((proj) => (
+                <div key={proj.id}>
+                  <p className="font-bold text-gray-900">{proj.name}</p>
+                  {proj.description && <p className="text-gray-700">{proj.description}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      default:
+        return null
+    }
+  }
+
+  return (
+    <div
+      className="p-8 bg-white h-full"
+      style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight, fontSize: typo.fontSize.base }}
+    >
+      <div className="mb-4 pb-3" style={{ borderBottom: `2px solid ${primaryColor}` }}>
+        <h1 className="font-bold" style={{ fontSize: typo.fontSize.heading, color: primaryColor }}>
+          {personalInfo.fullName || 'Tu Nombre'}
+        </h1>
+        <p className="text-gray-700" style={{ fontSize: typo.fontSize.subheading }}>{personalInfo.jobTitle || 'Tu Cargo'}</p>
+        <p className="text-gray-500 mt-1">
+          {[personalInfo.email, personalInfo.phone, personalInfo.location, personalInfo.linkedin]
+            .filter(Boolean)
+            .join(' | ')}
+        </p>
+      </div>
+      {sectionOrder.map(renderSection)}
+    </div>
+  )
+}
+
+// Monocromo — pure black and white, ignores primaryColor entirely; conservative for banca/gobierno/derecho
+function MonochromeTemplate({ data, settings }: ResumePreviewProps) {
+  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const typo = getTypographyStyles(settings)
+
+  const sectionHeader = (title: string) => (
+    <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 mb-2">{title}</h2>
+  )
+
+  const renderSection = (section: SectionType) => {
+    switch (section) {
+      case 'experience':
+        if (experiences.length === 0) return null
+        return (
+          <div key={section} className="mb-5">
+            {sectionHeader('Experiencia')}
+            <div className="space-y-3">
+              {experiences.map((exp) => (
+                <div key={exp.id} className="flex justify-between items-baseline gap-3">
+                  <div>
+                    <p className="font-semibold text-gray-900">{exp.position || 'Cargo'}</p>
+                    <p className="text-gray-600 italic">{exp.company || 'Empresa'}</p>
+                    {exp.description && <p className="text-gray-500 mt-1 max-w-md">{exp.description}</p>}
+                  </div>
+                  <span className="text-gray-400 shrink-0">
+                    {formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'education':
+        if (education.length === 0) return null
+        return (
+          <div key={section} className="mb-5">
+            {sectionHeader('Educacion')}
+            <div className="space-y-2">
+              {education.map((edu) => (
+                <div key={edu.id} className="flex justify-between items-baseline gap-3">
+                  <div>
+                    <p className="font-semibold text-gray-900">{edu.degree || 'Titulo'}</p>
+                    <p className="text-gray-600 italic">{edu.institution || 'Institucion'}</p>
+                  </div>
+                  <span className="text-gray-400 shrink-0">{formatDate(edu.endDate) || formatDate(edu.startDate)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'skills':
+        if (skills.length === 0) return null
+        return (
+          <div key={section} className="mb-5">
+            {sectionHeader('Habilidades')}
+            <p className="text-gray-700">{skills.join(' · ')}</p>
+          </div>
+        )
+      case 'languages':
+        if (languages.length === 0) return null
+        return (
+          <div key={section} className="mb-5">
+            {sectionHeader('Idiomas')}
+            {renderLanguages(languages, '#111827', 'list')}
+          </div>
+        )
+      case 'certifications':
+        if (certifications.length === 0) return null
+        return (
+          <div key={section} className="mb-5">
+            {sectionHeader('Certificaciones')}
+            {renderCertifications(certifications, '#111827')}
+          </div>
+        )
+      case 'projects':
+        if (projects.length === 0) return null
+        return (
+          <div key={section} className="mb-5">
+            {sectionHeader('Proyectos')}
+            <div className="space-y-2">
+              {projects.map((proj) => (
+                <div key={proj.id}>
+                  <p className="font-semibold text-gray-900">{proj.name}</p>
+                  {proj.description && <p className="text-gray-500">{proj.description}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      default:
+        return null
+    }
+  }
+
+  return (
+    <div className="p-10 bg-white h-full" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight, fontSize: typo.fontSize.base }}>
+      <div className="text-center mb-6 pb-4 border-b border-gray-300">
+        <h1 className="font-semibold text-gray-900" style={{ fontSize: typo.fontSize.heading }}>
+          {personalInfo.fullName || 'Tu Nombre'}
+        </h1>
+        <p className="text-gray-500 uppercase tracking-[0.2em] mt-1" style={{ fontSize: typo.fontSize.subheading }}>
+          {personalInfo.jobTitle || 'Tu Cargo'}
+        </p>
+        <p className="text-gray-400 mt-2">
+          {[personalInfo.email, personalInfo.phone, personalInfo.location].filter(Boolean).join('   ·   ')}
+        </p>
+      </div>
+      {sectionOrder.map(renderSection)}
+    </div>
+  )
+}
+
+// ATS Compacto — single column, ATS-safe, denser spacing for senior profiles with a lot of experience
+function ATSCompactTemplate({ data, settings }: ResumePreviewProps) {
+  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const primaryColor = settings.primaryColor
+  const typo = getTypographyStyles(settings)
+
+  const sectionHeader = (title: string) => (
+    <h2 className="text-[11px] font-bold uppercase tracking-wide mb-1.5" style={{ color: primaryColor }}>{title}</h2>
+  )
+
+  const renderSection = (section: SectionType) => {
+    switch (section) {
+      case 'experience':
+        if (experiences.length === 0) return null
+        return (
+          <div key={section} className="mb-2.5">
+            {sectionHeader('Experiencia')}
+            <div className="space-y-1.5">
+              {experiences.map((exp) => (
+                <div key={exp.id}>
+                  <p className="font-bold text-gray-900">
+                    {exp.position || 'Cargo'} - {exp.company || 'Empresa'}
+                    <span className="font-normal text-gray-500"> ({formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'})</span>
+                  </p>
+                  {exp.description && <p className="text-gray-600">{exp.description}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'education':
+        if (education.length === 0) return null
+        return (
+          <div key={section} className="mb-2.5">
+            {sectionHeader('Educacion')}
+            <div className="space-y-1">
+              {education.map((edu) => (
+                <p key={edu.id} className="text-gray-900">
+                  <span className="font-bold">{edu.degree || 'Titulo'}</span> - {edu.institution || 'Institucion'}
+                  <span className="text-gray-500"> ({formatDate(edu.endDate) || formatDate(edu.startDate)})</span>
+                </p>
+              ))}
+            </div>
+          </div>
+        )
+      case 'skills':
+        if (skills.length === 0) return null
+        return (
+          <div key={section} className="mb-2.5">
+            {sectionHeader('Habilidades')}
+            <p className="text-gray-700">{skills.join(', ')}</p>
+          </div>
+        )
+      case 'languages':
+        if (languages.length === 0) return null
+        return (
+          <div key={section} className="mb-2.5">
+            {sectionHeader('Idiomas')}
+            <p className="text-gray-700">{languages.map((l) => `${l.name} (${l.level})`).join(', ')}</p>
+          </div>
+        )
+      case 'certifications':
+        if (certifications.length === 0) return null
+        return (
+          <div key={section} className="mb-2.5">
+            {sectionHeader('Certificaciones')}
+            <p className="text-gray-700">{certifications.map((c) => `${c.name} - ${c.issuer}`).join('; ')}</p>
+          </div>
+        )
+      case 'projects':
+        if (projects.length === 0) return null
+        return (
+          <div key={section} className="mb-2.5">
+            {sectionHeader('Proyectos')}
+            <div className="space-y-1">
+              {projects.map((proj) => (
+                <p key={proj.id} className="text-gray-700">
+                  <span className="font-bold text-gray-900">{proj.name}</span>
+                  {proj.description && ` - ${proj.description}`}
+                </p>
+              ))}
+            </div>
+          </div>
+        )
+      default:
+        return null
+    }
+  }
+
+  return (
+    <div
+      className="p-6 bg-white h-full"
+      style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight, fontSize: typo.fontSize.base }}
+    >
+      <div className="mb-3">
+        <h1 className="font-bold text-gray-900" style={{ fontSize: typo.fontSize.heading }}>
+          {personalInfo.fullName || 'Tu Nombre'}
+        </h1>
+        <p className="text-gray-600">
+          {personalInfo.jobTitle || 'Tu Cargo'} — {[personalInfo.email, personalInfo.phone, personalInfo.location].filter(Boolean).join(' | ')}
+        </p>
+      </div>
+      {sectionOrder.map(renderSection)}
+    </div>
+  )
+}
+
+// Suizo — strict grid, dates in a fixed column, thick color bar; structure over decoration
+function SwissTemplate({ data, settings }: ResumePreviewProps) {
+  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const primaryColor = settings.primaryColor
+  const typo = getTypographyStyles(settings)
+
+  const sectionHeader = (title: string) => (
+    <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-gray-400 mb-3">{title}</h2>
+  )
+
+  const renderSection = (section: SectionType) => {
+    switch (section) {
+      case 'experience':
+        if (experiences.length === 0) return null
+        return (
+          <div key={section} className="mb-6">
+            {sectionHeader('Experiencia')}
+            <div className="space-y-4">
+              {experiences.map((exp) => (
+                <div key={exp.id} className="grid grid-cols-[90px_1fr] gap-4">
+                  <span className="text-gray-400">
+                    {formatDate(exp.startDate)}—{exp.endDate ? formatDate(exp.endDate) : 'Presente'}
+                  </span>
+                  <div>
+                    <p className="font-semibold text-gray-900">{exp.position || 'Cargo'}</p>
+                    <p className="text-gray-600">{exp.company || 'Empresa'}</p>
+                    {exp.description && <p className="text-gray-500 mt-1">{exp.description}</p>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'education':
+        if (education.length === 0) return null
+        return (
+          <div key={section} className="mb-6">
+            {sectionHeader('Educacion')}
+            <div className="space-y-3">
+              {education.map((edu) => (
+                <div key={edu.id} className="grid grid-cols-[90px_1fr] gap-4">
+                  <span className="text-gray-400">{formatDate(edu.endDate) || formatDate(edu.startDate)}</span>
+                  <div>
+                    <p className="font-semibold text-gray-900">{edu.degree || 'Titulo'}</p>
+                    <p className="text-gray-600">{edu.institution || 'Institucion'}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'skills':
+        if (skills.length === 0) return null
+        return (
+          <div key={section} className="mb-6">
+            {sectionHeader('Habilidades')}
+            <p className="text-gray-700">{skills.join(' · ')}</p>
+          </div>
+        )
+      case 'languages':
+        if (languages.length === 0) return null
+        return (
+          <div key={section} className="mb-6">
+            {sectionHeader('Idiomas')}
+            {renderLanguages(languages, primaryColor)}
+          </div>
+        )
+      case 'certifications':
+        if (certifications.length === 0) return null
+        return (
+          <div key={section} className="mb-6">
+            {sectionHeader('Certificaciones')}
+            {renderCertifications(certifications, primaryColor)}
+          </div>
+        )
+      case 'projects':
+        if (projects.length === 0) return null
+        return (
+          <div key={section} className="mb-6">
+            {sectionHeader('Proyectos')}
+            {renderProjects(projects, primaryColor)}
+          </div>
+        )
+      default:
+        return null
+    }
+  }
+
+  return (
+    <div className="p-9 bg-white h-full" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight, fontSize: typo.fontSize.base }}>
+      <div className="grid grid-cols-[1fr_auto] items-end gap-4">
+        <h1 className="font-bold text-gray-900 uppercase tracking-tight" style={{ fontSize: typo.fontSize.heading }}>
+          {personalInfo.fullName || 'Tu Nombre'}
+        </h1>
+        <div className="text-right text-gray-500">
+          {personalInfo.email && <p>{personalInfo.email}</p>}
+          {personalInfo.phone && <p>{personalInfo.phone}</p>}
+        </div>
+      </div>
+      <p className="text-gray-600 mb-3" style={{ fontSize: typo.fontSize.subheading }}>{personalInfo.jobTitle || 'Tu Cargo'}</p>
+      <div className="h-1 w-full mb-6" style={{ backgroundColor: primaryColor }} />
+      {sectionOrder.map(renderSection)}
+    </div>
+  )
+}
+
+// Sidebar Oscuro — sidebar is always dark neutral, never tinted by primaryColor (unlike Moderno)
+function DarkSidebarTemplate({ data, settings }: ResumePreviewProps) {
+  const { personalInfo, experiences, education, skills, languages, certifications, projects } = data
+  const primaryColor = settings.primaryColor
+  const typo = getTypographyStyles(settings)
+
+  return (
+    <div className="h-full flex bg-white" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
+      <div className="w-1/3 bg-gray-900 text-white p-5">
+        {personalInfo.photo && (
+          <div className="w-20 h-20 rounded-full overflow-hidden mx-auto mb-4 border-2" style={{ borderColor: primaryColor }}>
+            <img src={personalInfo.photo} alt="Profile" className="w-full h-full object-cover" />
+          </div>
+        )}
+        <div className="space-y-4 text-xs">
+          <div>
+            <h3 className="font-bold uppercase tracking-wider mb-2" style={{ color: primaryColor }}>Contacto</h3>
+            <div className="space-y-1 text-gray-300">
+              {personalInfo.email && <p>{personalInfo.email}</p>}
+              {personalInfo.phone && <p>{personalInfo.phone}</p>}
+              {personalInfo.location && <p>{personalInfo.location}</p>}
+            </div>
+          </div>
+          {skills.length > 0 && (
+            <div>
+              <h3 className="font-bold uppercase tracking-wider mb-2" style={{ color: primaryColor }}>Habilidades</h3>
+              <div className="flex flex-wrap gap-1">
+                {skills.map((skill) => (
+                  <span key={skill} className="px-2 py-0.5 rounded bg-white/10 text-gray-200">{skill}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          {languages.length > 0 && (
+            <div>
+              <h3 className="font-bold uppercase tracking-wider mb-2" style={{ color: primaryColor }}>Idiomas</h3>
+              <div className="space-y-1 text-gray-300">
+                {languages.map((lang) => (
+                  <p key={lang.id}>{lang.name} - {lang.level}</p>
+                ))}
+              </div>
+            </div>
+          )}
+          {certifications.length > 0 && (
+            <div>
+              <h3 className="font-bold uppercase tracking-wider mb-2" style={{ color: primaryColor }}>Certificaciones</h3>
+              <div className="space-y-2 text-gray-300">
+                {certifications.map((cert) => (
+                  <div key={cert.id}>
+                    <p className="font-medium text-gray-100">{cert.name}</p>
+                    <p className="text-gray-400">{cert.issuer}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="flex-1 p-6">
+        <h1 className="text-xl font-bold text-gray-900">{personalInfo.fullName || 'Tu Nombre'}</h1>
+        <p className="text-sm mb-4" style={{ color: primaryColor }}>{personalInfo.jobTitle || 'Tu Cargo'}</p>
+
+        {experiences.length > 0 && (
+          <div className="mb-5">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-3 pb-1 border-b">Experiencia</h2>
+            <div className="space-y-3 text-xs">
+              {experiences.map((exp) => (
+                <div key={exp.id}>
+                  <div className="flex justify-between items-baseline">
+                    <h3 className="font-semibold text-gray-900">{exp.position}</h3>
+                    <span className="text-gray-400">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
+                  </div>
+                  <p style={{ color: primaryColor }}>{exp.company}</p>
+                  {exp.description && <p className="text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {education.length > 0 && (
+          <div className="mb-5">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-3 pb-1 border-b">Educacion</h2>
+            <div className="space-y-2 text-xs">
+              {education.map((edu) => (
+                <div key={edu.id}>
+                  <div className="flex justify-between items-baseline">
+                    <h3 className="font-semibold text-gray-900">{edu.degree}</h3>
+                    <span className="text-gray-400">{formatDate(edu.endDate) || formatDate(edu.startDate)}</span>
+                  </div>
+                  <p style={{ color: primaryColor }}>{edu.institution}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {projects.length > 0 && (
+          <div>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-3 pb-1 border-b">Proyectos</h2>
+            {renderProjects(projects, primaryColor)}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// Banner Fotografico — full-width photo header for roles where a personal image matters
+function PhotoBannerTemplate({ data, settings }: ResumePreviewProps) {
+  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const primaryColor = settings.primaryColor
+  const typo = getTypographyStyles(settings)
+
+  const renderSection = (section: SectionType) => {
+    switch (section) {
+      case 'experience':
+        if (experiences.length === 0) return null
+        return (
+          <div key={section} className="mb-5">
+            <h2 className="text-sm font-bold text-gray-900 mb-3 pb-1 border-b">Experiencia</h2>
+            <div className="space-y-3 text-xs">
+              {experiences.map((exp) => (
+                <div key={exp.id}>
+                  <div className="flex justify-between items-baseline">
+                    <h3 className="font-semibold text-gray-900">{exp.position || 'Cargo'}</h3>
+                    <span className="text-gray-400">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
+                  </div>
+                  <p style={{ color: primaryColor }}>{exp.company || 'Empresa'}</p>
+                  {exp.description && <p className="text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'education':
+        if (education.length === 0) return null
+        return (
+          <div key={section} className="mb-5">
+            <h2 className="text-sm font-bold text-gray-900 mb-3 pb-1 border-b">Educacion</h2>
+            <div className="space-y-2 text-xs">
+              {education.map((edu) => (
+                <div key={edu.id} className="flex justify-between items-baseline">
+                  <div>
+                    <span className="font-semibold text-gray-900">{edu.degree || 'Titulo'}</span>
+                    <span className="text-gray-500"> — {edu.institution || 'Institucion'}</span>
+                  </div>
+                  <span className="text-gray-400 shrink-0">{formatDate(edu.endDate) || formatDate(edu.startDate)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'skills':
+        if (skills.length === 0) return null
+        return (
+          <div key={section} className="mb-5">
+            <h2 className="text-sm font-bold text-gray-900 mb-3">Habilidades</h2>
+            <div className="flex flex-wrap gap-1.5">
+              {skills.map((skill) => (
+                <span key={skill} className="px-2 py-0.5 text-xs rounded" style={{ backgroundColor: primaryColor + '15', color: primaryColor }}>{skill}</span>
+              ))}
+            </div>
+          </div>
+        )
+      case 'languages':
+        if (languages.length === 0) return null
+        return (
+          <div key={section} className="mb-5">
+            <h2 className="text-sm font-bold text-gray-900 mb-3">Idiomas</h2>
+            {renderLanguages(languages, primaryColor)}
+          </div>
+        )
+      case 'certifications':
+        if (certifications.length === 0) return null
+        return (
+          <div key={section} className="mb-5">
+            <h2 className="text-sm font-bold text-gray-900 mb-3">Certificaciones</h2>
+            {renderCertifications(certifications, primaryColor)}
+          </div>
+        )
+      case 'projects':
+        if (projects.length === 0) return null
+        return (
+          <div key={section} className="mb-5">
+            <h2 className="text-sm font-bold text-gray-900 mb-3">Proyectos</h2>
+            {renderProjects(projects, primaryColor)}
+          </div>
+        )
+      default:
+        return null
+    }
+  }
+
+  return (
+    <div className="bg-white h-full" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
+      <div className="relative h-40 overflow-hidden" style={{ backgroundColor: primaryColor }}>
+        {personalInfo.photo && (
+          <img src={personalInfo.photo} alt="Portada" className="w-full h-full object-cover" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+          <h1 className="text-2xl font-bold">{personalInfo.fullName || 'Tu Nombre'}</h1>
+          <p className="opacity-90" style={{ fontSize: typo.fontSize.subheading }}>{personalInfo.jobTitle || 'Tu Cargo'}</p>
+        </div>
+      </div>
+      <div className="p-6">
+        <div className="flex flex-wrap gap-3 mb-5 text-xs text-gray-500">
+          {personalInfo.email && <span>{personalInfo.email}</span>}
+          {personalInfo.phone && <span>{personalInfo.phone}</span>}
+          {personalInfo.location && <span>{personalInfo.location}</span>}
+        </div>
+        {sectionOrder.map(renderSection)}
+      </div>
+    </div>
+  )
+}
+
+// Columnas Editoriales — body flows in real CSS columns, newspaper-style
+function EditorialColumnsTemplate({ data, settings }: ResumePreviewProps) {
+  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const primaryColor = settings.primaryColor
+  const typo = getTypographyStyles(settings)
+
+  const sectionHeader = (title: string) => (
+    <h2 className="text-xs font-bold uppercase tracking-wide mb-2" style={{ color: primaryColor }}>{title}</h2>
+  )
+
+  const renderSection = (section: SectionType) => {
+    switch (section) {
+      case 'experience':
+        if (experiences.length === 0) return null
+        return (
+          <div key={section} className="break-inside-avoid mb-4">
+            {sectionHeader('Experiencia')}
+            <div className="space-y-3">
+              {experiences.map((exp) => (
+                <div key={exp.id} className="break-inside-avoid">
+                  <p className="font-semibold text-gray-900">{exp.position || 'Cargo'}</p>
+                  <p className="text-gray-600">
+                    {exp.company || 'Empresa'} · {formatDate(exp.startDate)}–{exp.endDate ? formatDate(exp.endDate) : 'Presente'}
+                  </p>
+                  {exp.description && <p className="text-gray-500 mt-1">{exp.description}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'education':
+        if (education.length === 0) return null
+        return (
+          <div key={section} className="break-inside-avoid mb-4">
+            {sectionHeader('Educacion')}
+            <div className="space-y-2">
+              {education.map((edu) => (
+                <div key={edu.id} className="break-inside-avoid">
+                  <p className="font-semibold text-gray-900">{edu.degree || 'Titulo'}</p>
+                  <p className="text-gray-600">{edu.institution || 'Institucion'}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      case 'skills':
+        if (skills.length === 0) return null
+        return (
+          <div key={section} className="break-inside-avoid mb-4">
+            {sectionHeader('Habilidades')}
+            <p className="text-gray-600">{skills.join(', ')}</p>
+          </div>
+        )
+      case 'languages':
+        if (languages.length === 0) return null
+        return (
+          <div key={section} className="break-inside-avoid mb-4">
+            {sectionHeader('Idiomas')}
+            <p className="text-gray-600">{languages.map((l) => `${l.name} (${l.level})`).join(', ')}</p>
+          </div>
+        )
+      case 'certifications':
+        if (certifications.length === 0) return null
+        return (
+          <div key={section} className="break-inside-avoid mb-4">
+            {sectionHeader('Certificaciones')}
+            {renderCertifications(certifications, primaryColor)}
+          </div>
+        )
+      case 'projects':
+        if (projects.length === 0) return null
+        return (
+          <div key={section} className="break-inside-avoid mb-4">
+            {sectionHeader('Proyectos')}
+            {renderProjects(projects, primaryColor)}
+          </div>
+        )
+      default:
+        return null
+    }
+  }
+
+  return (
+    <div className="p-8 bg-white h-full" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight, fontSize: typo.fontSize.base }}>
+      <div className="text-center mb-6 pb-4 border-b-2" style={{ borderColor: primaryColor }}>
+        <h1 className="font-bold text-gray-900" style={{ fontSize: typo.fontSize.heading }}>{personalInfo.fullName || 'Tu Nombre'}</h1>
+        <p className="text-gray-600 mt-1" style={{ fontSize: typo.fontSize.subheading }}>{personalInfo.jobTitle || 'Tu Cargo'}</p>
+        <p className="text-gray-400 mt-2">
+          {[personalInfo.email, personalInfo.phone, personalInfo.location].filter(Boolean).join('  ·  ')}
+        </p>
+      </div>
+      <div className="columns-2 gap-8">{sectionOrder.map(renderSection)}</div>
+    </div>
+  )
+}
+
+// Timeline Oscuro — dark variant of the Timeline template
+function DarkTimelineTemplate({ data, settings }: ResumePreviewProps) {
+  const { personalInfo, experiences, education, skills, languages } = data
+  const primaryColor = settings.primaryColor
+  const typo = getTypographyStyles(settings)
+
+  return (
+    <div className="p-8 bg-gray-950 h-full text-gray-300" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
+      <div className="mb-6">
+        <h1 className="text-xl font-bold text-white">{personalInfo.fullName || 'Tu Nombre'}</h1>
+        <p style={{ color: primaryColor }}>{personalInfo.jobTitle || 'Tu Cargo'}</p>
+        <div className="flex flex-wrap gap-3 mt-2 text-xs text-gray-500">
+          {personalInfo.email && <span>{personalInfo.email}</span>}
+          {personalInfo.phone && <span>{personalInfo.phone}</span>}
+          {personalInfo.location && <span>{personalInfo.location}</span>}
+        </div>
+      </div>
+
+      <div className="relative">
+        <div className="absolute left-2 top-0 bottom-0 w-0.5" style={{ backgroundColor: primaryColor + '40' }} />
+
+        {experiences.length > 0 && (
+          <div className="mb-6">
+            <h2 className="text-sm font-bold text-white mb-3 pl-6">Experiencia</h2>
+            <div className="space-y-4">
+              {experiences.map((exp) => (
+                <div key={exp.id} className="relative pl-6">
+                  <div className="absolute left-0 top-1 w-4 h-4 rounded-full border-2 bg-gray-950" style={{ borderColor: primaryColor }} />
+                  <div className="text-xs">
+                    <div className="flex justify-between items-baseline">
+                      <h3 className="font-semibold text-gray-100">{exp.position}</h3>
+                      <span className="text-gray-500">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
+                    </div>
+                    <p style={{ color: primaryColor }}>{exp.company}</p>
+                    {exp.description && <p className="text-gray-400 mt-1 leading-relaxed">{exp.description}</p>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {education.length > 0 && (
+          <div className="mb-6">
+            <h2 className="text-sm font-bold text-white mb-3 pl-6">Educacion</h2>
+            <div className="space-y-4">
+              {education.map((edu) => (
+                <div key={edu.id} className="relative pl-6">
+                  <div className="absolute left-0 top-1 w-4 h-4 rounded-full border-2 bg-gray-950" style={{ borderColor: primaryColor }} />
+                  <div className="text-xs">
+                    <h3 className="font-semibold text-gray-100">{edu.degree}</h3>
+                    <p style={{ color: primaryColor }}>{edu.institution}</p>
+                    <p className="text-gray-500">{formatDate(edu.startDate)} - {edu.endDate ? formatDate(edu.endDate) : 'Presente'}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 mt-4">
+        {skills.length > 0 && (
+          <div>
+            <h2 className="text-sm font-bold text-white mb-2">Habilidades</h2>
+            <div className="flex flex-wrap gap-1">
+              {skills.map((skill) => (
+                <span key={skill} className="px-2 py-0.5 text-xs rounded bg-white/10 text-gray-200">{skill}</span>
+              ))}
+            </div>
+          </div>
+        )}
+        {languages.length > 0 && (
+          <div>
+            <h2 className="text-sm font-bold text-white mb-2">Idiomas</h2>
+            <div className="space-y-1 text-xs text-gray-300">
+              {languages.map((lang) => (
+                <p key={lang.id}>{lang.name} - {lang.level}</p>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// Portafolio — gives projects the most visual weight, for devs/diseñadores with a strong portfolio
+function PortfolioTemplate({ data, settings }: ResumePreviewProps) {
+  const { personalInfo, experiences, education, skills, languages, projects } = data
+  const primaryColor = settings.primaryColor
+  const typo = getTypographyStyles(settings)
+
+  return (
+    <div className="p-8 bg-white h-full" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
+      <div className="mb-6">
+        <h1 className="font-bold text-gray-900" style={{ fontSize: typo.fontSize.heading }}>{personalInfo.fullName || 'Tu Nombre'}</h1>
+        <p style={{ color: primaryColor, fontSize: typo.fontSize.subheading }}>{personalInfo.jobTitle || 'Tu Cargo'}</p>
+        <div className="flex flex-wrap gap-3 mt-2 text-xs text-gray-500">
+          {personalInfo.email && <span>{personalInfo.email}</span>}
+          {personalInfo.website && <span>{personalInfo.website.replace(/^https?:\/\//, '')}</span>}
+          {personalInfo.location && <span>{personalInfo.location}</span>}
+        </div>
+      </div>
+
+      {projects.length > 0 && (
+        <div className="mb-6">
+          <h2 className="text-sm font-bold text-gray-900 mb-3">Proyectos Destacados</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {projects.map((proj) => (
+              <div key={proj.id} className="p-3 rounded-lg border" style={{ borderColor: primaryColor + '40' }}>
+                <div className="flex items-center gap-2">
+                  <p className="font-semibold text-sm text-gray-900">{proj.name}</p>
+                  {proj.url && <Globe className="w-3 h-3 text-gray-400" />}
+                </div>
+                {proj.description && <p className="text-xs text-gray-500 mt-1">{proj.description}</p>}
+                {proj.technologies.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {proj.technologies.map((tech) => (
+                      <span key={tech} className="px-1.5 py-0.5 rounded text-[10px]" style={{ backgroundColor: primaryColor + '15', color: primaryColor }}>
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {experiences.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-sm font-bold text-gray-900 mb-3 pb-1 border-b">Experiencia</h2>
+          <div className="space-y-3 text-xs">
+            {experiences.map((exp) => (
+              <div key={exp.id}>
+                <div className="flex justify-between items-baseline">
+                  <h3 className="font-semibold text-gray-900">{exp.position}</h3>
+                  <span className="text-gray-400">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
+                </div>
+                <p style={{ color: primaryColor }}>{exp.company}</p>
+                {exp.description && <p className="text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-4">
+        {education.length > 0 && (
+          <div>
+            <h2 className="text-sm font-bold text-gray-900 mb-2">Educacion</h2>
+            <div className="space-y-1 text-xs text-gray-600">
+              {education.map((edu) => (
+                <p key={edu.id}>{edu.degree} — {edu.institution}</p>
+              ))}
+            </div>
+          </div>
+        )}
+        {skills.length > 0 && (
+          <div>
+            <h2 className="text-sm font-bold text-gray-900 mb-2">Habilidades</h2>
+            <div className="flex flex-wrap gap-1">
+              {skills.map((skill) => (
+                <span key={skill} className="px-2 py-0.5 text-xs rounded" style={{ backgroundColor: primaryColor + '15', color: primaryColor }}>{skill}</span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 const templateComponents = {
   linkedin: LinkedInTemplate,
   minimal: MinimalTemplate,
@@ -1734,6 +2775,16 @@ const templateComponents = {
   developer: DeveloperTemplate,
   infographic: InfographicTemplate,
   duotone: DuotoneTemplate,
+  'ats-basic': ATSBasicTemplate,
+  'ats-plus': ATSPlusTemplate,
+  monochrome: MonochromeTemplate,
+  'ats-compact': ATSCompactTemplate,
+  swiss: SwissTemplate,
+  'dark-sidebar': DarkSidebarTemplate,
+  'photo-banner': PhotoBannerTemplate,
+  'editorial-columns': EditorialColumnsTemplate,
+  'dark-timeline': DarkTimelineTemplate,
+  portfolio: PortfolioTemplate,
 }
 
 export function ResumePreview({ data, settings }: ResumePreviewProps) {

@@ -62,7 +62,10 @@ export interface ResumeData {
   sectionOrder: SectionType[]
 }
 
-export type TemplateType = 'modern' | 'classic' | 'linkedin' | 'minimal' | 'executive' | 'compact' | 'creative' | 'timeline' | 'professional' | 'elegant' | 'editorial' | 'developer' | 'infographic' | 'duotone'
+export type TemplateType =
+  | 'modern' | 'classic' | 'linkedin' | 'minimal' | 'executive' | 'compact' | 'creative' | 'timeline' | 'professional' | 'elegant'
+  | 'editorial' | 'developer' | 'infographic' | 'duotone'
+  | 'ats-basic' | 'ats-plus' | 'monochrome' | 'ats-compact' | 'swiss' | 'dark-sidebar' | 'photo-banner' | 'editorial-columns' | 'dark-timeline' | 'portfolio'
 
 export type FontFamily = 'sans' | 'serif' | 'mono' | 'editorial' | 'rounded' | 'display'
 
@@ -74,4 +77,12 @@ export interface ResumeSettings {
   fontScale: number
   /** CSS line-height multiplier */
   lineHeight: number
+}
+
+export interface ResumeDocument {
+  id: string
+  name: string
+  data: ResumeData
+  settings: ResumeSettings
+  updatedAt: number
 }

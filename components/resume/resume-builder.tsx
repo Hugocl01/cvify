@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, Wand2, ChevronUp, ChevronDown } from 'lucide-react'
+import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, Wand2, ChevronUp, ChevronDown, FileText, Plus, Copy, Pencil, Trash2, Check } from 'lucide-react'
 import { useResumeStore } from '@/hooks/use-resume-store'
 import { useIsMobile } from '@/components/ui/use-mobile'
 import {
@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Spinner } from '@/components/ui/spinner'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +25,21 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { PersonalInfoForm } from './personal-info-form'
 import { ExperienceForm } from './experience-form'
 import { EducationForm } from './education-form'
@@ -49,10 +65,20 @@ export function ResumeBuilder() {
   const isMobile = useIsMobile()
   const [draggedSectionIndex, setDraggedSectionIndex] = useState<number | null>(null)
   const [confirmSampleOpen, setConfirmSampleOpen] = useState(false)
+  const [renameOpen, setRenameOpen] = useState(false)
+  const [renameValue, setRenameValue] = useState('')
+  const [deleteDocOpen, setDeleteDocOpen] = useState(false)
   const {
     data,
     settings,
     isLoaded,
+    documents,
+    activeId,
+    switchDocument,
+    createDocument,
+    duplicateDocument,
+    renameDocument,
+    deleteDocument,
     loadSample,
     updatePersonalInfo,
     addExperience,
@@ -79,6 +105,7 @@ export function ResumeBuilder() {
   } = useResumeStore()
 
   const isResumeEmpty = data.personalInfo.fullName.trim() === '' && data.experiences.length === 0
+  const activeDocument = documents.find((doc) => doc.id === activeId)
 
   const handleLoadSampleClick = () => {
     if (isResumeEmpty) {
@@ -86,6 +113,17 @@ export function ResumeBuilder() {
     } else {
       setConfirmSampleOpen(true)
     }
+  }
+
+  const handleOpenRename = () => {
+    setRenameValue(activeDocument?.name ?? '')
+    setRenameOpen(true)
+  }
+
+  const handleConfirmRename = () => {
+    const name = renameValue.trim()
+    if (name) renameDocument(activeId, name)
+    setRenameOpen(false)
   }
 
   const handleSectionDragStart = (index: number) => {
@@ -193,11 +231,51 @@ export function ResumeBuilder() {
   const FormPanel = (
     <div className="h-full flex flex-col">
       <div className="p-4 md:p-6 border-b bg-card flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">CVForge</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Crea tu curriculum profesional - arrastra para reordenar secciones
-          </p>
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold">CVify</h1>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="flex items-center gap-1.5 text-sm text-muted-foreground mt-1 hover:text-foreground transition-colors max-w-full">
+                <FileText className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{activeDocument?.name ?? 'Mi CV'}</span>
+                <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-64">
+              <DropdownMenuLabel>Mis CVs</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {documents.map((doc) => (
+                <DropdownMenuItem
+                  key={doc.id}
+                  onClick={() => switchDocument(doc.id)}
+                  className="flex items-center justify-between gap-2"
+                >
+                  <span className="truncate">{doc.name}</span>
+                  {doc.id === activeId && <Check className="w-4 h-4 shrink-0" />}
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={createDocument}>
+                <Plus className="w-4 h-4 mr-2" />
+                Nuevo CV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => duplicateDocument(activeId)}>
+                <Copy className="w-4 h-4 mr-2" />
+                Duplicar actual
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleOpenRename}>
+                <Pencil className="w-4 h-4 mr-2" />
+                Renombrar actual
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => setDeleteDocOpen(true)}
+                className="text-destructive focus:text-destructive"
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Eliminar actual
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         {!isResumeEmpty && (
           <Button
@@ -345,6 +423,50 @@ export function ResumeBuilder() {
     </AlertDialog>
   )
 
+  const DocumentDialogs = (
+    <>
+      <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Renombrar CV</DialogTitle>
+          </DialogHeader>
+          <Input
+            value={renameValue}
+            onChange={(e) => setRenameValue(e.target.value)}
+            placeholder="Nombre del CV"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleConfirmRename()
+            }}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRenameOpen(false)}>Cancelar</Button>
+            <Button onClick={handleConfirmRename} disabled={!renameValue.trim()}>Guardar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={deleteDocOpen} onOpenChange={setDeleteDocOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Eliminar &quot;{activeDocument?.name}&quot;</AlertDialogTitle>
+            <AlertDialogDescription>
+              Se va a borrar este CV de forma permanente. No se puede deshacer.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteDocument(activeId)}
+              className="bg-destructive text-white hover:bg-destructive/90"
+            >
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  )
+
   if (isMobile) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -366,6 +488,7 @@ export function ResumeBuilder() {
         </Tabs>
         <SettingsPanel settings={settings} onUpdate={updateSettings} />
         {SampleConfirmDialog}
+        {DocumentDialogs}
       </div>
     )
   }
@@ -384,6 +507,7 @@ export function ResumeBuilder() {
 
       <SettingsPanel settings={settings} onUpdate={updateSettings} />
       {SampleConfirmDialog}
+      {DocumentDialogs}
     </div>
   )
 }

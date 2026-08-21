@@ -6,6 +6,8 @@ import { LayoutTemplate, Palette, Download, Check, Type, AlignJustify, FileDown,
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Slider } from '@/components/ui/slider'
+import { FONT_FAMILY_STACKS } from './resume-preview'
 import type { ResumeSettings, TemplateType, FontFamily } from '@/types/resume'
 
 interface SettingsPanelProps {
@@ -43,6 +45,16 @@ const templates: { id: TemplateType; name: string; description: string }[] = [
   { id: 'developer', name: 'Developer', description: 'Estilo terminal, monoespaciado' },
   { id: 'infographic', name: 'Infografico', description: 'Barras de nivel e iconos' },
   { id: 'duotone', name: 'Duotono', description: 'Bloques de color geometricos' },
+  { id: 'ats-basic', name: 'ATS Basico', description: 'Maxima compatibilidad, sin color' },
+  { id: 'ats-plus', name: 'ATS Plus', description: 'Seguro para ATS, con acento de color' },
+  { id: 'monochrome', name: 'Monocromo', description: 'Blanco y negro, muy conservador' },
+  { id: 'ats-compact', name: 'ATS Compacto', description: 'Seguro para ATS, denso a una pagina' },
+  { id: 'swiss', name: 'Suizo', description: 'Grilla estricta, fechas alineadas' },
+  { id: 'dark-sidebar', name: 'Sidebar Oscuro', description: 'Barra lateral oscura fija' },
+  { id: 'photo-banner', name: 'Banner Fotografico', description: 'Foto de portada a todo el ancho' },
+  { id: 'editorial-columns', name: 'Columnas Editoriales', description: 'Cuerpo en dos columnas, estilo diario' },
+  { id: 'dark-timeline', name: 'Timeline Oscuro', description: 'Linea temporal en modo oscuro' },
+  { id: 'portfolio', name: 'Portafolio', description: 'Protagonismo para tus proyectos' },
 ]
 
 // Small structural preview so choosing a template doesn't rely on reading text alone
@@ -178,6 +190,94 @@ function TemplateThumb({ id, color }: { id: TemplateType; color: string }) {
           </div>
         </div>
       )
+    case 'ats-basic':
+    case 'monochrome':
+      return (
+        <div className={frame}>
+          <div className="p-1.5 space-y-1">
+            <div className="h-[3px] w-2/3 rounded-full bg-gray-800" />
+            <div className="h-[2px] w-full bg-gray-800" />
+            {line('w-full')}
+            {line('w-3/4')}
+          </div>
+        </div>
+      )
+    case 'ats-plus':
+    case 'ats-compact':
+      return (
+        <div className={frame}>
+          <div className="p-1.5 space-y-1">
+            <div className="h-[3px] w-2/3 rounded-full" style={{ backgroundColor: color }} />
+            {line('w-full')}
+            {line('w-3/4')}
+            {line('w-full')}
+          </div>
+        </div>
+      )
+    case 'swiss':
+      return (
+        <div className={frame}>
+          <div className="h-1.5" style={{ backgroundColor: color }} />
+          <div className="p-1.5 space-y-1.5">
+            <div className="flex gap-1">
+              <div className="h-[3px] w-3 rounded-full bg-gray-300 shrink-0" />
+              {line('w-full')}
+            </div>
+            <div className="flex gap-1">
+              <div className="h-[3px] w-3 rounded-full bg-gray-300 shrink-0" />
+              {line('w-2/3')}
+            </div>
+          </div>
+        </div>
+      )
+    case 'dark-sidebar':
+    case 'dark-timeline':
+      return (
+        <div className={`${frame} bg-gray-900`}>
+          <div className="absolute inset-y-0 left-0 w-2/5" style={{ backgroundColor: color, opacity: 0.8 }} />
+          <div className="absolute right-1 top-1.5 left-[45%] space-y-1">
+            <div className="h-[3px] w-full rounded-full bg-gray-600" />
+            <div className="h-[3px] w-2/3 rounded-full bg-gray-600" />
+          </div>
+        </div>
+      )
+    case 'photo-banner':
+      return (
+        <div className={frame}>
+          <div className="h-6" style={{ backgroundColor: color }} />
+          <div className="p-1.5 space-y-1">
+            {line('w-full')}
+            {line('w-2/3')}
+          </div>
+        </div>
+      )
+    case 'editorial-columns':
+      return (
+        <div className={frame}>
+          <div className="p-1.5 grid grid-cols-2 gap-1.5">
+            <div className="space-y-1">
+              {line('w-full')}
+              {line('w-2/3')}
+              {line('w-full')}
+            </div>
+            <div className="space-y-1">
+              {line('w-full')}
+              {line('w-3/4')}
+            </div>
+          </div>
+        </div>
+      )
+    case 'portfolio':
+      return (
+        <div className={frame}>
+          <div className="p-1.5 grid grid-cols-2 gap-1">
+            <div className="rounded-[2px] border" style={{ borderColor: color }} />
+            <div className="rounded-[2px] border" style={{ borderColor: color }} />
+            <div className="rounded-[2px] border" style={{ borderColor: color }} />
+            <div className="rounded-[2px] border" style={{ borderColor: color }} />
+          </div>
+        </div>
+      )
     case 'linkedin':
     case 'minimal':
     default:
@@ -194,23 +294,14 @@ function TemplateThumb({ id, color }: { id: TemplateType; color: string }) {
   }
 }
 
-const fonts: { id: FontFamily; name: string; preview: string }[] = [
-  { id: 'sans', name: 'Sans-serif', preview: 'Aa' },
-  { id: 'serif', name: 'Serif', preview: 'Aa' },
-  { id: 'mono', name: 'Monospace', preview: 'Aa' },
+const fonts: { id: FontFamily; name: string }[] = [
+  { id: 'sans', name: 'Inter' },
+  { id: 'serif', name: 'Lora' },
+  { id: 'mono', name: 'Plex Mono' },
+  { id: 'editorial', name: 'Playfair' },
+  { id: 'rounded', name: 'Quicksand' },
+  { id: 'display', name: 'Outfit' },
 ]
-
-const fontSizes = [
-  { id: 'small', name: 'Pequeno' },
-  { id: 'medium', name: 'Mediano' },
-  { id: 'large', name: 'Grande' },
-] as const
-
-const lineSpacings = [
-  { id: 'compact', name: 'Compacto' },
-  { id: 'normal', name: 'Normal' },
-  { id: 'relaxed', name: 'Espaciado' },
-] as const
 
 export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
   const [customColor, setCustomColor] = useState(settings.primaryColor)
@@ -392,25 +483,21 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
               <span className="hidden sm:inline">Tipografia</span>
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-64 p-3" align="center">
+          <PopoverContent className="w-80 p-3" align="center">
             <div className="space-y-4">
               {/* Font Family */}
               <div>
                 <p className="text-xs text-muted-foreground mb-2">Fuente</p>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {fonts.map((font) => (
                     <button
                       key={font.id}
-                      className={`flex-1 px-3 py-2 rounded-md text-sm transition-colors border ${
+                      className={`px-3 py-2 rounded-md text-sm transition-colors border truncate ${
                         settings.fontFamily === font.id
                           ? 'bg-primary text-primary-foreground border-primary'
                           : 'hover:bg-muted border-border'
                       }`}
-                      style={{
-                        fontFamily: font.id === 'sans' ? 'system-ui, sans-serif' : 
-                                   font.id === 'serif' ? 'Georgia, serif' : 
-                                   'ui-monospace, monospace'
-                      }}
+                      style={{ fontFamily: FONT_FAMILY_STACKS[font.id] }}
                       onClick={() => onUpdate({ fontFamily: font.id })}
                     >
                       {font.name}
@@ -421,42 +508,32 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
 
               {/* Font Size */}
               <div>
-                <p className="text-xs text-muted-foreground mb-2">Tamano de texto</p>
-                <div className="flex gap-2">
-                  {fontSizes.map((size) => (
-                    <button
-                      key={size.id}
-                      className={`flex-1 px-3 py-2 rounded-md text-sm transition-colors border ${
-                        settings.fontSize === size.id
-                          ? 'bg-primary text-primary-foreground border-primary'
-                          : 'hover:bg-muted border-border'
-                      }`}
-                      onClick={() => onUpdate({ fontSize: size.id })}
-                    >
-                      {size.name}
-                    </button>
-                  ))}
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs text-muted-foreground">Tamano de texto</p>
+                  <span className="text-xs font-mono text-muted-foreground">{settings.fontScale}%</span>
                 </div>
+                <Slider
+                  value={[settings.fontScale]}
+                  min={85}
+                  max={130}
+                  step={5}
+                  onValueChange={([value]) => onUpdate({ fontScale: value })}
+                />
               </div>
 
               {/* Line Spacing */}
               <div>
-                <p className="text-xs text-muted-foreground mb-2">Espaciado</p>
-                <div className="flex gap-2">
-                  {lineSpacings.map((spacing) => (
-                    <button
-                      key={spacing.id}
-                      className={`flex-1 px-3 py-2 rounded-md text-sm transition-colors border ${
-                        settings.lineSpacing === spacing.id
-                          ? 'bg-primary text-primary-foreground border-primary'
-                          : 'hover:bg-muted border-border'
-                      }`}
-                      onClick={() => onUpdate({ lineSpacing: spacing.id })}
-                    >
-                      {spacing.name}
-                    </button>
-                  ))}
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs text-muted-foreground">Espaciado</p>
+                  <span className="text-xs font-mono text-muted-foreground">{settings.lineHeight.toFixed(1)}</span>
                 </div>
+                <Slider
+                  value={[settings.lineHeight]}
+                  min={1.2}
+                  max={1.9}
+                  step={0.1}
+                  onValueChange={([value]) => onUpdate({ lineHeight: Math.round(value * 10) / 10 })}
+                />
               </div>
             </div>
           </PopoverContent>

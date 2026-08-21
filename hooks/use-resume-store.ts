@@ -1,20 +1,24 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import type { 
-  ResumeData, 
-  ResumeSettings, 
-  Experience, 
-  Education, 
-  Language, 
-  Certification, 
+import type {
+  ResumeData,
+  ResumeSettings,
+  ResumeDocument,
+  Experience,
+  Education,
+  Language,
+  Certification,
   Project,
   SectionType
 } from '@/types/resume'
 import { generateSampleResume } from '@/lib/sample-resume'
 
-const STORAGE_KEY = 'resume-builder-data'
-const SETTINGS_KEY = 'resume-builder-settings'
+const DOCUMENTS_KEY = 'cvify-documents'
+const ACTIVE_ID_KEY = 'cvify-active-id'
+// Pre-multi-CV storage keys, kept only to migrate existing users' single resume
+const LEGACY_DATA_KEY = 'resume-builder-data'
+const LEGACY_SETTINGS_KEY = 'resume-builder-settings'
 
 const defaultResumeData: ResumeData = {
   personalInfo: {
@@ -40,72 +44,123 @@ const defaultSettings: ResumeSettings = {
   template: 'linkedin',
   primaryColor: '#0A66C2',
   fontFamily: 'sans',
-  fontSize: 'medium',
-  lineSpacing: 'normal',
+  fontScale: 100,
+  lineHeight: 1.5,
+}
+
+function normalizeData(parsed: any): ResumeData {
+  return {
+    ...defaultResumeData,
+    ...parsed,
+    personalInfo: { ...defaultResumeData.personalInfo, ...parsed?.personalInfo },
+    sectionOrder: parsed?.sectionOrder || defaultResumeData.sectionOrder,
+  }
+}
+
+function normalizeSettings(parsed: any): ResumeSettings {
+  return { ...defaultSettings, ...parsed }
+}
+
+function createBlankDocument(name: string): ResumeDocument {
+  return {
+    id: crypto.randomUUID(),
+    name,
+    data: defaultResumeData,
+    settings: defaultSettings,
+    updatedAt: Date.now(),
+  }
+}
+
+function persistDocuments(docs: ResumeDocument[]) {
+  localStorage.setItem(DOCUMENTS_KEY, JSON.stringify(docs))
 }
 
 export function useResumeStore() {
+  const [documents, setDocuments] = useState<ResumeDocument[]>([])
+  const [activeId, setActiveId] = useState<string>('')
   const [data, setData] = useState<ResumeData>(defaultResumeData)
   const [settings, setSettings] = useState<ResumeSettings>(defaultSettings)
   const [isLoaded, setIsLoaded] = useState(false)
 
-  // Load data from localStorage on mount
+  // Load documents from localStorage on mount, migrating the old single-resume keys if needed
   useEffect(() => {
-    const savedData = localStorage.getItem(STORAGE_KEY)
-    const savedSettings = localStorage.getItem(SETTINGS_KEY)
-    
-    if (savedData) {
+    let loaded: ResumeDocument[] = []
+
+    const savedDocuments = localStorage.getItem(DOCUMENTS_KEY)
+    if (savedDocuments) {
       try {
-        const parsed = JSON.parse(savedData)
-        // Merge with defaults to handle new fields
-        setData({
-          ...defaultResumeData,
-          ...parsed,
-          personalInfo: { ...defaultResumeData.personalInfo, ...parsed.personalInfo },
-          sectionOrder: parsed.sectionOrder || defaultResumeData.sectionOrder,
-        })
+        const parsed = JSON.parse(savedDocuments) as ResumeDocument[]
+        loaded = parsed.map((doc) => ({
+          ...doc,
+          data: normalizeData(doc.data),
+          settings: normalizeSettings(doc.settings),
+        }))
       } catch (e) {
-        console.error('Failed to parse saved resume data:', e)
+        console.error('Failed to parse saved documents:', e)
+      }
+    } else {
+      const legacyData = localStorage.getItem(LEGACY_DATA_KEY)
+      const legacySettings = localStorage.getItem(LEGACY_SETTINGS_KEY)
+      if (legacyData || legacySettings) {
+        loaded = [
+          {
+            id: crypto.randomUUID(),
+            name: 'Mi CV',
+            data: legacyData ? normalizeData(JSON.parse(legacyData)) : defaultResumeData,
+            settings: legacySettings ? normalizeSettings(JSON.parse(legacySettings)) : defaultSettings,
+            updatedAt: Date.now(),
+          },
+        ]
+        localStorage.removeItem(LEGACY_DATA_KEY)
+        localStorage.removeItem(LEGACY_SETTINGS_KEY)
       }
     }
-    
-    if (savedSettings) {
-      try {
-        const parsed = JSON.parse(savedSettings)
-        setSettings({ ...defaultSettings, ...parsed })
-      } catch (e) {
-        console.error('Failed to parse saved settings:', e)
-      }
+
+    if (loaded.length === 0) {
+      loaded = [createBlankDocument('Mi CV')]
     }
-    
+
+    const savedActiveId = localStorage.getItem(ACTIVE_ID_KEY)
+    const active = loaded.find((d) => d.id === savedActiveId) || loaded[0]
+
+    persistDocuments(loaded)
+    localStorage.setItem(ACTIVE_ID_KEY, active.id)
+    setDocuments(loaded)
+    setActiveId(active.id)
+    setData(active.data)
+    setSettings(active.settings)
     setIsLoaded(true)
   }, [])
 
-  // Save data to localStorage, debounced so fast typing doesn't write on every keystroke
-  const dataSaveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Save the active document's data/settings, debounced so fast typing doesn't write on every keystroke
+  const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
-    if (!isLoaded) return
-    if (dataSaveTimeout.current) clearTimeout(dataSaveTimeout.current)
-    dataSaveTimeout.current = setTimeout(() => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    if (!isLoaded || !activeId) return
+    if (saveTimeout.current) clearTimeout(saveTimeout.current)
+    saveTimeout.current = setTimeout(() => {
+      setDocuments((prev) => {
+        const next = prev.map((doc) => (doc.id === activeId ? { ...doc, data, settings, updatedAt: Date.now() } : doc))
+        persistDocuments(next)
+        return next
+      })
     }, 400)
     return () => {
-      if (dataSaveTimeout.current) clearTimeout(dataSaveTimeout.current)
+      if (saveTimeout.current) clearTimeout(saveTimeout.current)
     }
-  }, [data, isLoaded])
+  }, [data, settings, isLoaded, activeId])
 
-  // Save settings to localStorage, debounced the same way
-  const settingsSaveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => {
-    if (!isLoaded) return
-    if (settingsSaveTimeout.current) clearTimeout(settingsSaveTimeout.current)
-    settingsSaveTimeout.current = setTimeout(() => {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
-    }, 400)
-    return () => {
-      if (settingsSaveTimeout.current) clearTimeout(settingsSaveTimeout.current)
+  // Writes any pending edits for the active document immediately, used before switching away from it
+  const flushActiveDocument = useCallback(() => {
+    if (saveTimeout.current) {
+      clearTimeout(saveTimeout.current)
+      saveTimeout.current = null
     }
-  }, [settings, isLoaded])
+    setDocuments((prev) => {
+      const next = prev.map((doc) => (doc.id === activeId ? { ...doc, data, settings, updatedAt: Date.now() } : doc))
+      persistDocuments(next)
+      return next
+    })
+  }, [activeId, data, settings])
 
   // Personal Info handlers
   const updatePersonalInfo = useCallback((field: keyof ResumeData['personalInfo'], value: string | null) => {
@@ -315,10 +370,88 @@ export function useResumeStore() {
     setData(generateSampleResume())
   }, [])
 
+  // Document handlers (multiple saved CVs)
+  const switchDocument = useCallback((id: string) => {
+    if (id === activeId) return
+    flushActiveDocument()
+    const doc = documents.find((d) => d.id === id)
+    if (!doc) return
+    setActiveId(id)
+    localStorage.setItem(ACTIVE_ID_KEY, id)
+    setData(doc.data)
+    setSettings(doc.settings)
+  }, [activeId, documents, flushActiveDocument])
+
+  const createDocument = useCallback(() => {
+    flushActiveDocument()
+    const newDoc = createBlankDocument(`CV ${documents.length + 1}`)
+    setDocuments((prev) => {
+      const next = [...prev, newDoc]
+      persistDocuments(next)
+      return next
+    })
+    setActiveId(newDoc.id)
+    localStorage.setItem(ACTIVE_ID_KEY, newDoc.id)
+    setData(newDoc.data)
+    setSettings(newDoc.settings)
+  }, [documents.length, flushActiveDocument])
+
+  const duplicateDocument = useCallback((id: string) => {
+    flushActiveDocument()
+    setDocuments((prev) => {
+      const source = prev.find((d) => d.id === id)
+      if (!source) return prev
+      const copy: ResumeDocument = {
+        ...source,
+        id: crypto.randomUUID(),
+        name: `${source.name} (copia)`,
+        updatedAt: Date.now(),
+      }
+      const next = [...prev, copy]
+      persistDocuments(next)
+      setActiveId(copy.id)
+      localStorage.setItem(ACTIVE_ID_KEY, copy.id)
+      setData(copy.data)
+      setSettings(copy.settings)
+      return next
+    })
+  }, [flushActiveDocument])
+
+  const renameDocument = useCallback((id: string, name: string) => {
+    setDocuments((prev) => {
+      const next = prev.map((doc) => (doc.id === id ? { ...doc, name } : doc))
+      persistDocuments(next)
+      return next
+    })
+  }, [])
+
+  const deleteDocument = useCallback((id: string) => {
+    setDocuments((prev) => {
+      const remaining = prev.filter((doc) => doc.id !== id)
+      const next = remaining.length > 0 ? remaining : [createBlankDocument('Mi CV')]
+      persistDocuments(next)
+      if (id === activeId) {
+        const nextActive = next[0]
+        setActiveId(nextActive.id)
+        localStorage.setItem(ACTIVE_ID_KEY, nextActive.id)
+        setData(nextActive.data)
+        setSettings(nextActive.settings)
+      }
+      return next
+    })
+  }, [activeId])
+
   return {
     data,
     settings,
     isLoaded,
+    documents,
+    activeId,
+    switchDocument,
+    createDocument,
+    duplicateDocument,
+    renameDocument,
+    deleteDocument,
     loadSample,
     updatePersonalInfo,
     addExperience,

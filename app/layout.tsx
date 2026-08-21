@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist, Geist_Mono, Inter, Lora, IBM_Plex_Mono, Playfair_Display, Quicksand, Outfit } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import './globals.css'
@@ -7,8 +7,17 @@ import './globals.css'
 const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
+// Loaded so their @font-face is available for the resume templates (see FONT_FAMILY_STACKS
+// in resume-preview.tsx). Not applied via className/variable, same pattern as Geist above.
+const _inter = Inter({ subsets: ['latin'] })
+const _lora = Lora({ subsets: ['latin'] })
+const _ibmPlexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'] })
+const _playfairDisplay = Playfair_Display({ subsets: ['latin'] })
+const _quicksand = Quicksand({ subsets: ['latin'] })
+const _outfit = Outfit({ subsets: ['latin'] })
+
 export const metadata: Metadata = {
-  title: 'CVForge - Crea tu curriculum profesional',
+  title: 'CVify - Crea tu curriculum profesional',
   description: 'Crea curriculums profesionales con vista previa en tiempo real, 14 plantillas, paginacion real y exportacion a PDF.',
   icons: {
     icon: [
