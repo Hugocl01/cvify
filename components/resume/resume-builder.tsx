@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, Wand2, ChevronUp, ChevronDown, FileText, Plus, Copy, Pencil, Trash2, Check, AlignLeft, Download, Upload, Gauge, ListPlus } from 'lucide-react'
+import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, ChevronUp, ChevronDown, Plus, Copy, Pencil, Trash2, Check, AlignLeft, Download, Upload, ListPlus } from 'lucide-react'
 import { useResumeStore } from '@/hooks/use-resume-store'
 import { downloadDocumentAsJson, parseImportedResume } from '@/lib/resume-io'
 import { ResumeAnalysisDialog } from './resume-analysis-dialog'
@@ -15,7 +15,6 @@ import {
 } from '@/components/ui/accordion'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Spinner } from '@/components/ui/spinner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -58,12 +57,25 @@ import { moveItem } from '@/lib/utils'
 import type { SectionType } from '@/types/resume'
 
 const SECTION_CONFIG: Record<SectionType, { icon: typeof Briefcase; label: string }> = {
-  experience: { icon: Briefcase, label: 'Experiencia Laboral' },
+  experience: { icon: Briefcase, label: 'Experiencia' },
   education: { icon: GraduationCap, label: 'Educación' },
   skills: { icon: Sparkles, label: 'Habilidades' },
   languages: { icon: Languages, label: 'Idiomas' },
   certifications: { icon: Award, label: 'Certificaciones' },
   projects: { icon: FolderGit2, label: 'Proyectos' },
+}
+
+// A section row header: small icon, sentence-case label, count in tabular figures.
+function SectionLabel({ icon: Icon, label, count }: { icon: typeof Briefcase; label: string; count?: number }) {
+  return (
+    <span className="flex items-center gap-2.5">
+      <Icon className="w-4 h-4 text-muted-foreground/70 shrink-0" strokeWidth={1.75} />
+      <span className="text-[13px] font-medium tracking-tight">{label}</span>
+      {count != null && count > 0 && (
+        <span className="text-[11px] text-muted-foreground tabular-nums">{count}</span>
+      )}
+    </span>
+  )
 }
 
 export function ResumeBuilder() {
@@ -263,21 +275,20 @@ export function ResumeBuilder() {
 
   if (!isLoaded) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Spinner className="w-8 h-8" />
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <span className="font-editorial text-xl text-muted-foreground animate-pulse">CVify</span>
       </div>
     )
   }
 
   const FormPanel = (
-    <div className="h-full flex flex-col">
-      <div className="p-4 md:p-6 border-b bg-card flex items-start justify-between gap-3">
+    <div className="h-full flex flex-col bg-background">
+      <div className="px-6 md:px-8 py-5 border-b flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold">CVify</h1>
+          <h1 className="font-editorial text-2xl leading-none">CVify</h1>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-1.5 text-sm text-muted-foreground mt-1 hover:text-foreground transition-colors max-w-full">
-                <FileText className="w-3.5 h-3.5 shrink-0" />
+              <button className="flex items-center gap-1.5 text-[13px] text-muted-foreground mt-2 hover:text-foreground transition-colors max-w-full">
                 <span className="truncate">{activeDocument?.name ?? 'Mi CV'}</span>
                 <ChevronDown className="w-3.5 h-3.5 shrink-0" />
               </button>
@@ -336,56 +347,44 @@ export function ResumeBuilder() {
           />
         </div>
         {!isResumeEmpty && (
-          <div className="flex items-center gap-1 shrink-0">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-2 transition-transform duration-200 active:scale-95"
+          <div className="flex items-center gap-3 shrink-0 text-[13px] text-muted-foreground">
+            <button
+              className="hover:text-foreground transition-colors"
               onClick={() => setAnalysisOpen(true)}
             >
-              <Gauge className="w-4 h-4" />
-              <span className="hidden sm:inline">Revisar</span>
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-2 transition-transform duration-200 active:scale-95"
+              Revisar
+            </button>
+            <span className="text-border">·</span>
+            <button
+              className="hover:text-foreground transition-colors"
               onClick={handleLoadSampleClick}
             >
-              <Wand2 className="w-4 h-4" />
-              <span className="hidden sm:inline">Cargar ejemplo</span>
-            </Button>
+              Cargar ejemplo
+            </button>
           </div>
         )}
       </div>
       <ScrollArea className="flex-1 min-h-0">
-        <div className="p-4 md:p-6 pb-24">
+        <div className="px-6 md:px-8 pt-2 pb-32">
           {isResumeEmpty && (
-            <div className="item-enter mb-4 p-4 rounded-lg border border-dashed bg-primary/5 flex items-center justify-between gap-3 flex-wrap">
-              <div>
-                <p className="text-sm font-medium">¿Querés ver la app en acción?</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Carga un CV de ejemplo con datos reales para probar plantillas y estilos.
-                </p>
-              </div>
-              <Button size="sm" className="gap-2 shrink-0" onClick={handleLoadSampleClick}>
-                <Wand2 className="w-4 h-4" />
+            <div className="chrome-in my-8 border-y py-8">
+              <p className="eyebrow">Empezá acá</p>
+              <p className="font-editorial text-xl mt-2 mb-4 max-w-sm leading-snug">
+                Completá tus datos a la izquierda, o cargá un ejemplo con datos reales para
+                explorar las plantillas.
+              </p>
+              <Button size="sm" onClick={handleLoadSampleClick}>
                 Cargar CV de ejemplo
               </Button>
             </div>
           )}
-          <Accordion type="multiple" defaultValue={['personal']} className="space-y-3">
+          <Accordion type="multiple" defaultValue={['personal']}>
             {/* Personal Info - Fixed at top */}
-            <AccordionItem value="personal" className="border rounded-lg px-4 bg-card">
+            <AccordionItem value="personal">
               <AccordionTrigger className="hover:no-underline">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <User className="w-4 h-4 text-primary" />
-                  </div>
-                  <span className="font-medium">Datos Personales</span>
-                </div>
+                <SectionLabel icon={User} label="Datos personales" />
               </AccordionTrigger>
-              <AccordionContent className="pt-2 pb-4">
+              <AccordionContent>
                 <PersonalInfoForm
                   data={data.personalInfo}
                   onChange={updatePersonalInfo}
@@ -394,19 +393,11 @@ export function ResumeBuilder() {
             </AccordionItem>
 
             {/* Professional summary - Fixed, shown near the top of every template */}
-            <AccordionItem value="summary" className="border rounded-lg px-4 bg-card">
+            <AccordionItem value="summary">
               <AccordionTrigger className="hover:no-underline">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <AlignLeft className="w-4 h-4 text-primary" />
-                  </div>
-                  <span className="font-medium">Perfil profesional</span>
-                  {data.summary.trim() && (
-                    <span className="text-xs bg-muted px-2 py-0.5 rounded-full">1</span>
-                  )}
-                </div>
+                <SectionLabel icon={AlignLeft} label="Perfil profesional" count={data.summary.trim() ? 1 : 0} />
               </AccordionTrigger>
-              <AccordionContent className="pt-2 pb-4">
+              <AccordionContent>
                 <SummaryForm value={data.summary} onChange={updateSummary} />
               </AccordionContent>
             </AccordionItem>
@@ -414,58 +405,45 @@ export function ResumeBuilder() {
             {/* Draggable Sections */}
             {data.sectionOrder.map((section, index) => {
               const config = SECTION_CONFIG[section]
-              const Icon = config.icon
               const count = getSectionCount(section)
 
               return (
                 <AccordionItem
                   key={section}
                   value={section}
-                  className={`item-enter relative border rounded-lg px-4 bg-card transition-all duration-200 hover:border-primary/40 ${
-                    draggedSectionIndex === index ? 'opacity-50 border-primary' : ''
+                  className={`group relative border-b last:border-b-0 transition-opacity ${
+                    draggedSectionIndex === index ? 'opacity-40' : ''
                   }`}
                   draggable
                   onDragStart={() => handleSectionDragStart(index)}
                   onDragOver={(e) => handleSectionDragOver(e, index)}
                   onDragEnd={handleSectionDragEnd}
                 >
-                  <AccordionTrigger className="hover:no-underline pr-16">
-                    <div className="flex items-center gap-3">
-                      <GripVertical className="w-4 h-4 text-muted-foreground cursor-move" />
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Icon className="w-4 h-4 text-primary" />
-                      </div>
-                      <span className="font-medium">{config.label}</span>
-                      {count > 0 && (
-                        <span className="text-xs bg-muted px-2 py-0.5 rounded-full">
-                          {count}
-                        </span>
-                      )}
-                    </div>
+                  <AccordionTrigger className="hover:no-underline pr-16 pl-5">
+                    <GripVertical className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab" />
+                    <SectionLabel icon={config.icon} label={config.label} count={count} />
                   </AccordionTrigger>
-                  <div className="absolute right-9 top-1/2 -translate-y-1/2 flex items-center">
-                    <Button
+                  <div className="absolute right-8 top-3.5 flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button
                       type="button"
-                      variant="ghost"
-                      size="icon-sm"
                       aria-label="Mover sección arriba"
                       disabled={index === 0}
+                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
                       onClick={() => reorderSections(moveItem(data.sectionOrder, index, index - 1))}
                     >
-                      <ChevronUp className="w-4 h-4" />
-                    </Button>
-                    <Button
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
                       type="button"
-                      variant="ghost"
-                      size="icon-sm"
                       aria-label="Mover sección abajo"
                       disabled={index === data.sectionOrder.length - 1}
+                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
                       onClick={() => reorderSections(moveItem(data.sectionOrder, index, index + 1))}
                     >
-                      <ChevronDown className="w-4 h-4" />
-                    </Button>
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                  <AccordionContent className="pt-2 pb-4">
+                  <AccordionContent>
                     {renderSectionContent(section)}
                   </AccordionContent>
                 </AccordionItem>
@@ -473,21 +451,11 @@ export function ResumeBuilder() {
             })}
 
             {/* Custom sections - Fixed at the end */}
-            <AccordionItem value="custom" className="border rounded-lg px-4 bg-card">
+            <AccordionItem value="custom">
               <AccordionTrigger className="hover:no-underline">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <ListPlus className="w-4 h-4 text-primary" />
-                  </div>
-                  <span className="font-medium">Otras secciones</span>
-                  {data.customSections.length > 0 && (
-                    <span className="text-xs bg-muted px-2 py-0.5 rounded-full">
-                      {data.customSections.length}
-                    </span>
-                  )}
-                </div>
+                <SectionLabel icon={ListPlus} label="Otras secciones" count={data.customSections.length} />
               </AccordionTrigger>
-              <AccordionContent className="pt-2 pb-4">
+              <AccordionContent>
                 <CustomSectionsForm
                   sections={data.customSections}
                   onAddSection={addCustomSection}
@@ -506,16 +474,21 @@ export function ResumeBuilder() {
     </div>
   )
 
+  const settingsPanel = (
+    <SettingsPanel settings={settings} onUpdate={updateSettings} onFitOnePage={() => setFitNonce((n) => n + 1)} />
+  )
+
   const PreviewPanel = (
-    <div className="h-full flex flex-col bg-muted/50">
-      <div className="p-4 md:p-6 border-b bg-card no-print">
-        <h2 className="text-lg font-semibold">Vista Previa</h2>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          Tu CV se actualiza en tiempo real
-        </p>
+    <div className="h-full flex flex-col bg-muted/40">
+      <div className="px-6 md:px-8 py-3 border-b bg-background no-print flex items-center justify-between gap-3 min-h-14">
+        <div className="flex items-baseline gap-3 shrink-0">
+          <span className="eyebrow">Vista previa</span>
+          <span className="hidden xl:inline text-[13px] text-muted-foreground">se actualiza mientras escribís</span>
+        </div>
+        {!isMobile && settingsPanel}
       </div>
-      <div className="flex-1 min-h-0 overflow-auto p-4 md:p-6 pb-24">
-        <div className="max-w-[850px] mx-auto">
+      <div className="flex-1 min-h-0 overflow-auto px-6 md:px-10 py-10 md:py-14 pb-24">
+        <div className="max-w-[820px] mx-auto">
           <ResumePreview data={data} settings={settings} fitNonce={fitNonce} onFit={updateSettings} />
         </div>
       </div>
@@ -602,7 +575,9 @@ export function ResumeBuilder() {
             {PreviewPanel}
           </TabsContent>
         </Tabs>
-        <SettingsPanel settings={settings} onUpdate={updateSettings} onFitOnePage={() => setFitNonce((n) => n + 1)} />
+        <div className="border-t bg-background px-3 py-2 overflow-x-auto no-print [&_.eyebrow]:hidden">
+          {settingsPanel}
+        </div>
         {SampleConfirmDialog}
         {DocumentDialogs}
         <ResumeAnalysisDialog open={analysisOpen} onOpenChange={setAnalysisOpen} data={data} settings={settings} />
@@ -613,16 +588,15 @@ export function ResumeBuilder() {
   return (
     <div className="min-h-screen flex">
       {/* Left Panel - Form */}
-      <div className="w-1/2 h-screen border-r no-print">
+      <div className="w-[45%] max-w-[560px] h-screen border-r no-print">
         {FormPanel}
       </div>
 
       {/* Right Panel - Preview */}
-      <div className="w-1/2 h-screen print:w-full">
+      <div className="flex-1 h-screen print:w-full">
         {PreviewPanel}
       </div>
 
-      <SettingsPanel settings={settings} onUpdate={updateSettings} onFitOnePage={() => setFitNonce((n) => n + 1)} />
       {SampleConfirmDialog}
       {DocumentDialogs}
       <ResumeAnalysisDialog open={analysisOpen} onOpenChange={setAnalysisOpen} data={data} settings={settings} />
