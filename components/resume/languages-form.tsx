@@ -36,10 +36,10 @@ export function LanguagesForm({ languages, onAdd, onUpdate, onRemove }: Language
       {languages.length === 0 ? (
         <div className="text-center py-6 border border-dashed rounded-lg bg-muted/30">
           <Languages className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
-          <p className="text-sm text-muted-foreground mb-3">No hay idiomas agregados</p>
+          <p className="text-sm text-muted-foreground mb-3">No has añadido idiomas</p>
           <Button type="button" variant="outline" size="sm" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-1" />
-            Agregar idioma
+            Añadir idioma
           </Button>
         </div>
       ) : (
@@ -100,7 +100,7 @@ export function LanguagesForm({ languages, onAdd, onUpdate, onRemove }: Language
 
           <Button type="button" variant="outline" className="w-full" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-2" />
-            Agregar otro idioma
+            Añadir otro idioma
           </Button>
         </>
       )}

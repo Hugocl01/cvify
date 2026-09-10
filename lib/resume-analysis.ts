@@ -39,17 +39,17 @@ export function analyzeResume(data: ResumeData, settings: ResumeSettings): Resum
   else add('email', 'Email', 'ok', 'Email de contacto presente.')
 
   add('phone', 'Teléfono', p.phone.trim() ? 'ok' : 'warn',
-    p.phone.trim() ? 'Teléfono presente.' : 'Sumá un teléfono de contacto.')
+    p.phone.trim() ? 'Teléfono presente.' : 'Añade un teléfono de contacto.')
   add('location', 'Ubicación', p.location.trim() ? 'ok' : 'warn',
-    p.location.trim() ? 'Ubicación presente.' : 'Indicá al menos la ciudad y el país.')
+    p.location.trim() ? 'Ubicación presente.' : 'Indica al menos la ciudad y el país.')
   add('title', 'Puesto / cargo', p.jobTitle.trim() ? 'ok' : 'warn',
-    p.jobTitle.trim() ? 'Tenés un titular profesional.' : 'Agregá un titular (ej. "Analista de Datos").')
+    p.jobTitle.trim() ? 'Tienes un titular profesional.' : 'Añade un titular (p. ej. "Analista de Datos").')
 
   // Summary
   const sl = summary.trim().length
-  if (sl === 0) add('summary', 'Perfil profesional', 'warn', 'No tenés un resumen. Ayuda al lector en los primeros 5 segundos.')
-  else if (sl < 40) add('summary', 'Perfil profesional', 'warn', 'El resumen es muy corto; apuntá a 2-4 frases.')
-  else if (sl > 600) add('summary', 'Perfil profesional', 'warn', 'El resumen es largo; resumilo a lo esencial.')
+  if (sl === 0) add('summary', 'Perfil profesional', 'warn', 'No tienes un resumen. Ayuda al lector en los primeros 5 segundos.')
+  else if (sl < 40) add('summary', 'Perfil profesional', 'warn', 'El resumen es muy corto; procura que tenga entre 2 y 4 frases.')
+  else if (sl > 600) add('summary', 'Perfil profesional', 'warn', 'El resumen es largo; redúcelo a lo esencial.')
   else add('summary', 'Perfil profesional', 'ok', 'Resumen con buena extensión.')
 
   // Experience
@@ -75,22 +75,22 @@ export function analyzeResume(data: ResumeData, settings: ResumeSettings): Resum
     else add('exp-desc', 'Descripciones', 'ok', 'Todas las experiencias están descritas.')
 
     add('exp-metrics', 'Resultados cuantificados', quantified ? 'ok' : 'warn',
-      quantified ? 'Al menos una descripción incluye números.' : 'Sumá métricas (%, montos, volúmenes) a tus logros.')
+      quantified ? 'Al menos una descripción incluye números.' : 'Añade métricas (%, importes, volúmenes) a tus logros.')
   }
 
   // Education & skills
   add('edu', 'Educación', education.length > 0 ? 'ok' : 'warn',
-    education.length > 0 ? 'Formación cargada.' : 'Agregá tu formación académica.')
+    education.length > 0 ? 'Formación cargada.' : 'Añade tu formación académica.')
 
   if (skills.length === 0) add('skills', 'Habilidades', 'fail', 'No hay habilidades; los ATS filtran por palabras clave.')
-  else if (skills.length < 5) add('skills', 'Habilidades', 'warn', 'Pocas habilidades; apuntá a 6-12 relevantes al puesto.')
-  else if (skills.length > 25) add('skills', 'Habilidades', 'warn', 'Demasiadas habilidades; priorizá las más relevantes.')
+  else if (skills.length < 5) add('skills', 'Habilidades', 'warn', 'Pocas habilidades; procura tener entre 6 y 12 relevantes para el puesto.')
+  else if (skills.length > 25) add('skills', 'Habilidades', 'warn', 'Demasiadas habilidades; prioriza las más relevantes.')
   else add('skills', 'Habilidades', 'ok', `${skills.length} habilidades cargadas.`)
 
   // Template / photo interaction
   const isAtsTemplate = settings.template.startsWith('ats-') || settings.template === 'monochrome'
   if (isAtsTemplate && p.photo) {
-    add('photo', 'Foto en plantilla ATS', 'warn', 'Elegiste una plantilla pensada para ATS: muchos sistemas no procesan la foto. Considerá quitarla.')
+    add('photo', 'Foto en plantilla ATS', 'warn', 'Has elegido una plantilla pensada para ATS: muchos sistemas no procesan la foto. Considera quitarla.')
   }
 
   // Score: fail = 0, warn = 0.5, ok = 1, averaged

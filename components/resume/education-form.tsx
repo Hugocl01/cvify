@@ -47,10 +47,10 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onDuplicat
       {education.length === 0 ? (
         <div className="text-center py-6 border border-dashed rounded-lg bg-muted/30">
           <GraduationCap className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
-          <p className="text-sm text-muted-foreground mb-3">No hay educación agregada</p>
+          <p className="text-sm text-muted-foreground mb-3">No has añadido formación</p>
           <Button type="button" variant="outline" size="sm" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-1" />
-            Agregar educación
+            Añadir formación
           </Button>
         </div>
       ) : (
@@ -128,7 +128,7 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onDuplicat
 
           <Button type="button" variant="outline" className="w-full" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-2" />
-            Agregar otra educación
+            Añadir otra formación
           </Button>
         </>
       )}

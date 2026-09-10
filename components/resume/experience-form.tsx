@@ -47,10 +47,10 @@ export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onDupli
       {experiences.length === 0 ? (
         <div className="text-center py-6 border border-dashed rounded-lg bg-muted/30">
           <Building2 className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
-          <p className="text-sm text-muted-foreground mb-3">No hay experiencia agregada</p>
+          <p className="text-sm text-muted-foreground mb-3">No has añadido experiencia</p>
           <Button type="button" variant="outline" size="sm" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-1" />
-            Agregar experiencia
+            Añadir experiencia
           </Button>
         </div>
       ) : (
@@ -117,7 +117,7 @@ export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onDupli
                 <Field>
                   <FieldLabel>Descripción</FieldLabel>
                   <Textarea
-                    placeholder={'Describe tus responsabilidades y logros...\nUsá un renglón por logro para que se vean como lista en el CV.'}
+                    placeholder={'Describe tus responsabilidades y logros...\nUsa una línea por logro para que se vean como lista en el CV.'}
                     rows={4}
                     value={exp.description}
                     onChange={(e) => onUpdate(exp.id, 'description', e.target.value)}
@@ -130,7 +130,7 @@ export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onDupli
 
           <Button type="button" variant="outline" className="w-full" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-2" />
-            Agregar otra experiencia
+            Añadir otra experiencia
           </Button>
         </>
       )}

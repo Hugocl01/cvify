@@ -368,9 +368,9 @@ export function ResumeBuilder() {
         <div className="px-6 md:px-8 pt-2 pb-32">
           {isResumeEmpty && (
             <div className="chrome-in my-6 rounded-xl bg-card border p-5">
-              <p className="text-[15px] font-medium tracking-tight">Empezá tu CV</p>
+              <p className="text-[15px] font-medium tracking-tight">Empieza tu CV</p>
               <p className="text-[13px] text-muted-foreground mt-1 mb-4 max-w-xs leading-relaxed">
-                Completá tus datos, o cargá un ejemplo con datos reales para explorar las plantillas.
+                Completa tus datos o carga un ejemplo con datos reales para explorar las plantillas.
               </p>
               <Button size="sm" onClick={handleLoadSampleClick}>
                 Cargar CV de ejemplo
@@ -399,7 +399,7 @@ export function ResumeBuilder() {
             </Accordion>
 
             <div>
-              <p className="eyebrow px-1 mb-2">Secciones — arrastrá para reordenar</p>
+              <p className="eyebrow px-1 mb-2">Secciones — arrastra para reordenar</p>
               <Accordion type="multiple" className="rounded-xl border bg-card overflow-hidden">
                 {data.sectionOrder.map((section, index) => {
                   const config = SECTION_CONFIG[section]
@@ -484,7 +484,7 @@ export function ResumeBuilder() {
       <div className="px-6 md:px-8 py-3 border-b bg-background no-print flex items-center justify-between gap-3 min-h-14">
         <div className="flex items-baseline gap-3 shrink-0">
           <span className="eyebrow">Vista previa</span>
-          <span className="hidden xl:inline text-[13px] text-muted-foreground">se actualiza mientras escribís</span>
+          <span className="hidden xl:inline text-[13px] text-muted-foreground">se actualiza mientras escribes</span>
         </div>
         {!isMobile && settingsPanel}
       </div>
@@ -502,7 +502,7 @@ export function ResumeBuilder() {
         <AlertDialogHeader>
           <AlertDialogTitle>Reemplazar los datos actuales</AlertDialogTitle>
           <AlertDialogDescription>
-            Esto va a reemplazar el CV que estás editando con datos de ejemplo. No se puede deshacer.
+            Esto sustituirá el CV que estás editando por datos de ejemplo. No se puede deshacer.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -540,7 +540,7 @@ export function ResumeBuilder() {
           <AlertDialogHeader>
             <AlertDialogTitle>Eliminar &quot;{activeDocument?.name}&quot;</AlertDialogTitle>
             <AlertDialogDescription>
-              Se va a borrar este CV de forma permanente. No se puede deshacer.
+              Este CV se eliminará de forma permanente. No se puede deshacer.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

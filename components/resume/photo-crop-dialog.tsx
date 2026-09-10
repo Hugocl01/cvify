@@ -137,7 +137,7 @@ export function PhotoCropDialog({ src, onCancel, onConfirm }: PhotoCropDialogPro
             <p className="text-xs text-muted-foreground mb-2">Zoom</p>
             <Slider value={[scale]} min={1} max={3} step={0.01} onValueChange={handleScale} />
           </div>
-          <p className="text-xs text-muted-foreground">Arrastrá la imagen para reencuadrar.</p>
+          <p className="text-xs text-muted-foreground">Arrastra la imagen para reencuadrar.</p>
         </div>
 
         <DialogFooter>

@@ -35,7 +35,7 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
       const dataUrl = await fileToResizedDataUrl(file, 900, 0.9)
       setCropSrc(dataUrl)
     } catch {
-      toast.error('No se pudo procesar la imagen. Probá con otro archivo.')
+      toast.error('No se pudo procesar la imagen. Prueba con otro archivo.')
     } finally {
       setIsProcessing(false)
     }

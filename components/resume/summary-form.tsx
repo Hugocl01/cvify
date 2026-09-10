@@ -17,13 +17,13 @@ export function SummaryForm({ value, onChange }: SummaryFormProps) {
   return (
     <Field>
       <Textarea
-        placeholder="2-4 frases sobre quién sos profesionalmente, tu experiencia y en qué te especializás. Va arriba de todo en el CV."
+        placeholder="2-4 frases sobre quién eres profesionalmente, tu experiencia y en qué te especializas. Aparece al principio del CV."
         rows={4}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
       <FieldDescription className={overLimit ? 'text-amber-600 dark:text-amber-500' : undefined}>
-        {count} caracteres{overLimit ? ' — quedaría más prolijo bajo 400' : ''}
+        {count} caracteres{overLimit ? ' — quedaría mejor por debajo de 400' : ''}
       </FieldDescription>
     </Field>
   )

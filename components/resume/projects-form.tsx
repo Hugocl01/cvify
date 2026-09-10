@@ -37,10 +37,10 @@ export function ProjectsForm({ projects, onAdd, onUpdate, onRemove, onDuplicate 
       {projects.length === 0 ? (
         <div className="text-center py-6 border border-dashed rounded-lg bg-muted/30">
           <FolderGit2 className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
-          <p className="text-sm text-muted-foreground mb-3">No hay proyectos agregados</p>
+          <p className="text-sm text-muted-foreground mb-3">No has añadido proyectos</p>
           <Button type="button" variant="outline" size="sm" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-1" />
-            Agregar proyecto
+            Añadir proyecto
           </Button>
         </div>
       ) : (
@@ -157,7 +157,7 @@ export function ProjectsForm({ projects, onAdd, onUpdate, onRemove, onDuplicate 
 
           <Button type="button" variant="outline" className="w-full" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-2" />
-            Agregar otro proyecto
+            Añadir otro proyecto
           </Button>
         </>
       )}

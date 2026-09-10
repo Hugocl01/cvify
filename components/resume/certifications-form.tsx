@@ -19,10 +19,10 @@ export function CertificationsForm({ certifications, onAdd, onUpdate, onRemove }
       {certifications.length === 0 ? (
         <div className="text-center py-6 border border-dashed rounded-lg bg-muted/30">
           <Award className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
-          <p className="text-sm text-muted-foreground mb-3">No hay certificaciones agregadas</p>
+          <p className="text-sm text-muted-foreground mb-3">No has añadido certificaciones</p>
           <Button type="button" variant="outline" size="sm" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-1" />
-            Agregar certificacion
+            Añadir certificación
           </Button>
         </div>
       ) : (
@@ -94,7 +94,7 @@ export function CertificationsForm({ certifications, onAdd, onUpdate, onRemove }
 
           <Button type="button" variant="outline" className="w-full" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-2" />
-            Agregar otra certificacion
+            Añadir otra certificación
           </Button>
         </>
       )}

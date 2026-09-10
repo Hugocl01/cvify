@@ -47,7 +47,7 @@ export function CustomSectionsForm({
             <div key={section.id} className="item-enter p-4 border rounded-lg bg-card space-y-4">
               <div className="flex items-center gap-2">
                 <Input
-                  placeholder="Título de la sección (ej. Voluntariado)"
+                  placeholder="Título de la sección (p. ej. Voluntariado)"
                   value={section.title}
                   onChange={(e) => onUpdateTitle(section.id, e.target.value)}
                   className="font-medium"
@@ -113,7 +113,7 @@ export function CustomSectionsForm({
               <Button type="button" variant="outline" size="sm" className="w-full"
                 onClick={() => onAddItem(section.id)}>
                 <Plus className="w-4 h-4 mr-1" />
-                Agregar ítem
+                Añadir elemento
               </Button>
             </div>
           ))}

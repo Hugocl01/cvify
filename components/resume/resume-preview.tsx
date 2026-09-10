@@ -3003,7 +3003,7 @@ export function ResumePreview({ data, settings, fitNonce, onFit }: ResumePreview
 
     if (el.scrollHeight <= PAGE_HEIGHT_PX * 0.98) {
       fittingNonce.current = 0
-      toast.success('El CV entra en una página.')
+      toast.success('El CV cabe en una página.')
       return
     }
 
@@ -3014,7 +3014,7 @@ export function ResumePreview({ data, settings, fitNonce, onFit }: ResumePreview
       onFit({ fontScale: settings.fontScale - 5 })
     } else {
       fittingNonce.current = 0
-      toast.warning('No se puede comprimir más. Acortá algún texto para que entre en una página.')
+      toast.warning('No se puede comprimir más. Acorta algún texto para que quepa en una página.')
     }
   })
 

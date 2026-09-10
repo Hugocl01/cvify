@@ -89,7 +89,7 @@ function persistDocuments(docs: ResumeDocument[]) {
       storageWarningShown = true
       toast.error('No se pudieron guardar los cambios', {
         description:
-          'El almacenamiento del navegador está lleno, probablemente por una foto muy pesada. Quitá la foto o exportá el CV para no perder los datos.',
+          'El almacenamiento del navegador está lleno, probablemente por una foto muy pesada. Quita la foto o exporta el CV para no perder los datos.',
         duration: 10000,
       })
     }
