@@ -920,6 +920,18 @@ function TimelineTemplate({ data, settings }: ResumePreviewProps) {
             {renderLanguages(languages, primaryColor, 'list')}
           </div>
         )}
+        {certifications.length > 0 && (
+          <div>
+            <h2 className="text-sm font-bold text-gray-900 mb-2">Certificaciones</h2>
+            {renderCertifications(certifications, primaryColor)}
+          </div>
+        )}
+        {projects.length > 0 && (
+          <div className="col-span-2">
+            <h2 className="text-sm font-bold text-gray-900 mb-2">Proyectos</h2>
+            {renderProjects(projects, primaryColor)}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -2591,7 +2603,7 @@ function EditorialColumnsTemplate({ data, settings }: ResumePreviewProps) {
 
 // Timeline Oscuro — dark variant of the Timeline template
 function DarkTimelineTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages } = data
+  const { personalInfo, experiences, education, skills, languages, certifications, projects } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -2671,6 +2683,43 @@ function DarkTimelineTemplate({ data, settings }: ResumePreviewProps) {
             </div>
           </div>
         )}
+        {certifications.length > 0 && (
+          <div>
+            <h2 className="text-sm font-bold text-white mb-2">Certificaciones</h2>
+            <div className="space-y-2 text-xs">
+              {certifications.map((cert) => (
+                <div key={cert.id}>
+                  <p className="font-medium text-gray-100">{cert.name}</p>
+                  <p className="text-gray-500">
+                    {cert.issuer}{cert.date && ` • ${formatDate(cert.date)}`}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {projects.length > 0 && (
+          <div className="col-span-2">
+            <h2 className="text-sm font-bold text-white mb-2">Proyectos</h2>
+            <div className="space-y-3 text-xs">
+              {projects.map((proj) => (
+                <div key={proj.id}>
+                  <p className="font-medium text-gray-100">{proj.name}</p>
+                  {proj.description && (
+                    <p className="text-gray-400 mt-0.5 leading-relaxed whitespace-pre-line">{proj.description}</p>
+                  )}
+                  {proj.technologies.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {proj.technologies.map((tech) => (
+                        <span key={tech} className="px-1.5 py-0.5 rounded bg-white/10 text-gray-300 text-[10px]">{tech}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -2678,7 +2727,7 @@ function DarkTimelineTemplate({ data, settings }: ResumePreviewProps) {
 
 // Portafolio — gives projects the most visual weight, for devs/diseñadores with a strong portfolio
 function PortfolioTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, projects } = data
+  const { personalInfo, experiences, education, skills, languages, certifications, projects } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -2757,6 +2806,18 @@ function PortfolioTemplate({ data, settings }: ResumePreviewProps) {
                 <span key={skill} className="px-2 py-0.5 text-xs rounded" style={{ backgroundColor: primaryColor + '15', color: primaryColor }}>{skill}</span>
               ))}
             </div>
+          </div>
+        )}
+        {languages.length > 0 && (
+          <div>
+            <h2 className="text-sm font-bold text-gray-900 mb-2">Idiomas</h2>
+            {renderLanguages(languages, primaryColor, 'list')}
+          </div>
+        )}
+        {certifications.length > 0 && (
+          <div>
+            <h2 className="text-sm font-bold text-gray-900 mb-2">Certificaciones</h2>
+            {renderCertifications(certifications, primaryColor)}
           </div>
         )}
       </div>
