@@ -12,6 +12,7 @@ import type {
   Project,
   SectionType
 } from '@/types/resume'
+import { toast } from 'sonner'
 import { generateSampleResume } from '@/lib/sample-resume'
 
 const DOCUMENTS_KEY = 'cvify-documents'
@@ -71,8 +72,25 @@ function createBlankDocument(name: string): ResumeDocument {
   }
 }
 
+let storageWarningShown = false
+
 function persistDocuments(docs: ResumeDocument[]) {
-  localStorage.setItem(DOCUMENTS_KEY, JSON.stringify(docs))
+  try {
+    localStorage.setItem(DOCUMENTS_KEY, JSON.stringify(docs))
+    storageWarningShown = false
+  } catch (e) {
+    // Most likely QuotaExceededError — an inline photo pushed the payload past the
+    // browser's localStorage limit. Warn once so the user knows edits aren't saving.
+    console.error('No se pudo guardar en localStorage:', e)
+    if (!storageWarningShown) {
+      storageWarningShown = true
+      toast.error('No se pudieron guardar los cambios', {
+        description:
+          'El almacenamiento del navegador está lleno, probablemente por una foto muy pesada. Quitá la foto o exportá el CV para no perder los datos.',
+        duration: 10000,
+      })
+    }
+  }
 }
 
 export function useResumeStore() {

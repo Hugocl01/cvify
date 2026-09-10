@@ -1,10 +1,12 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { User, Camera, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { FieldGroup, Field, FieldLabel } from '@/components/ui/field'
+import { fileToResizedDataUrl } from '@/lib/image'
 import type { PersonalInfo } from '@/types/resume'
 
 interface PersonalInfoFormProps {
@@ -14,15 +16,26 @@ interface PersonalInfoFormProps {
 
 export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [isProcessing, setIsProcessing] = useState(false)
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (file) {
-      const reader = new FileReader()
-      reader.onloadend = () => {
-        onChange('photo', reader.result as string)
-      }
-      reader.readAsDataURL(file)
+    e.target.value = '' // allow re-selecting the same file after a remove
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('El archivo seleccionado no es una imagen.')
+      return
+    }
+
+    setIsProcessing(true)
+    try {
+      const dataUrl = await fileToResizedDataUrl(file)
+      onChange('photo', dataUrl)
+    } catch {
+      toast.error('No se pudo procesar la imagen. Probá con otro archivo.')
+    } finally {
+      setIsProcessing(false)
     }
   }
 
@@ -32,7 +45,9 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
       <Field className="items-center">
         <div className="relative">
           <div className="w-24 h-24 rounded-full bg-muted border-2 border-dashed border-border flex items-center justify-center overflow-hidden">
-            {data.photo ? (
+            {isProcessing ? (
+              <div className="w-5 h-5 border-2 border-muted-foreground border-t-transparent rounded-full animate-spin" />
+            ) : data.photo ? (
               <img
                 src={data.photo}
                 alt="Profile"
@@ -55,6 +70,7 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
               size="icon-sm"
               variant="secondary"
               className="rounded-full shadow-md"
+              disabled={isProcessing}
               onClick={() => fileInputRef.current?.click()}
             >
               <Camera className="w-3.5 h-3.5" />
