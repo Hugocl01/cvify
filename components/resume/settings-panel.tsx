@@ -394,21 +394,17 @@ export function SettingsPanel({ settings, onUpdate, onFitOnePage }: SettingsPane
                 <button
                   key={template.id}
                   className={`w-full flex items-center gap-3 px-2 py-2 rounded-md text-sm transition-colors duration-150 ${
-                    settings.template === template.id
-                      ? 'bg-primary text-primary-foreground'
-                      : 'hover:bg-muted'
+                    settings.template === template.id ? 'bg-accent' : 'hover:bg-muted'
                   }`}
                   onClick={() => onUpdate({ template: template.id })}
                 >
-                  <TemplateThumb id={template.id} color={settings.template === template.id ? '#ffffff' : settings.primaryColor} />
+                  <TemplateThumb id={template.id} color={settings.primaryColor} />
                   <div className="text-left flex-1">
                     <div className="font-medium">{template.name}</div>
-                    <div className={`text-xs ${settings.template === template.id ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
-                      {template.description}
-                    </div>
+                    <div className="text-xs text-muted-foreground">{template.description}</div>
                   </div>
                   {settings.template === template.id && (
-                    <Check className="w-4 h-4 shrink-0" />
+                    <Check className="w-4 h-4 shrink-0 text-muted-foreground" />
                   )}
                 </button>
               ))}
@@ -510,7 +506,7 @@ export function SettingsPanel({ settings, onUpdate, onFitOnePage }: SettingsPane
                       key={font.id}
                       className={`px-3 py-2 rounded-md text-sm transition-colors border truncate ${
                         settings.fontFamily === font.id
-                          ? 'bg-primary text-primary-foreground border-primary'
+                          ? 'bg-accent border-foreground/30'
                           : 'hover:bg-muted border-border'
                       }`}
                       style={{ fontFamily: FONT_FAMILY_STACKS[font.id] }}

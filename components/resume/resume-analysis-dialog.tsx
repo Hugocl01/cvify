@@ -42,11 +42,11 @@ export function ResumeAnalysisDialog({ open, onOpenChange, data, settings }: Res
           <DialogTitle>Revisión del CV</DialogTitle>
         </DialogHeader>
 
-        <div className="flex items-center gap-4 rounded-lg border p-4">
-          <div className={`text-4xl font-bold tabular-nums ${scoreColor(score)}`}>{score}</div>
+        <div className="flex items-baseline gap-3 border-b pb-4">
+          <span className={`font-editorial text-5xl leading-none tabular-nums ${scoreColor(score)}`}>{score}</span>
           <div className="text-sm text-muted-foreground">
-            <p className="font-medium text-foreground">Puntaje orientativo</p>
-            <p>
+            <p className="eyebrow">Puntaje orientativo</p>
+            <p className="mt-1">
               {failCount > 0 && `${failCount} a corregir`}
               {failCount > 0 && warnCount > 0 && ' · '}
               {warnCount > 0 && `${warnCount} a mejorar`}
@@ -55,22 +55,22 @@ export function ResumeAnalysisDialog({ open, onOpenChange, data, settings }: Res
           </div>
         </div>
 
-        <div className="max-h-[55vh] overflow-y-auto -mx-1 px-1 space-y-2">
+        <div className="max-h-[55vh] overflow-y-auto divide-y divide-border">
           {checks.map((c) => {
             const Icon = ICON[c.status]
             return (
-              <div key={c.id} className="flex gap-3 rounded-md border p-3">
-                <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${COLOR[c.status]}`} />
+              <div key={c.id} className="flex gap-3 py-3">
+                <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${COLOR[c.status]}`} strokeWidth={1.75} />
                 <div className="min-w-0">
-                  <p className="text-sm font-medium">{c.label}</p>
-                  <p className="text-xs text-muted-foreground">{c.detail}</p>
+                  <p className="text-[13px] font-medium">{c.label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{c.detail}</p>
                 </div>
               </div>
             )
           })}
         </div>
 
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground border-t pt-3">
           Es una revisión automática y orientativa, no una garantía de que un ATS real lea bien tu CV.
         </p>
       </DialogContent>
