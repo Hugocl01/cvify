@@ -2,9 +2,10 @@
 
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, Wand2, ChevronUp, ChevronDown, FileText, Plus, Copy, Pencil, Trash2, Check, AlignLeft, Download, Upload } from 'lucide-react'
+import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, Wand2, ChevronUp, ChevronDown, FileText, Plus, Copy, Pencil, Trash2, Check, AlignLeft, Download, Upload, Gauge } from 'lucide-react'
 import { useResumeStore } from '@/hooks/use-resume-store'
 import { downloadDocumentAsJson, parseImportedResume } from '@/lib/resume-io'
+import { ResumeAnalysisDialog } from './resume-analysis-dialog'
 import { useIsMobile } from '@/components/ui/use-mobile'
 import {
   Accordion,
@@ -72,6 +73,7 @@ export function ResumeBuilder() {
   const [renameValue, setRenameValue] = useState('')
   const [deleteDocOpen, setDeleteDocOpen] = useState(false)
   const [fitNonce, setFitNonce] = useState(0)
+  const [analysisOpen, setAnalysisOpen] = useState(false)
   const {
     data,
     settings,
@@ -326,15 +328,26 @@ export function ResumeBuilder() {
           />
         </div>
         {!isResumeEmpty && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-2 shrink-0 transition-transform duration-200 active:scale-95"
-            onClick={handleLoadSampleClick}
-          >
-            <Wand2 className="w-4 h-4" />
-            <span className="hidden sm:inline">Cargar ejemplo</span>
-          </Button>
+          <div className="flex items-center gap-1 shrink-0">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-2 transition-transform duration-200 active:scale-95"
+              onClick={() => setAnalysisOpen(true)}
+            >
+              <Gauge className="w-4 h-4" />
+              <span className="hidden sm:inline">Revisar</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-2 transition-transform duration-200 active:scale-95"
+              onClick={handleLoadSampleClick}
+            >
+              <Wand2 className="w-4 h-4" />
+              <span className="hidden sm:inline">Cargar ejemplo</span>
+            </Button>
+          </div>
         )}
       </div>
       <ScrollArea className="flex-1 min-h-0">
@@ -555,6 +568,7 @@ export function ResumeBuilder() {
         <SettingsPanel settings={settings} onUpdate={updateSettings} onFitOnePage={() => setFitNonce((n) => n + 1)} />
         {SampleConfirmDialog}
         {DocumentDialogs}
+        <ResumeAnalysisDialog open={analysisOpen} onOpenChange={setAnalysisOpen} data={data} settings={settings} />
       </div>
     )
   }
@@ -574,6 +588,7 @@ export function ResumeBuilder() {
       <SettingsPanel settings={settings} onUpdate={updateSettings} onFitOnePage={() => setFitNonce((n) => n + 1)} />
       {SampleConfirmDialog}
       {DocumentDialogs}
+      <ResumeAnalysisDialog open={analysisOpen} onOpenChange={setAnalysisOpen} data={data} settings={settings} />
     </div>
   )
 }
