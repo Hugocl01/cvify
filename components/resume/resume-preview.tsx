@@ -15,7 +15,11 @@ export const PAGE_HEIGHT_PX = 1123
 
 function formatDate(dateString: string): string {
   if (!dateString) return ''
-  const date = new Date(dateString + '-01')
+  // dateString is a month input value: "YYYY-MM". Build the date from local parts so
+  // it doesn't get parsed as UTC (which shifts to the previous month in negative timezones).
+  const [year, month] = dateString.split('-').map(Number)
+  if (!year || !month) return ''
+  const date = new Date(year, month - 1, 1)
   return date.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })
 }
 

@@ -17,8 +17,8 @@ const _quicksand = Quicksand({ subsets: ['latin'] })
 const _outfit = Outfit({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'CVify - Crea tu curriculum profesional',
-  description: 'Crea curriculums profesionales con vista previa en tiempo real, 14 plantillas, paginacion real y exportacion a PDF.',
+  title: 'CVify - Crea tu currículum profesional',
+  description: 'Crea currículums profesionales con vista previa en tiempo real, 24 plantillas, paginación real y exportación a PDF.',
   icons: {
     icon: [
       {
@@ -44,7 +44,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}

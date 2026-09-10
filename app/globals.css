@@ -135,6 +135,11 @@
   text-wrap: balance;
 }
 
+/* Used by a few templates that opt extra elements into balanced wrapping */
+.balance {
+  text-wrap: balance;
+}
+
 @keyframes resumeFadeIn {
   from {
     opacity: 0;
