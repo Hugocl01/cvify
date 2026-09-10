@@ -110,7 +110,7 @@ function renderProjects(projects: ResumeData['projects'], primaryColor: string) 
             )}
           </div>
           {proj.description && (
-            <p className="text-gray-500 mt-0.5 leading-relaxed">{proj.description}</p>
+            <p className="text-gray-500 mt-0.5 leading-relaxed whitespace-pre-line">{proj.description}</p>
           )}
           {proj.technologies.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-1">
@@ -173,7 +173,7 @@ function LinkedInTemplate({ data, settings }: ResumePreviewProps) {
                   </div>
                   <p className="text-sm text-gray-600">{exp.company || 'Empresa'}</p>
                   {exp.description && (
-                    <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">{exp.description}</p>
+                    <p className="text-xs text-gray-500 mt-1.5 leading-relaxed whitespace-pre-line">{exp.description}</p>
                   )}
                 </div>
               ))}
@@ -199,7 +199,7 @@ function LinkedInTemplate({ data, settings }: ResumePreviewProps) {
                   </div>
                   <p className="text-sm text-gray-600">{edu.institution || 'Institucion'}</p>
                   {edu.description && (
-                    <p className="text-xs text-gray-500 mt-1 leading-relaxed">{edu.description}</p>
+                    <p className="text-xs text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{edu.description}</p>
                   )}
                 </div>
               ))}
@@ -312,7 +312,7 @@ function MinimalTemplate({ data, settings }: ResumePreviewProps) {
                     <span className="text-xs text-gray-400">{formatDate(exp.startDate)} — {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
                   </div>
                   <p className="text-sm" style={{ color: primaryColor }}>{exp.company}</p>
-                  {exp.description && <p className="text-xs text-gray-500 mt-2 leading-relaxed">{exp.description}</p>}
+                  {exp.description && <p className="text-xs text-gray-500 mt-2 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -419,7 +419,7 @@ function ProfessionalTemplate({ data, settings }: ResumePreviewProps) {
                       <span className="text-xs text-gray-500">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
                     </div>
                     <p className="text-sm text-gray-600">{exp.company}</p>
-                    {exp.description && <p className="text-xs text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                    {exp.description && <p className="text-xs text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                   </div>
                 </div>
               ))}
@@ -552,7 +552,7 @@ function CompactTemplate({ data, settings }: ResumePreviewProps) {
                       <span className="text-gray-400">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Actual'}</span>
                     </div>
                     <p className="text-gray-600">{exp.company}</p>
-                    {exp.description && <p className="text-gray-500 mt-0.5 leading-relaxed">{exp.description}</p>}
+                    {exp.description && <p className="text-gray-500 mt-0.5 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                   </div>
                 ))}
               </div>
@@ -697,7 +697,7 @@ function ModernTemplate({ data, settings }: ResumePreviewProps) {
                     <span className="text-gray-400">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
                   </div>
                   <p style={{ color: primaryColor }}>{exp.company}</p>
-                  {exp.description && <p className="text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                  {exp.description && <p className="text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -751,7 +751,7 @@ function ElegantTemplate({ data, settings }: ResumePreviewProps) {
                   <h3 className="font-semibold text-sm text-gray-900">{exp.position}</h3>
                   <p className="text-sm italic" style={{ color: primaryColor }}>{exp.company}</p>
                   <p className="text-xs text-gray-400 mt-0.5">{formatDate(exp.startDate)} — {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</p>
-                  {exp.description && <p className="text-xs text-gray-500 mt-2 max-w-md mx-auto leading-relaxed">{exp.description}</p>}
+                  {exp.description && <p className="text-xs text-gray-500 mt-2 max-w-md mx-auto leading-relaxed whitespace-pre-line">{exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -810,7 +810,7 @@ function ElegantTemplate({ data, settings }: ResumePreviewProps) {
               {projects.map((proj) => (
                 <div key={proj.id}>
                   <p className="font-semibold text-sm text-gray-900">{proj.name}</p>
-                  {proj.description && <p className="text-xs text-gray-500 italic mt-1">{proj.description}</p>}
+                  {proj.description && <p className="text-xs text-gray-500 italic mt-1 whitespace-pre-line">{proj.description}</p>}
                 </div>
               ))}
             </div>
@@ -876,7 +876,7 @@ function TimelineTemplate({ data, settings }: ResumePreviewProps) {
                       <span className="text-gray-400">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
                     </div>
                     <p style={{ color: primaryColor }}>{exp.company}</p>
-                    {exp.description && <p className="text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                    {exp.description && <p className="text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                   </div>
                 </div>
               ))}
@@ -975,7 +975,7 @@ function CreativeTemplate({ data, settings }: ResumePreviewProps) {
                         <span className="text-gray-400">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
                       </div>
                       <p style={{ color: primaryColor }}>{exp.company}</p>
-                      {exp.description && <p className="text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                      {exp.description && <p className="text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                     </div>
                   ))}
                 </div>
@@ -1060,7 +1060,7 @@ function ClassicTemplate({ data, settings }: ResumePreviewProps) {
                     <span className="text-gray-500">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
                   </div>
                   <p className="text-gray-600 italic">{exp.company}</p>
-                  {exp.description && <p className="text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                  {exp.description && <p className="text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -1179,7 +1179,7 @@ function ExecutiveTemplate({ data, settings }: ResumePreviewProps) {
                         <span className="text-gray-400">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
                       </div>
                       <p style={{ color: primaryColor }}>{exp.company}</p>
-                      {exp.description && <p className="text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                      {exp.description && <p className="text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                     </div>
                   ))}
                 </div>
@@ -1266,7 +1266,7 @@ function EditorialTemplate({ data, settings }: ResumePreviewProps) {
                     </span>
                   </div>
                   <p className="text-sm mt-0.5" style={{ color: primaryColor }}>{exp.company || 'Empresa'}</p>
-                  {exp.description && <p className="text-sm text-gray-500 mt-2 leading-relaxed max-w-md">{exp.description}</p>}
+                  {exp.description && <p className="text-sm text-gray-500 mt-2 leading-relaxed max-w-md whitespace-pre-line">{exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -1384,7 +1384,7 @@ function DeveloperTemplate({ data, settings }: ResumePreviewProps) {
                     </span>
                   </div>
                   <p className="text-xs" style={{ color: primaryColor }}>{exp.company || 'empresa'}</p>
-                  {exp.description && <p className="text-xs text-gray-400 mt-1.5 leading-relaxed">// {exp.description}</p>}
+                  {exp.description && <p className="text-xs text-gray-400 mt-1.5 leading-relaxed whitespace-pre-line">// {exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -1504,7 +1504,7 @@ function InfographicTemplate({ data, settings }: ResumePreviewProps) {
                     </span>
                   </div>
                   <p className="text-sm text-gray-600">{exp.company || 'Empresa'}</p>
-                  {exp.description && <p className="text-xs text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                  {exp.description && <p className="text-xs text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -1662,7 +1662,7 @@ function DuotoneTemplate({ data, settings }: ResumePreviewProps) {
                       <span className="text-gray-400 shrink-0 ml-2">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
                     </div>
                     <p style={{ color: primaryColor }}>{exp.company || 'Empresa'}</p>
-                    {exp.description && <p className="text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                    {exp.description && <p className="text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                   </div>
                 ))}
               </div>
@@ -1743,7 +1743,7 @@ function ATSBasicTemplate({ data, settings }: ResumePreviewProps) {
                 <div key={exp.id}>
                   <p className="font-bold text-black">{exp.position || 'Cargo'} - {exp.company || 'Empresa'}</p>
                   <p className="text-black">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</p>
-                  {exp.description && <p className="text-black mt-1">{exp.description}</p>}
+                  {exp.description && <p className="text-black mt-1 whitespace-pre-line">{exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -1803,7 +1803,7 @@ function ATSBasicTemplate({ data, settings }: ResumePreviewProps) {
               {projects.map((proj) => (
                 <div key={proj.id}>
                   <p className="font-bold text-black">{proj.name}</p>
-                  {proj.description && <p className="text-black">{proj.description}</p>}
+                  {proj.description && <p className="text-black whitespace-pre-line">{proj.description}</p>}
                 </div>
               ))}
             </div>
@@ -1857,7 +1857,7 @@ function ATSPlusTemplate({ data, settings }: ResumePreviewProps) {
                 <div key={exp.id}>
                   <p className="font-bold text-gray-900">{exp.position || 'Cargo'} - {exp.company || 'Empresa'}</p>
                   <p className="text-gray-500">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</p>
-                  {exp.description && <p className="text-gray-700 mt-1">{exp.description}</p>}
+                  {exp.description && <p className="text-gray-700 mt-1 whitespace-pre-line">{exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -1917,7 +1917,7 @@ function ATSPlusTemplate({ data, settings }: ResumePreviewProps) {
               {projects.map((proj) => (
                 <div key={proj.id}>
                   <p className="font-bold text-gray-900">{proj.name}</p>
-                  {proj.description && <p className="text-gray-700">{proj.description}</p>}
+                  {proj.description && <p className="text-gray-700 whitespace-pre-line">{proj.description}</p>}
                 </div>
               ))}
             </div>
@@ -1971,7 +1971,7 @@ function MonochromeTemplate({ data, settings }: ResumePreviewProps) {
                   <div>
                     <p className="font-semibold text-gray-900">{exp.position || 'Cargo'}</p>
                     <p className="text-gray-600 italic">{exp.company || 'Empresa'}</p>
-                    {exp.description && <p className="text-gray-500 mt-1 max-w-md">{exp.description}</p>}
+                    {exp.description && <p className="text-gray-500 mt-1 max-w-md whitespace-pre-line">{exp.description}</p>}
                   </div>
                   <span className="text-gray-400 shrink-0">
                     {formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}
@@ -2032,7 +2032,7 @@ function MonochromeTemplate({ data, settings }: ResumePreviewProps) {
               {projects.map((proj) => (
                 <div key={proj.id}>
                   <p className="font-semibold text-gray-900">{proj.name}</p>
-                  {proj.description && <p className="text-gray-500">{proj.description}</p>}
+                  {proj.description && <p className="text-gray-500 whitespace-pre-line">{proj.description}</p>}
                 </div>
               ))}
             </div>
@@ -2085,7 +2085,7 @@ function ATSCompactTemplate({ data, settings }: ResumePreviewProps) {
                     {exp.position || 'Cargo'} - {exp.company || 'Empresa'}
                     <span className="font-normal text-gray-500"> ({formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'})</span>
                   </p>
-                  {exp.description && <p className="text-gray-600">{exp.description}</p>}
+                  {exp.description && <p className="text-gray-600 whitespace-pre-line">{exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -2194,7 +2194,7 @@ function SwissTemplate({ data, settings }: ResumePreviewProps) {
                   <div>
                     <p className="font-semibold text-gray-900">{exp.position || 'Cargo'}</p>
                     <p className="text-gray-600">{exp.company || 'Empresa'}</p>
-                    {exp.description && <p className="text-gray-500 mt-1">{exp.description}</p>}
+                    {exp.description && <p className="text-gray-500 mt-1 whitespace-pre-line">{exp.description}</p>}
                   </div>
                 </div>
               ))}
@@ -2348,7 +2348,7 @@ function DarkSidebarTemplate({ data, settings }: ResumePreviewProps) {
                     <span className="text-gray-400">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
                   </div>
                   <p style={{ color: primaryColor }}>{exp.company}</p>
-                  {exp.description && <p className="text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                  {exp.description && <p className="text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -2404,7 +2404,7 @@ function PhotoBannerTemplate({ data, settings }: ResumePreviewProps) {
                     <span className="text-gray-400">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
                   </div>
                   <p style={{ color: primaryColor }}>{exp.company || 'Empresa'}</p>
-                  {exp.description && <p className="text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                  {exp.description && <p className="text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -2517,7 +2517,7 @@ function EditorialColumnsTemplate({ data, settings }: ResumePreviewProps) {
                   <p className="text-gray-600">
                     {exp.company || 'Empresa'} · {formatDate(exp.startDate)}–{exp.endDate ? formatDate(exp.endDate) : 'Presente'}
                   </p>
-                  {exp.description && <p className="text-gray-500 mt-1">{exp.description}</p>}
+                  {exp.description && <p className="text-gray-500 mt-1 whitespace-pre-line">{exp.description}</p>}
                 </div>
               ))}
             </div>
@@ -2623,7 +2623,7 @@ function DarkTimelineTemplate({ data, settings }: ResumePreviewProps) {
                       <span className="text-gray-500">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
                     </div>
                     <p style={{ color: primaryColor }}>{exp.company}</p>
-                    {exp.description && <p className="text-gray-400 mt-1 leading-relaxed">{exp.description}</p>}
+                    {exp.description && <p className="text-gray-400 mt-1 leading-relaxed whitespace-pre-line">{exp.description}</p>}
                   </div>
                 </div>
               ))}
@@ -2704,7 +2704,7 @@ function PortfolioTemplate({ data, settings }: ResumePreviewProps) {
                   <p className="font-semibold text-sm text-gray-900">{proj.name}</p>
                   {proj.url && <Globe className="w-3 h-3 text-gray-400" />}
                 </div>
-                {proj.description && <p className="text-xs text-gray-500 mt-1">{proj.description}</p>}
+                {proj.description && <p className="text-xs text-gray-500 mt-1 whitespace-pre-line">{proj.description}</p>}
                 {proj.technologies.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-2">
                     {proj.technologies.map((tech) => (
@@ -2731,7 +2731,7 @@ function PortfolioTemplate({ data, settings }: ResumePreviewProps) {
                   <span className="text-gray-400">{formatDate(exp.startDate)} - {exp.endDate ? formatDate(exp.endDate) : 'Presente'}</span>
                 </div>
                 <p style={{ color: primaryColor }}>{exp.company}</p>
-                {exp.description && <p className="text-gray-500 mt-1 leading-relaxed">{exp.description}</p>}
+                {exp.description && <p className="text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{exp.description}</p>}
               </div>
             ))}
           </div>

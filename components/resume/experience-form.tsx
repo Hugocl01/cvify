@@ -5,7 +5,7 @@ import { Plus, Building2 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
-import { FieldGroup, Field, FieldLabel } from '@/components/ui/field'
+import { FieldGroup, Field, FieldLabel, FieldDescription } from '@/components/ui/field'
 import { DraggableItem } from './draggable-item'
 import { moveItem } from '@/lib/utils'
 import type { Experience } from '@/types/resume'
@@ -113,13 +113,14 @@ export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onReord
                 </div>
 
                 <Field>
-                  <FieldLabel>Descripcion</FieldLabel>
+                  <FieldLabel>Descripción</FieldLabel>
                   <Textarea
-                    placeholder="Describe tus responsabilidades y logros..."
-                    rows={3}
+                    placeholder={'Describe tus responsabilidades y logros...\nUsá un renglón por logro para que se vean como lista en el CV.'}
+                    rows={4}
                     value={exp.description}
                     onChange={(e) => onUpdate(exp.id, 'description', e.target.value)}
                   />
+                  <FieldDescription>Los saltos de línea se respetan en la vista previa.</FieldDescription>
                 </Field>
               </FieldGroup>
             </DraggableItem>
