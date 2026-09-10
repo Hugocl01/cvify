@@ -265,13 +265,14 @@ export function useResumeStore() {
 
   // Skills handlers
   const addSkill = useCallback((skill: string) => {
-    if (skill.trim() && !data.skills.includes(skill.trim())) {
-      setData(prev => ({
-        ...prev,
-        skills: [...prev.skills, skill.trim()],
-      }))
-    }
-  }, [data.skills])
+    const trimmed = skill.trim()
+    if (!trimmed) return
+    setData(prev =>
+      prev.skills.some(s => s.toLowerCase() === trimmed.toLowerCase())
+        ? prev
+        : { ...prev, skills: [...prev.skills, trimmed] }
+    )
+  }, [])
 
   const removeSkill = useCallback((skill: string) => {
     setData(prev => ({
@@ -416,24 +417,24 @@ export function useResumeStore() {
 
   const duplicateDocument = useCallback((id: string) => {
     flushActiveDocument()
+    const source = documents.find((d) => d.id === id)
+    if (!source) return
+    const copy: ResumeDocument = {
+      ...source,
+      id: crypto.randomUUID(),
+      name: `${source.name} (copia)`,
+      updatedAt: Date.now(),
+    }
     setDocuments((prev) => {
-      const source = prev.find((d) => d.id === id)
-      if (!source) return prev
-      const copy: ResumeDocument = {
-        ...source,
-        id: crypto.randomUUID(),
-        name: `${source.name} (copia)`,
-        updatedAt: Date.now(),
-      }
       const next = [...prev, copy]
       persistDocuments(next)
-      setActiveId(copy.id)
-      localStorage.setItem(ACTIVE_ID_KEY, copy.id)
-      setData(copy.data)
-      setSettings(copy.settings)
       return next
     })
-  }, [flushActiveDocument])
+    setActiveId(copy.id)
+    localStorage.setItem(ACTIVE_ID_KEY, copy.id)
+    setData(copy.data)
+    setSettings(copy.settings)
+  }, [documents, flushActiveDocument])
 
   const renameDocument = useCallback((id: string, name: string) => {
     setDocuments((prev) => {

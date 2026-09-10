@@ -10,6 +10,20 @@ import { Slider } from '@/components/ui/slider'
 import { FONT_FAMILY_STACKS } from './resume-preview'
 import type { ResumeSettings, TemplateType, FontFamily } from '@/types/resume'
 
+// Contrast ratio of a hex color against white, per WCAG. Several templates use the
+// accent color as text on a white page, so a very light pick becomes unreadable.
+function contrastWithWhite(hex: string): number {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
+  if (!m) return 21
+  const int = parseInt(m[1], 16)
+  const chan = [(int >> 16) & 255, (int >> 8) & 255, int & 255].map((c) => {
+    const s = c / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  })
+  const lum = 0.2126 * chan[0] + 0.7152 * chan[1] + 0.0722 * chan[2]
+  return 1.05 / (lum + 0.05)
+}
+
 interface SettingsPanelProps {
   settings: ResumeSettings
   onUpdate: (settings: Partial<ResumeSettings>) => void
@@ -451,6 +465,12 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
                 </div>
               </div>
               
+              {contrastWithWhite(settings.primaryColor) < 3 && (
+                <p className="text-xs text-amber-600 dark:text-amber-500">
+                  Este color es muy claro: sobre fondo blanco puede costar leerlo en varias plantillas.
+                </p>
+              )}
+
               <div className="border-t pt-3">
                 <p className="text-xs text-muted-foreground mb-2">Colores populares</p>
                 <div className="grid grid-cols-6 gap-2">
