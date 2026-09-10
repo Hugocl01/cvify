@@ -323,9 +323,12 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
         return
       }
 
-      // Loaded on demand: html2canvas + jsPDF are only needed for this one action
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-        import('html2canvas'),
+      // Loaded on demand: only needed for this one action.
+      // html-to-image renders via the browser itself (SVG foreignObject), so modern CSS
+      // colors that Tailwind v4 emits (oklch / lab / color-mix) come out right — unlike
+      // html2canvas, whose color parser drops them and left text invisible in the PDF.
+      const [{ toPng }, { jsPDF }] = await Promise.all([
+        import('html-to-image'),
         import('jspdf'),
       ])
 
@@ -334,15 +337,15 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
       const pageHeightMm = 297
 
       for (let i = 0; i < pageElements.length; i++) {
-        const canvas = await html2canvas(pageElements[i], {
-          scale: 2,
-          useCORS: true,
-          allowTaint: true,
+        const dataUrl = await toPng(pageElements[i], {
+          pixelRatio: 2,
           backgroundColor: '#ffffff',
+          width: pageElements[i].offsetWidth,
+          height: pageElements[i].offsetHeight,
         })
 
         if (i > 0) pdf.addPage()
-        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pageWidthMm, pageHeightMm)
+        pdf.addImage(dataUrl, 'PNG', 0, 0, pageWidthMm, pageHeightMm)
       }
 
       pdf.save('curriculum.pdf')

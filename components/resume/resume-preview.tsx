@@ -2900,8 +2900,11 @@ export function ResumePreview({ data, settings }: ResumePreviewProps) {
         <TemplateComponent data={data} settings={settings} />
       </div>
 
-      {/* Hidden, native-size A4 pages — the only thing the PDF export captures */}
-      <div aria-hidden style={{ position: 'absolute', visibility: 'hidden', pointerEvents: 'none', left: -9999, top: 0 }}>
+      {/* Off-screen native-size A4 pages — the only thing the PDF export captures.
+          position:fixed keeps them out of layout (no phantom scrollbar) while still
+          rendered; no visibility:hidden / opacity:0, which the screenshot library
+          copies onto every cloned node and would export a blank page. */}
+      <div aria-hidden style={{ position: 'fixed', pointerEvents: 'none', left: -99999, top: 0 }}>
         {pages.map((i) => (
           <div
             key={i}
