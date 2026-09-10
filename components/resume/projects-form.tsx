@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, Trash2, FolderGit2, X } from 'lucide-react'
+import { Plus, Trash2, FolderGit2, X, Copy } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
@@ -14,9 +14,10 @@ interface ProjectsFormProps {
   onAdd: () => void
   onUpdate: (id: string, field: keyof Project, value: string | string[]) => void
   onRemove: (id: string) => void
+  onDuplicate: (id: string) => void
 }
 
-export function ProjectsForm({ projects, onAdd, onUpdate, onRemove }: ProjectsFormProps) {
+export function ProjectsForm({ projects, onAdd, onUpdate, onRemove, onDuplicate }: ProjectsFormProps) {
   const [techInputs, setTechInputs] = useState<Record<string, string>>({})
 
   const handleAddTech = (projectId: string, project: Project) => {
@@ -53,15 +54,27 @@ export function ProjectsForm({ projects, onAdd, onUpdate, onRemove }: ProjectsFo
                 <span className="text-sm font-medium text-muted-foreground">
                   Proyecto {index + 1}
                 </span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                  onClick={() => onRemove(project.id)}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
+                <div className="flex items-center">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Duplicar"
+                    onClick={() => onDuplicate(project.id)}
+                  >
+                    <Copy className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Eliminar"
+                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                    onClick={() => onRemove(project.id)}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
 
               <FieldGroup className="gap-4">
@@ -97,7 +110,7 @@ export function ProjectsForm({ projects, onAdd, onUpdate, onRemove }: ProjectsFo
                 </Field>
 
                 <Field>
-                  <FieldLabel>Tecnologias</FieldLabel>
+                  <FieldLabel>Tecnologías</FieldLabel>
                   <div className="space-y-2">
                     <div className="flex gap-2">
                       <Input

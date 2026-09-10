@@ -1,6 +1,6 @@
 'use client'
 
-import { GripVertical, Trash2, ChevronUp, ChevronDown } from 'lucide-react'
+import { GripVertical, Trash2, ChevronUp, ChevronDown, Copy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 interface DraggableItemProps {
@@ -11,6 +11,7 @@ interface DraggableItemProps {
   onDragOver: (e: React.DragEvent, index: number) => void
   onDragEnd: () => void
   onRemove?: () => void
+  onDuplicate?: () => void
   onMoveUp?: () => void
   onMoveDown?: () => void
   canMoveUp?: boolean
@@ -26,6 +27,7 @@ export function DraggableItem({
   onDragOver,
   onDragEnd,
   onRemove,
+  onDuplicate,
   onMoveUp,
   onMoveDown,
   canMoveUp = true,
@@ -79,17 +81,31 @@ export function DraggableItem({
             </div>
           )}
         </div>
-        {onRemove && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="text-destructive hover:text-destructive hover:bg-destructive/10"
-            onClick={onRemove}
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-        )}
+        <div className="flex items-center">
+          {onDuplicate && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Duplicar"
+              onClick={onDuplicate}
+            >
+              <Copy className="w-4 h-4" />
+            </Button>
+          )}
+          {onRemove && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Eliminar"
+              className="text-destructive hover:text-destructive hover:bg-destructive/10"
+              onClick={onRemove}
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
       </div>
       {children}
     </div>

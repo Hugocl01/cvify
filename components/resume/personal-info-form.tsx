@@ -2,11 +2,12 @@
 
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { User, Camera, X } from 'lucide-react'
+import { User, Camera, X, Crop } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { FieldGroup, Field, FieldLabel } from '@/components/ui/field'
 import { fileToResizedDataUrl } from '@/lib/image'
+import { PhotoCropDialog } from './photo-crop-dialog'
 import type { PersonalInfo } from '@/types/resume'
 
 interface PersonalInfoFormProps {
@@ -17,6 +18,7 @@ interface PersonalInfoFormProps {
 export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [cropSrc, setCropSrc] = useState<string | null>(null)
 
   const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -30,8 +32,9 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
 
     setIsProcessing(true)
     try {
-      const dataUrl = await fileToResizedDataUrl(file)
-      onChange('photo', dataUrl)
+      // Keep a higher-res copy to crop from; the crop step produces the final ~400px photo.
+      const dataUrl = await fileToResizedDataUrl(file, 900, 0.9)
+      setCropSrc(dataUrl)
     } catch {
       toast.error('No se pudo procesar la imagen. Probá con otro archivo.')
     } finally {
@@ -76,18 +79,40 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
               <Camera className="w-3.5 h-3.5" />
             </Button>
             {data.photo && (
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="destructive"
-                className="rounded-full shadow-md"
-                onClick={() => onChange('photo', null)}
-              >
-                <X className="w-3.5 h-3.5" />
-              </Button>
+              <>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="secondary"
+                  aria-label="Reencuadrar foto"
+                  className="rounded-full shadow-md"
+                  onClick={() => setCropSrc(data.photo)}
+                >
+                  <Crop className="w-3.5 h-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="destructive"
+                  aria-label="Quitar foto"
+                  className="rounded-full shadow-md"
+                  onClick={() => onChange('photo', null)}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </Button>
+              </>
             )}
           </div>
         </div>
+
+        <PhotoCropDialog
+          src={cropSrc}
+          onCancel={() => setCropSrc(null)}
+          onConfirm={(cropped) => {
+            onChange('photo', cropped)
+            setCropSrc(null)
+          }}
+        />
       </Field>
 
       <Field>

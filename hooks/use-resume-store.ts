@@ -232,6 +232,16 @@ export function useResumeStore() {
     setData(prev => ({ ...prev, experiences }))
   }, [])
 
+  const duplicateExperience = useCallback((id: string) => {
+    setData(prev => {
+      const i = prev.experiences.findIndex(e => e.id === id)
+      if (i === -1) return prev
+      const experiences = [...prev.experiences]
+      experiences.splice(i + 1, 0, { ...experiences[i], id: crypto.randomUUID() })
+      return { ...prev, experiences }
+    })
+  }, [])
+
   // Education handlers
   const addEducation = useCallback(() => {
     const newEducation: Education = {
@@ -266,6 +276,16 @@ export function useResumeStore() {
 
   const reorderEducation = useCallback((education: Education[]) => {
     setData(prev => ({ ...prev, education }))
+  }, [])
+
+  const duplicateEducation = useCallback((id: string) => {
+    setData(prev => {
+      const i = prev.education.findIndex(e => e.id === id)
+      if (i === -1) return prev
+      const education = [...prev.education]
+      education.splice(i + 1, 0, { ...education[i], id: crypto.randomUUID() })
+      return { ...prev, education }
+    })
   }, [])
 
   // Skills handlers
@@ -375,6 +395,20 @@ export function useResumeStore() {
       ...prev,
       projects: prev.projects.filter(proj => proj.id !== id),
     }))
+  }, [])
+
+  const duplicateProject = useCallback((id: string) => {
+    setData(prev => {
+      const i = prev.projects.findIndex(p => p.id === id)
+      if (i === -1) return prev
+      const projects = [...prev.projects]
+      projects.splice(i + 1, 0, {
+        ...projects[i],
+        id: crypto.randomUUID(),
+        technologies: [...projects[i].technologies],
+      })
+      return { ...prev, projects }
+    })
   }, [])
 
   // Section order handlers
@@ -505,10 +539,12 @@ export function useResumeStore() {
     updateExperience,
     removeExperience,
     reorderExperiences,
+    duplicateExperience,
     addEducation,
     updateEducation,
     removeEducation,
     reorderEducation,
+    duplicateEducation,
     addSkill,
     removeSkill,
     addLanguage,
@@ -520,6 +556,7 @@ export function useResumeStore() {
     addProject,
     updateProject,
     removeProject,
+    duplicateProject,
     reorderSections,
     updateSettings,
   }

@@ -90,10 +90,12 @@ export function ResumeBuilder() {
     updateExperience,
     removeExperience,
     reorderExperiences,
+    duplicateExperience,
     addEducation,
     updateEducation,
     removeEducation,
     reorderEducation,
+    duplicateEducation,
     addSkill,
     removeSkill,
     addLanguage,
@@ -105,6 +107,7 @@ export function ResumeBuilder() {
     addProject,
     updateProject,
     removeProject,
+    duplicateProject,
     reorderSections,
     updateSettings,
   } = useResumeStore()
@@ -191,6 +194,7 @@ export function ResumeBuilder() {
             onAdd={addExperience}
             onUpdate={updateExperience}
             onRemove={removeExperience}
+            onDuplicate={duplicateExperience}
             onReorder={reorderExperiences}
           />
         )
@@ -201,6 +205,7 @@ export function ResumeBuilder() {
             onAdd={addEducation}
             onUpdate={updateEducation}
             onRemove={removeEducation}
+            onDuplicate={duplicateEducation}
             onReorder={reorderEducation}
           />
         )
@@ -237,6 +242,7 @@ export function ResumeBuilder() {
             onAdd={addProject}
             onUpdate={updateProject}
             onRemove={removeProject}
+            onDuplicate={duplicateProject}
           />
         )
       default:

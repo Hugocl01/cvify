@@ -47,7 +47,7 @@ export function SkillsForm({ skills, onAdd, onRemove }: SkillsFormProps) {
         <div className="text-center py-6 border border-dashed rounded-lg bg-muted/30">
           <Sparkles className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
           <p className="text-sm text-muted-foreground">
-            Agrega tus habilidades tecnicas y blandas
+            Agrega tus habilidades técnicas y blandas
           </p>
         </div>
       ) : (

@@ -15,10 +15,11 @@ interface ExperienceFormProps {
   onAdd: () => void
   onUpdate: (id: string, field: keyof Experience, value: string) => void
   onRemove: (id: string) => void
+  onDuplicate: (id: string) => void
   onReorder: (experiences: Experience[]) => void
 }
 
-export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onReorder }: ExperienceFormProps) {
+export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onDuplicate, onReorder }: ExperienceFormProps) {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
 
   const handleDragStart = (index: number) => {
@@ -65,6 +66,7 @@ export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onReord
               onDragOver={handleDragOver}
               onDragEnd={handleDragEnd}
               onRemove={() => onRemove(exp.id)}
+              onDuplicate={() => onDuplicate(exp.id)}
               canMoveUp={index > 0}
               canMoveDown={index < experiences.length - 1}
               onMoveUp={() => onReorder(moveItem(experiences, index, index - 1))}

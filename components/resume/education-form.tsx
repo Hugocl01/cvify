@@ -15,10 +15,11 @@ interface EducationFormProps {
   onAdd: () => void
   onUpdate: (id: string, field: keyof Education, value: string) => void
   onRemove: (id: string) => void
+  onDuplicate: (id: string) => void
   onReorder: (education: Education[]) => void
 }
 
-export function EducationForm({ education, onAdd, onUpdate, onRemove, onReorder }: EducationFormProps) {
+export function EducationForm({ education, onAdd, onUpdate, onRemove, onDuplicate, onReorder }: EducationFormProps) {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
 
   const handleDragStart = (index: number) => {
@@ -46,10 +47,10 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onReorder 
       {education.length === 0 ? (
         <div className="text-center py-6 border border-dashed rounded-lg bg-muted/30">
           <GraduationCap className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
-          <p className="text-sm text-muted-foreground mb-3">No hay educacion agregada</p>
+          <p className="text-sm text-muted-foreground mb-3">No hay educación agregada</p>
           <Button type="button" variant="outline" size="sm" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-1" />
-            Agregar educacion
+            Agregar educación
           </Button>
         </div>
       ) : (
@@ -65,6 +66,7 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onReorder 
               onDragOver={handleDragOver}
               onDragEnd={handleDragEnd}
               onRemove={() => onRemove(edu.id)}
+              onDuplicate={() => onDuplicate(edu.id)}
               canMoveUp={index > 0}
               canMoveDown={index < education.length - 1}
               onMoveUp={() => onReorder(moveItem(education, index, index - 1))}
@@ -84,7 +86,7 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onReorder 
                   <Field>
                     <FieldLabel>Título / Grado</FieldLabel>
                     <Input
-                      placeholder="Ingenieria en Sistemas"
+                      placeholder="Ingeniería en Sistemas"
                       value={edu.degree}
                       onChange={(e) => onUpdate(edu.id, 'degree', e.target.value)}
                     />
@@ -114,7 +116,7 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onReorder 
                 <Field>
                   <FieldLabel>Descripción (opcional)</FieldLabel>
                   <Textarea
-                    placeholder="Logros academicos, cursos relevantes..."
+                    placeholder="Logros académicos, cursos relevantes..."
                     rows={2}
                     value={edu.description}
                     onChange={(e) => onUpdate(edu.id, 'description', e.target.value)}
@@ -126,7 +128,7 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onReorder 
 
           <Button type="button" variant="outline" className="w-full" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-2" />
-            Agregar otra educacion
+            Agregar otra educación
           </Button>
         </>
       )}
