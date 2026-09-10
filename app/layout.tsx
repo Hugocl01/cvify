@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono, Inter, Lora, IBM_Plex_Mono, Playfair_Display, Quicksand, Outfit, Newsreader } from 'next/font/google'
+import { Geist, Geist_Mono, Inter, Lora, IBM_Plex_Mono, Playfair_Display, Quicksand, Outfit } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
@@ -7,14 +7,6 @@ import './globals.css'
 
 const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
-
-// Editorial serif for the app chrome (wordmark, section headers, display text).
-const editorial = Newsreader({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  style: ['normal', 'italic'],
-  variable: '--font-editorial-family',
-})
 
 // Loaded so their @font-face is available for the resume templates (see FONT_FAMILY_STACKS
 // in resume-preview.tsx). Not applied via className/variable, same pattern as Geist above.
@@ -53,7 +45,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es" suppressHydrationWarning className={editorial.variable}>
+    <html lang="es" suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}

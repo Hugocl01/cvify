@@ -276,7 +276,7 @@ export function ResumeBuilder() {
   if (!isLoaded) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <span className="font-editorial text-xl text-muted-foreground animate-pulse">CVify</span>
+        <span className="font-editorial text-lg text-muted-foreground animate-pulse">CVify</span>
       </div>
     )
   }
@@ -285,7 +285,7 @@ export function ResumeBuilder() {
     <div className="h-full flex flex-col bg-background">
       <div className="px-6 md:px-8 py-5 border-b flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-editorial text-2xl leading-none">CVify</h1>
+          <h1 className="font-editorial text-[21px] leading-none">CVify</h1>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className="flex items-center gap-1.5 text-[13px] text-muted-foreground mt-2 hover:text-foreground transition-colors max-w-full">
@@ -367,108 +367,109 @@ export function ResumeBuilder() {
       <ScrollArea className="flex-1 min-h-0">
         <div className="px-6 md:px-8 pt-2 pb-32">
           {isResumeEmpty && (
-            <div className="chrome-in my-8 border-y py-8">
-              <p className="eyebrow">Empezá acá</p>
-              <p className="font-editorial text-xl mt-2 mb-4 max-w-sm leading-snug">
-                Completá tus datos a la izquierda, o cargá un ejemplo con datos reales para
-                explorar las plantillas.
+            <div className="chrome-in my-6 rounded-xl bg-card border p-5">
+              <p className="text-[15px] font-medium tracking-tight">Empezá tu CV</p>
+              <p className="text-[13px] text-muted-foreground mt-1 mb-4 max-w-xs leading-relaxed">
+                Completá tus datos, o cargá un ejemplo con datos reales para explorar las plantillas.
               </p>
               <Button size="sm" onClick={handleLoadSampleClick}>
                 Cargar CV de ejemplo
               </Button>
             </div>
           )}
-          <Accordion type="multiple" defaultValue={['personal']}>
-            {/* Personal Info - Fixed at top */}
-            <AccordionItem value="personal">
-              <AccordionTrigger className="hover:no-underline">
-                <SectionLabel icon={User} label="Datos personales" />
-              </AccordionTrigger>
-              <AccordionContent>
-                <PersonalInfoForm
-                  data={data.personalInfo}
-                  onChange={updatePersonalInfo}
-                />
-              </AccordionContent>
-            </AccordionItem>
+          <div className="space-y-6">
+            <Accordion type="multiple" defaultValue={['personal']} className="rounded-xl border bg-card overflow-hidden">
+              <AccordionItem value="personal" className="px-4">
+                <AccordionTrigger className="hover:no-underline">
+                  <SectionLabel icon={User} label="Datos personales" />
+                </AccordionTrigger>
+                <AccordionContent>
+                  <PersonalInfoForm data={data.personalInfo} onChange={updatePersonalInfo} />
+                </AccordionContent>
+              </AccordionItem>
 
-            {/* Professional summary - Fixed, shown near the top of every template */}
-            <AccordionItem value="summary">
-              <AccordionTrigger className="hover:no-underline">
-                <SectionLabel icon={AlignLeft} label="Perfil profesional" count={data.summary.trim() ? 1 : 0} />
-              </AccordionTrigger>
-              <AccordionContent>
-                <SummaryForm value={data.summary} onChange={updateSummary} />
-              </AccordionContent>
-            </AccordionItem>
+              <AccordionItem value="summary" className="px-4">
+                <AccordionTrigger className="hover:no-underline">
+                  <SectionLabel icon={AlignLeft} label="Perfil profesional" count={data.summary.trim() ? 1 : 0} />
+                </AccordionTrigger>
+                <AccordionContent>
+                  <SummaryForm value={data.summary} onChange={updateSummary} />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
 
-            {/* Draggable Sections */}
-            {data.sectionOrder.map((section, index) => {
-              const config = SECTION_CONFIG[section]
-              const count = getSectionCount(section)
+            <div>
+              <p className="eyebrow px-1 mb-2">Secciones — arrastrá para reordenar</p>
+              <Accordion type="multiple" className="rounded-xl border bg-card overflow-hidden">
+                {data.sectionOrder.map((section, index) => {
+                  const config = SECTION_CONFIG[section]
+                  const count = getSectionCount(section)
 
-              return (
-                <AccordionItem
-                  key={section}
-                  value={section}
-                  className={`group relative border-b last:border-b-0 transition-opacity ${
-                    draggedSectionIndex === index ? 'opacity-40' : ''
-                  }`}
-                  draggable
-                  onDragStart={() => handleSectionDragStart(index)}
-                  onDragOver={(e) => handleSectionDragOver(e, index)}
-                  onDragEnd={handleSectionDragEnd}
-                >
-                  <AccordionTrigger className="hover:no-underline pr-16 pl-5">
-                    <GripVertical className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab" />
-                    <SectionLabel icon={config.icon} label={config.label} count={count} />
-                  </AccordionTrigger>
-                  <div className="absolute right-8 top-3.5 flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button
-                      type="button"
-                      aria-label="Mover sección arriba"
-                      disabled={index === 0}
-                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
-                      onClick={() => reorderSections(moveItem(data.sectionOrder, index, index - 1))}
+                  return (
+                    <AccordionItem
+                      key={section}
+                      value={section}
+                      className={`group relative px-4 transition-opacity ${
+                        draggedSectionIndex === index ? 'opacity-40' : ''
+                      }`}
+                      draggable
+                      onDragStart={() => handleSectionDragStart(index)}
+                      onDragOver={(e) => handleSectionDragOver(e, index)}
+                      onDragEnd={handleSectionDragEnd}
                     >
-                      <ChevronUp className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Mover sección abajo"
-                      disabled={index === data.sectionOrder.length - 1}
-                      className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
-                      onClick={() => reorderSections(moveItem(data.sectionOrder, index, index + 1))}
-                    >
-                      <ChevronDown className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                  <AccordionContent>
-                    {renderSectionContent(section)}
-                  </AccordionContent>
-                </AccordionItem>
-              )
-            })}
+                      <AccordionTrigger className="hover:no-underline pr-16 pl-4">
+                        <GripVertical className="absolute left-0.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab" />
+                        <SectionLabel icon={config.icon} label={config.label} count={count} />
+                      </AccordionTrigger>
+                      <div className="absolute right-8 top-3.5 flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          type="button"
+                          aria-label="Mover sección arriba"
+                          disabled={index === 0}
+                          className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
+                          onClick={() => reorderSections(moveItem(data.sectionOrder, index, index - 1))}
+                        >
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Mover sección abajo"
+                          disabled={index === data.sectionOrder.length - 1}
+                          className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
+                          onClick={() => reorderSections(moveItem(data.sectionOrder, index, index + 1))}
+                        >
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <AccordionContent>
+                        {renderSectionContent(section)}
+                      </AccordionContent>
+                    </AccordionItem>
+                  )
+                })}
+              </Accordion>
+            </div>
 
-            {/* Custom sections - Fixed at the end */}
-            <AccordionItem value="custom">
-              <AccordionTrigger className="hover:no-underline">
-                <SectionLabel icon={ListPlus} label="Otras secciones" count={data.customSections.length} />
-              </AccordionTrigger>
-              <AccordionContent>
-                <CustomSectionsForm
-                  sections={data.customSections}
-                  onAddSection={addCustomSection}
-                  onUpdateTitle={updateCustomSectionTitle}
-                  onRemoveSection={removeCustomSection}
-                  onMoveSection={moveCustomSection}
-                  onAddItem={addCustomItem}
-                  onUpdateItem={updateCustomItem}
-                  onRemoveItem={removeCustomItem}
-                />
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
+            <Accordion type="multiple" className="rounded-xl border bg-card overflow-hidden">
+              <AccordionItem value="custom" className="px-4">
+                <AccordionTrigger className="hover:no-underline">
+                  <SectionLabel icon={ListPlus} label="Otras secciones" count={data.customSections.length} />
+                </AccordionTrigger>
+                <AccordionContent>
+                  <CustomSectionsForm
+                    sections={data.customSections}
+                    onAddSection={addCustomSection}
+                    onUpdateTitle={updateCustomSectionTitle}
+                    onRemoveSection={removeCustomSection}
+                    onMoveSection={moveCustomSection}
+                    onAddItem={addCustomItem}
+                    onUpdateItem={updateCustomItem}
+                    onRemoveItem={removeCustomItem}
+                  />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </div>
         </div>
       </ScrollArea>
     </div>
