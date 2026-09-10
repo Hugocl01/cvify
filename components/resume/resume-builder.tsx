@@ -71,6 +71,7 @@ export function ResumeBuilder() {
   const [renameOpen, setRenameOpen] = useState(false)
   const [renameValue, setRenameValue] = useState('')
   const [deleteDocOpen, setDeleteDocOpen] = useState(false)
+  const [fitNonce, setFitNonce] = useState(0)
   const {
     data,
     settings,
@@ -465,7 +466,7 @@ export function ResumeBuilder() {
       </div>
       <div className="flex-1 min-h-0 overflow-auto p-4 md:p-6 pb-24">
         <div className="max-w-[850px] mx-auto">
-          <ResumePreview data={data} settings={settings} />
+          <ResumePreview data={data} settings={settings} fitNonce={fitNonce} onFit={updateSettings} />
         </div>
       </div>
     </div>
@@ -551,7 +552,7 @@ export function ResumeBuilder() {
             {PreviewPanel}
           </TabsContent>
         </Tabs>
-        <SettingsPanel settings={settings} onUpdate={updateSettings} />
+        <SettingsPanel settings={settings} onUpdate={updateSettings} onFitOnePage={() => setFitNonce((n) => n + 1)} />
         {SampleConfirmDialog}
         {DocumentDialogs}
       </div>
@@ -570,7 +571,7 @@ export function ResumeBuilder() {
         {PreviewPanel}
       </div>
 
-      <SettingsPanel settings={settings} onUpdate={updateSettings} />
+      <SettingsPanel settings={settings} onUpdate={updateSettings} onFitOnePage={() => setFitNonce((n) => n + 1)} />
       {SampleConfirmDialog}
       {DocumentDialogs}
     </div>

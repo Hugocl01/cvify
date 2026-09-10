@@ -27,6 +27,7 @@ function contrastWithWhite(hex: string): number {
 interface SettingsPanelProps {
   settings: ResumeSettings
   onUpdate: (settings: Partial<ResumeSettings>) => void
+  onFitOnePage?: () => void
 }
 
 const PRESET_COLORS = [
@@ -317,7 +318,7 @@ const fonts: { id: FontFamily; name: string }[] = [
   { id: 'display', name: 'Outfit' },
 ]
 
-export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
+export function SettingsPanel({ settings, onUpdate, onFitOnePage }: SettingsPanelProps) {
   const [customColor, setCustomColor] = useState(settings.primaryColor)
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -532,12 +533,12 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
               {/* Font Size */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs text-muted-foreground">Tamano de texto</p>
+                  <p className="text-xs text-muted-foreground">Tamaño de texto</p>
                   <span className="text-xs font-mono text-muted-foreground">{settings.fontScale}%</span>
                 </div>
                 <Slider
                   value={[settings.fontScale]}
-                  min={85}
+                  min={70}
                   max={130}
                   step={5}
                   onValueChange={([value]) => onUpdate({ fontScale: value })}
@@ -548,16 +549,26 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-xs text-muted-foreground">Espaciado</p>
-                  <span className="text-xs font-mono text-muted-foreground">{settings.lineHeight.toFixed(1)}</span>
+                  <span className="text-xs font-mono text-muted-foreground">{settings.lineHeight.toFixed(2)}</span>
                 </div>
                 <Slider
                   value={[settings.lineHeight]}
-                  min={1.2}
+                  min={1.1}
                   max={1.9}
-                  step={0.1}
-                  onValueChange={([value]) => onUpdate({ lineHeight: Math.round(value * 10) / 10 })}
+                  step={0.05}
+                  onValueChange={([value]) => onUpdate({ lineHeight: Math.round(value * 20) / 20 })}
                 />
               </div>
+
+              {onFitOnePage && (
+                <button
+                  type="button"
+                  onClick={onFitOnePage}
+                  className="w-full text-xs rounded-md border py-2 hover:bg-muted transition-colors"
+                >
+                  Ajustar a una página
+                </button>
+              )}
             </div>
           </PopoverContent>
         </Popover>

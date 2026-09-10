@@ -1,12 +1,16 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { Globe, Linkedin } from 'lucide-react'
 import type { ResumeData, ResumeSettings, SectionType } from '@/types/resume'
 
 interface ResumePreviewProps {
   data: ResumeData
   settings: ResumeSettings
+  /** Bumped by the parent to request an auto-fit-to-one-page pass */
+  fitNonce?: number
+  onFit?: (settings: Partial<ResumeSettings>) => void
 }
 
 // A4 at 96dpi — same physical size the PDF export uses (210mm x 297mm)
@@ -2890,7 +2894,7 @@ const templateComponents = {
   portfolio: PortfolioTemplate,
 }
 
-export function ResumePreview({ data, settings }: ResumePreviewProps) {
+export function ResumePreview({ data, settings, fitNonce, onFit }: ResumePreviewProps) {
   const TemplateComponent = templateComponents[settings.template] || LinkedInTemplate
   const shadow = `0 20px 45px -20px ${settings.primaryColor}45, 0 8px 20px -10px ${settings.primaryColor}30`
 
@@ -2920,6 +2924,34 @@ export function ResumePreview({ data, settings }: ResumePreviewProps) {
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
+
+  // Auto-fit to one A4 page: while a fit request is active, step font scale / line
+  // height down one notch per render until the content fits or hits the floor.
+  const fittingNonce = useRef(0)
+  useEffect(() => {
+    if (fitNonce && fitNonce !== fittingNonce.current) fittingNonce.current = fitNonce
+  }, [fitNonce])
+  useEffect(() => {
+    if (!fittingNonce.current || !onFit) return
+    const el = measureRef.current
+    if (!el) return
+
+    if (el.scrollHeight <= PAGE_HEIGHT_PX * 0.98) {
+      fittingNonce.current = 0
+      toast.success('El CV entra en una página.')
+      return
+    }
+
+    // Alternate: trim spacing first (less noticeable), then font size.
+    if (settings.lineHeight > 1.25) {
+      onFit({ lineHeight: Math.round((settings.lineHeight - 0.05) * 20) / 20 })
+    } else if (settings.fontScale > 70) {
+      onFit({ fontScale: settings.fontScale - 5 })
+    } else {
+      fittingNonce.current = 0
+      toast.warning('No se puede comprimir más. Acortá algún texto para que entre en una página.')
+    }
+  })
 
   const pageCount = Math.max(1, Math.ceil(contentHeight / PAGE_HEIGHT_PX))
   const scale = containerWidth > 0 ? containerWidth / PAGE_WIDTH_PX : 1
