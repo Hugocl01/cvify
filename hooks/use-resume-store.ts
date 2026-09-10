@@ -420,6 +420,27 @@ export function useResumeStore() {
     setSettings(newDoc.settings)
   }, [documents.length, flushActiveDocument])
 
+  // Adds an imported CV as a new document and switches to it
+  const importDocument = useCallback((payload: { name: string; data: any; settings: any }) => {
+    flushActiveDocument()
+    const newDoc: ResumeDocument = {
+      id: crypto.randomUUID(),
+      name: payload.name,
+      data: normalizeData(payload.data),
+      settings: normalizeSettings(payload.settings),
+      updatedAt: Date.now(),
+    }
+    setDocuments((prev) => {
+      const next = [...prev, newDoc]
+      persistDocuments(next)
+      return next
+    })
+    setActiveId(newDoc.id)
+    localStorage.setItem(ACTIVE_ID_KEY, newDoc.id)
+    setData(newDoc.data)
+    setSettings(newDoc.settings)
+  }, [flushActiveDocument])
+
   const duplicateDocument = useCallback((id: string) => {
     flushActiveDocument()
     const source = documents.find((d) => d.id === id)
@@ -473,6 +494,7 @@ export function useResumeStore() {
     activeId,
     switchDocument,
     createDocument,
+    importDocument,
     duplicateDocument,
     renameDocument,
     deleteDocument,

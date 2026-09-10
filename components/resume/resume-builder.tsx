@@ -1,8 +1,10 @@
 'use client'
 
-import { useState } from 'react'
-import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, Wand2, ChevronUp, ChevronDown, FileText, Plus, Copy, Pencil, Trash2, Check, AlignLeft } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { toast } from 'sonner'
+import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, Wand2, ChevronUp, ChevronDown, FileText, Plus, Copy, Pencil, Trash2, Check, AlignLeft, Download, Upload } from 'lucide-react'
 import { useResumeStore } from '@/hooks/use-resume-store'
+import { downloadDocumentAsJson, parseImportedResume } from '@/lib/resume-io'
 import { useIsMobile } from '@/components/ui/use-mobile'
 import {
   Accordion,
@@ -77,6 +79,7 @@ export function ResumeBuilder() {
     activeId,
     switchDocument,
     createDocument,
+    importDocument,
     duplicateDocument,
     renameDocument,
     deleteDocument,
@@ -106,8 +109,27 @@ export function ResumeBuilder() {
     updateSettings,
   } = useResumeStore()
 
+  const importInputRef = useRef<HTMLInputElement>(null)
+
   const isResumeEmpty = data.personalInfo.fullName.trim() === '' && data.experiences.length === 0
   const activeDocument = documents.find((doc) => doc.id === activeId)
+
+  const handleExport = () => {
+    if (activeDocument) downloadDocumentAsJson(activeDocument)
+  }
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      const parsed = parseImportedResume(await file.text())
+      importDocument(parsed)
+      toast.success(`"${parsed.name}" importado`)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo importar el archivo.')
+    }
+  }
 
   const handleLoadSampleClick = () => {
     if (isResumeEmpty) {
@@ -269,6 +291,16 @@ export function ResumeBuilder() {
                 <Pencil className="w-4 h-4 mr-2" />
                 Renombrar actual
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleExport}>
+                <Download className="w-4 h-4 mr-2" />
+                Exportar actual (.json)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => importInputRef.current?.click()}>
+                <Upload className="w-4 h-4 mr-2" />
+                Importar desde archivo
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => setDeleteDocOpen(true)}
                 className="text-destructive focus:text-destructive"
@@ -278,6 +310,13 @@ export function ResumeBuilder() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <input
+            ref={importInputRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={handleImportFile}
+          />
         </div>
         {!isResumeEmpty && (
           <Button
