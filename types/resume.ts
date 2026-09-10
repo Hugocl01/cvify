@@ -53,6 +53,8 @@ export type SectionType = 'experience' | 'education' | 'skills' | 'languages' | 
 
 export interface ResumeData {
   personalInfo: PersonalInfo
+  /** Short professional summary / profile shown near the top of every template */
+  summary: string
   experiences: Experience[]
   education: Education[]
   skills: string[]

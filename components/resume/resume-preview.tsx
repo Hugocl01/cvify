@@ -146,9 +146,24 @@ function renderContactLinks(personalInfo: ResumeData['personalInfo']) {
   )
 }
 
+// Professional summary block shown near the top of every template
+function renderSummary(
+  summary: string,
+  opts: { dark?: boolean; center?: boolean; className?: string } = {},
+) {
+  if (!summary.trim()) return null
+  const color = opts.dark ? 'text-gray-300' : 'text-gray-600'
+  const center = opts.center ? 'text-center mx-auto max-w-2xl' : ''
+  return (
+    <p className={`text-sm ${color} leading-relaxed whitespace-pre-line mb-5 ${center} ${opts.className ?? ''}`}>
+      {summary}
+    </p>
+  )
+}
+
 // LinkedIn/ATS-friendly template
 function LinkedInTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -286,6 +301,7 @@ function LinkedInTemplate({ data, settings }: ResumePreviewProps) {
         <div className="mt-4 h-0.5 w-full" style={{ backgroundColor: primaryColor }} />
       </div>
 
+      {renderSummary(summary)}
       {sectionOrder.map(renderSection)}
     </div>
   )
@@ -293,7 +309,7 @@ function LinkedInTemplate({ data, settings }: ResumePreviewProps) {
 
 // Minimal template
 function MinimalTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -385,6 +401,7 @@ function MinimalTemplate({ data, settings }: ResumePreviewProps) {
           {renderContactLinks(personalInfo)}
         </div>
       </div>
+      {renderSummary(summary)}
       {sectionOrder.map(renderSection)}
     </div>
   )
@@ -392,7 +409,7 @@ function MinimalTemplate({ data, settings }: ResumePreviewProps) {
 
 // Professional template
 function ProfessionalTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -506,6 +523,7 @@ function ProfessionalTemplate({ data, settings }: ResumePreviewProps) {
         </div>
       </div>
       <div className="p-6">
+        {renderSummary(summary)}
         {sectionOrder.map(renderSection)}
       </div>
     </div>
@@ -514,7 +532,7 @@ function ProfessionalTemplate({ data, settings }: ResumePreviewProps) {
 
 // Compact template
 function CompactTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -539,6 +557,7 @@ function CompactTemplate({ data, settings }: ResumePreviewProps) {
         </div>
       </div>
 
+      {renderSummary(summary)}
       <div className="grid grid-cols-3 gap-4">
         <div className="col-span-2 space-y-3">
           {experiences.length > 0 && (
@@ -617,7 +636,7 @@ function CompactTemplate({ data, settings }: ResumePreviewProps) {
 
 // Modern template with sidebar
 function ModernTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -686,6 +705,7 @@ function ModernTemplate({ data, settings }: ResumePreviewProps) {
         <h1 className="text-xl font-bold text-gray-900">{personalInfo.fullName || 'Tu Nombre'}</h1>
         <p className="text-sm mb-4" style={{ color: primaryColor }}>{personalInfo.jobTitle || 'Tu Cargo'}</p>
 
+        {renderSummary(summary)}
         {experiences.length > 0 && (
           <div className="mb-5">
             <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-3 pb-1 border-b">Experiencia</h2>
@@ -734,7 +754,7 @@ function ModernTemplate({ data, settings }: ResumePreviewProps) {
 
 // Elegant template with serif
 function ElegantTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -836,6 +856,7 @@ function ElegantTemplate({ data, settings }: ResumePreviewProps) {
           {personalInfo.location && <span>{personalInfo.location}</span>}
         </div>
       </div>
+      {renderSummary(summary, { center: true })}
       {sectionOrder.map(renderSection)}
     </div>
   )
@@ -843,7 +864,7 @@ function ElegantTemplate({ data, settings }: ResumePreviewProps) {
 
 // Timeline template
 function TimelineTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -859,6 +880,7 @@ function TimelineTemplate({ data, settings }: ResumePreviewProps) {
         </div>
       </div>
 
+      {renderSummary(summary)}
       <div className="relative">
         {/* Timeline line */}
         <div className="absolute left-2 top-0 bottom-0 w-0.5" style={{ backgroundColor: primaryColor + '30' }} />
@@ -939,7 +961,7 @@ function TimelineTemplate({ data, settings }: ResumePreviewProps) {
 
 // Creative template
 function CreativeTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -971,6 +993,7 @@ function CreativeTemplate({ data, settings }: ResumePreviewProps) {
           </div>
         </div>
 
+        {renderSummary(summary)}
         <div className="grid grid-cols-5 gap-4">
           <div className="col-span-3 space-y-4">
             {experiences.length > 0 && (
@@ -1053,7 +1076,7 @@ function CreativeTemplate({ data, settings }: ResumePreviewProps) {
 
 // Classic template
 function ClassicTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -1144,6 +1167,7 @@ function ClassicTemplate({ data, settings }: ResumePreviewProps) {
           {personalInfo.location && <span>{personalInfo.location}</span>}
         </div>
       </div>
+      {renderSummary(summary, { center: true })}
       {sectionOrder.map(renderSection)}
     </div>
   )
@@ -1151,7 +1175,7 @@ function ClassicTemplate({ data, settings }: ResumePreviewProps) {
 
 // Executive template
 function ExecutiveTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -1178,6 +1202,7 @@ function ExecutiveTemplate({ data, settings }: ResumePreviewProps) {
           </div>
         </div>
 
+        {renderSummary(summary)}
         <div className="grid grid-cols-3 gap-5">
           <div className="col-span-2 space-y-4">
             {experiences.length > 0 && (
@@ -1257,7 +1282,7 @@ function ExecutiveTemplate({ data, settings }: ResumePreviewProps) {
 
 // Editorial template — oversized asymmetric name treatment, contact meta pushed to a narrow side column
 function EditorialTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -1360,6 +1385,7 @@ function EditorialTemplate({ data, settings }: ResumePreviewProps) {
           {personalInfo.fullName || 'Tu Nombre'}
         </h1>
         <p className="text-lg mt-2 mb-10" style={{ color: primaryColor }}>{personalInfo.jobTitle || 'Tu Cargo'}</p>
+        {renderSummary(summary, { dark: true })}
         {sectionOrder.map(renderSection)}
       </div>
     </div>
@@ -1368,7 +1394,7 @@ function EditorialTemplate({ data, settings }: ResumePreviewProps) {
 
 // Developer template — monospace, terminal-styled headers, tabular date alignment
 function DeveloperTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -1484,6 +1510,7 @@ function DeveloperTemplate({ data, settings }: ResumePreviewProps) {
           {personalInfo.location && <span>{personalInfo.location}</span>}
         </div>
       </div>
+      {renderSummary(summary)}
       {sectionOrder.map(renderSection)}
     </div>
   )
@@ -1495,7 +1522,7 @@ const LANGUAGE_LEVEL_PERCENT: Record<string, number> = {
 }
 
 function InfographicTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -1573,7 +1600,7 @@ function InfographicTemplate({ data, settings }: ResumePreviewProps) {
       </div>
 
       <div className="grid grid-cols-3 gap-6">
-        <div className="col-span-2">{sectionOrder.map(renderMain)}</div>
+        <div className="col-span-2">{renderSummary(summary)}{sectionOrder.map(renderMain)}</div>
 
         <div className="space-y-5">
           {languages.length > 0 && (
@@ -1639,7 +1666,7 @@ function InfographicTemplate({ data, settings }: ResumePreviewProps) {
 
 // Duotone template — angled two-tone header, asymmetric content grid
 function DuotoneTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -1661,6 +1688,7 @@ function DuotoneTemplate({ data, settings }: ResumePreviewProps) {
         </div>
       </div>
 
+      {renderSummary(summary)}
       <div className="grid grid-cols-5 gap-6 p-7">
         <div className="col-span-3 space-y-5">
           {experiences.length > 0 && (
@@ -1736,7 +1764,7 @@ function DuotoneTemplate({ data, settings }: ResumePreviewProps) {
 
 // ATS Básico — single column, no color, no icons/tables/graphics: maximum parser compatibility
 function ATSBasicTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const typo = getTypographyStyles(settings)
 
   const sectionHeader = (title: string) => (
@@ -1842,6 +1870,7 @@ function ATSBasicTemplate({ data, settings }: ResumePreviewProps) {
             .join(' | ')}
         </p>
       </div>
+      {renderSummary(summary)}
       {sectionOrder.map(renderSection)}
     </div>
   )
@@ -1849,7 +1878,7 @@ function ATSBasicTemplate({ data, settings }: ResumePreviewProps) {
 
 // ATS Plus — same parser-safe single column as ATS Básico, with primaryColor limited to the name and one rule
 function ATSPlusTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -1956,6 +1985,7 @@ function ATSPlusTemplate({ data, settings }: ResumePreviewProps) {
             .join(' | ')}
         </p>
       </div>
+      {renderSummary(summary)}
       {sectionOrder.map(renderSection)}
     </div>
   )
@@ -1963,7 +1993,7 @@ function ATSPlusTemplate({ data, settings }: ResumePreviewProps) {
 
 // Monocromo — pure black and white, ignores primaryColor entirely; conservative for banca/gobierno/derecho
 function MonochromeTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const typo = getTypographyStyles(settings)
 
   const sectionHeader = (title: string) => (
@@ -2068,6 +2098,7 @@ function MonochromeTemplate({ data, settings }: ResumePreviewProps) {
           {[personalInfo.email, personalInfo.phone, personalInfo.location].filter(Boolean).join('   ·   ')}
         </p>
       </div>
+      {renderSummary(summary, { center: true })}
       {sectionOrder.map(renderSection)}
     </div>
   )
@@ -2075,7 +2106,7 @@ function MonochromeTemplate({ data, settings }: ResumePreviewProps) {
 
 // ATS Compacto — single column, ATS-safe, denser spacing for senior profiles with a lot of experience
 function ATSCompactTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -2175,6 +2206,7 @@ function ATSCompactTemplate({ data, settings }: ResumePreviewProps) {
           {personalInfo.jobTitle || 'Tu Cargo'} — {[personalInfo.email, personalInfo.phone, personalInfo.location].filter(Boolean).join(' | ')}
         </p>
       </div>
+      {renderSummary(summary)}
       {sectionOrder.map(renderSection)}
     </div>
   )
@@ -2182,7 +2214,7 @@ function ATSCompactTemplate({ data, settings }: ResumePreviewProps) {
 
 // Suizo — strict grid, dates in a fixed column, thick color bar; structure over decoration
 function SwissTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -2281,6 +2313,7 @@ function SwissTemplate({ data, settings }: ResumePreviewProps) {
       </div>
       <p className="text-gray-600 mb-3" style={{ fontSize: typo.fontSize.subheading }}>{personalInfo.jobTitle || 'Tu Cargo'}</p>
       <div className="h-1 w-full mb-6" style={{ backgroundColor: primaryColor }} />
+      {renderSummary(summary)}
       {sectionOrder.map(renderSection)}
     </div>
   )
@@ -2288,7 +2321,7 @@ function SwissTemplate({ data, settings }: ResumePreviewProps) {
 
 // Sidebar Oscuro — sidebar is always dark neutral, never tinted by primaryColor (unlike Moderno)
 function DarkSidebarTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -2349,6 +2382,7 @@ function DarkSidebarTemplate({ data, settings }: ResumePreviewProps) {
         <h1 className="text-xl font-bold text-gray-900">{personalInfo.fullName || 'Tu Nombre'}</h1>
         <p className="text-sm mb-4" style={{ color: primaryColor }}>{personalInfo.jobTitle || 'Tu Cargo'}</p>
 
+        {renderSummary(summary)}
         {experiences.length > 0 && (
           <div className="mb-5">
             <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-3 pb-1 border-b">Experiencia</h2>
@@ -2397,7 +2431,7 @@ function DarkSidebarTemplate({ data, settings }: ResumePreviewProps) {
 
 // Banner Fotografico — full-width photo header for roles where a personal image matters
 function PhotoBannerTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -2499,6 +2533,7 @@ function PhotoBannerTemplate({ data, settings }: ResumePreviewProps) {
           {personalInfo.phone && <span>{personalInfo.phone}</span>}
           {personalInfo.location && <span>{personalInfo.location}</span>}
         </div>
+        {renderSummary(summary)}
         {sectionOrder.map(renderSection)}
       </div>
     </div>
@@ -2507,7 +2542,7 @@ function PhotoBannerTemplate({ data, settings }: ResumePreviewProps) {
 
 // Columnas Editoriales — body flows in real CSS columns, newspaper-style
 function EditorialColumnsTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -2596,6 +2631,7 @@ function EditorialColumnsTemplate({ data, settings }: ResumePreviewProps) {
           {[personalInfo.email, personalInfo.phone, personalInfo.location].filter(Boolean).join('  ·  ')}
         </p>
       </div>
+      {renderSummary(summary, { center: true })}
       <div className="columns-2 gap-8">{sectionOrder.map(renderSection)}</div>
     </div>
   )
@@ -2603,7 +2639,7 @@ function EditorialColumnsTemplate({ data, settings }: ResumePreviewProps) {
 
 // Timeline Oscuro — dark variant of the Timeline template
 function DarkTimelineTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -2619,6 +2655,7 @@ function DarkTimelineTemplate({ data, settings }: ResumePreviewProps) {
         </div>
       </div>
 
+      {renderSummary(summary, { dark: true })}
       <div className="relative">
         <div className="absolute left-2 top-0 bottom-0 w-0.5" style={{ backgroundColor: primaryColor + '40' }} />
 
@@ -2727,7 +2764,7 @@ function DarkTimelineTemplate({ data, settings }: ResumePreviewProps) {
 
 // Portafolio — gives projects the most visual weight, for devs/diseñadores with a strong portfolio
 function PortfolioTemplate({ data, settings }: ResumePreviewProps) {
-  const { personalInfo, experiences, education, skills, languages, certifications, projects } = data
+  const { personalInfo, summary, experiences, education, skills, languages, certifications, projects } = data
   const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
@@ -2743,6 +2780,7 @@ function PortfolioTemplate({ data, settings }: ResumePreviewProps) {
         </div>
       </div>
 
+      {renderSummary(summary)}
       {projects.length > 0 && (
         <div className="mb-6">
           <h2 className="text-sm font-bold text-gray-900 mb-3">Proyectos Destacados</h2>

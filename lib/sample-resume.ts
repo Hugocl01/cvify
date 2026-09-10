@@ -49,6 +49,7 @@ interface ProjectTemplate {
 interface ProfessionProfile {
   jobTitle: ByGender
   hasWebsite: boolean
+  summary: string
   experiences: ExperienceTemplate[]
   education: EducationTemplate[]
   skills: string[]
@@ -94,6 +95,8 @@ const PROFESSION_PROFILES: ProfessionProfile[] = [
   {
     jobTitle: { f: 'Ingeniera de Software Senior', m: 'Ingeniero de Software Senior' },
     hasWebsite: true,
+    summary:
+      'Ingeniera de software con más de 8 años construyendo plataformas de alto tráfico. Me especializo en performance de backend y sistemas de pagos, con foco en reducir latencia y fallos en producción.',
     experiences: [
       {
         company: 'Nimbus Data',
@@ -135,6 +138,8 @@ const PROFESSION_PROFILES: ProfessionProfile[] = [
   {
     jobTitle: { f: 'Especialista en Marketing Digital', m: 'Especialista en Marketing Digital' },
     hasWebsite: true,
+    summary:
+      'Especialista en marketing digital con 6 años de experiencia en retail y consumo masivo. Combino estrategia de contenido, paid media y analítica para hacer crecer audiencias y ventas de forma medible.',
     experiences: [
       {
         company: 'Bloom Retail',
@@ -175,6 +180,8 @@ const PROFESSION_PROFILES: ProfessionProfile[] = [
   {
     jobTitle: { f: 'Diseñadora UX/UI Senior', m: 'Diseñador UX/UI Senior' },
     hasWebsite: true,
+    summary:
+      'Diseñadora de producto con 7 años de experiencia liderando procesos de research, prototipado y sistemas de diseño. Me enfoco en reducir fricción y mejorar métricas de activación y retención.',
     experiences: [
       {
         company: 'Solva App',
@@ -215,6 +222,8 @@ const PROFESSION_PROFILES: ProfessionProfile[] = [
   {
     jobTitle: { f: 'Enfermera Profesional', m: 'Enfermero Profesional' },
     hasWebsite: false,
+    summary:
+      'Enfermera profesional con 7 años de experiencia en terapia intensiva y planta. Fuerte en cuidados críticos, seguridad del paciente y coordinación con equipos médicos bajo presión.',
     experiences: [
       {
         company: 'Hospital Aliviar',
@@ -248,6 +257,8 @@ const PROFESSION_PROFILES: ProfessionProfile[] = [
   {
     jobTitle: { f: 'Contadora Publica', m: 'Contador Publico' },
     hasWebsite: false,
+    summary:
+      'Contadora pública con 6 años en auditoría de estados contables para retail y manufactura. Experiencia en NIIF, planificación fiscal y automatización de cierres contables.',
     experiences: [
       {
         company: 'Vertice Auditores',
@@ -281,6 +292,8 @@ const PROFESSION_PROFILES: ProfessionProfile[] = [
   {
     jobTitle: { f: 'Abogada Laboralista', m: 'Abogado Laboralista' },
     hasWebsite: false,
+    summary:
+      'Abogada laboralista con 8 años representando a empresas medianas en litigios y negociación colectiva. Alta tasa de resolución favorable y foco en prevención de conflictos.',
     experiences: [
       {
         company: 'Reyes & Ibarra Abogados',
@@ -314,6 +327,8 @@ const PROFESSION_PROFILES: ProfessionProfile[] = [
   {
     jobTitle: { f: 'Profesora de Matematica', m: 'Profesor de Matematica' },
     hasWebsite: false,
+    summary:
+      'Profesora de matemática de nivel secundario con 8 años de experiencia. Diseño material didáctico digital y programas de olimpiadas, con resultados sostenidos en aprobación de exámenes.',
     experiences: [
       {
         company: 'Colegio San Martin',
@@ -353,6 +368,8 @@ const PROFESSION_PROFILES: ProfessionProfile[] = [
   {
     jobTitle: { f: 'Ingeniera Mecanica', m: 'Ingeniero Mecanico' },
     hasWebsite: false,
+    summary:
+      'Ingeniera mecánica con 6 años en mantenimiento industrial y mejora de procesos. Experiencia en mantenimiento predictivo, Six Sigma y rediseño de componentes para bajar costos.',
     experiences: [
       {
         company: 'Acerika Industrial',
@@ -385,6 +402,8 @@ const PROFESSION_PROFILES: ProfessionProfile[] = [
   {
     jobTitle: { f: 'Chef Ejecutiva', m: 'Chef Ejecutivo' },
     hasWebsite: false,
+    summary:
+      'Chef con 8 años de trayectoria en cocina de autor y gestión de equipos. Experiencia en diseño de menús de temporada, costeo y operación de servicios de alto volumen.',
     experiences: [
       {
         company: 'Restaurante Umbral',
@@ -418,6 +437,8 @@ const PROFESSION_PROFILES: ProfessionProfile[] = [
   {
     jobTitle: { f: 'Ejecutiva de Ventas B2B', m: 'Ejecutivo de Ventas B2B' },
     hasWebsite: false,
+    summary:
+      'Ejecutiva de ventas B2B con 6 años vendiendo software a grandes cuentas. Historial de superar objetivos anuales mediante prospección, negociación y gestión de pipeline.',
     experiences: [
       {
         company: 'Traxion Software',
@@ -473,6 +494,7 @@ export function generateSampleResume(): ResumeData {
       linkedin: `linkedin.com/in/${handle}`,
       photo: null,
     },
+    summary: profile.summary,
     experiences: profile.experiences.map((exp) => ({
       id: crypto.randomUUID(),
       company: exp.company,

@@ -32,6 +32,7 @@ const defaultResumeData: ResumeData = {
     linkedin: '',
     photo: null,
   },
+  summary: '',
   experiences: [],
   education: [],
   skills: [],
@@ -189,6 +190,10 @@ export function useResumeStore() {
         [field]: value,
       },
     }))
+  }, [])
+
+  const updateSummary = useCallback((value: string) => {
+    setData(prev => ({ ...prev, summary: value }))
   }, [])
 
   // Experience handlers
@@ -473,6 +478,7 @@ export function useResumeStore() {
     deleteDocument,
     loadSample,
     updatePersonalInfo,
+    updateSummary,
     addExperience,
     updateExperience,
     removeExperience,

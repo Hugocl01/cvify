@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, Wand2, ChevronUp, ChevronDown, FileText, Plus, Copy, Pencil, Trash2, Check } from 'lucide-react'
+import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, Wand2, ChevronUp, ChevronDown, FileText, Plus, Copy, Pencil, Trash2, Check, AlignLeft } from 'lucide-react'
 import { useResumeStore } from '@/hooks/use-resume-store'
 import { useIsMobile } from '@/components/ui/use-mobile'
 import {
@@ -41,6 +41,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { PersonalInfoForm } from './personal-info-form'
+import { SummaryForm } from './summary-form'
 import { ExperienceForm } from './experience-form'
 import { EducationForm } from './education-form'
 import { SkillsForm } from './skills-form'
@@ -81,6 +82,7 @@ export function ResumeBuilder() {
     deleteDocument,
     loadSample,
     updatePersonalInfo,
+    updateSummary,
     addExperience,
     updateExperience,
     removeExperience,
@@ -321,6 +323,24 @@ export function ResumeBuilder() {
                   data={data.personalInfo}
                   onChange={updatePersonalInfo}
                 />
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* Professional summary - Fixed, shown near the top of every template */}
+            <AccordionItem value="summary" className="border rounded-lg px-4 bg-card">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                    <AlignLeft className="w-4 h-4 text-primary" />
+                  </div>
+                  <span className="font-medium">Perfil profesional</span>
+                  {data.summary.trim() && (
+                    <span className="text-xs bg-muted px-2 py-0.5 rounded-full">1</span>
+                  )}
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-2 pb-4">
+                <SummaryForm value={data.summary} onChange={updateSummary} />
               </AccordionContent>
             </AccordionItem>
 
