@@ -47,7 +47,7 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
       {/* Photo Upload */}
       <Field className="items-center">
         <div className="relative">
-          <div className="w-24 h-24 rounded-full bg-muted border-2 border-dashed border-border flex items-center justify-center overflow-hidden">
+          <div className="w-24 h-24 rounded-full bg-muted border border-border flex items-center justify-center overflow-hidden">
             {isProcessing ? (
               <div className="w-5 h-5 border-2 border-muted-foreground border-t-transparent rounded-full animate-spin" />
             ) : data.photo ? (

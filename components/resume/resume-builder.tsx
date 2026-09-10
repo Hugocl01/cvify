@@ -560,12 +560,18 @@ export function ResumeBuilder() {
     return (
       <div className="min-h-screen flex flex-col">
         <Tabs defaultValue="edit" className="flex-1 flex flex-col">
-          <TabsList className="w-full rounded-none border-b bg-card h-12">
-            <TabsTrigger value="edit" className="flex-1">
+          <TabsList className="w-full rounded-none border-b bg-background h-12 p-0 gap-0">
+            <TabsTrigger
+              value="edit"
+              className="flex-1 rounded-none border-0 border-b-2 border-transparent -mb-px text-[13px] font-medium text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-foreground data-[state=active]:text-foreground"
+            >
               Editar
             </TabsTrigger>
-            <TabsTrigger value="preview" className="flex-1">
-              Vista Previa
+            <TabsTrigger
+              value="preview"
+              className="flex-1 rounded-none border-0 border-b-2 border-transparent -mb-px text-[13px] font-medium text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-foreground data-[state=active]:text-foreground"
+            >
+              Vista previa
             </TabsTrigger>
           </TabsList>
           <TabsContent value="edit" className="flex-1 m-0">
