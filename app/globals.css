@@ -3,80 +3,86 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Warm monochrome, editorial. Everything is one gray family tinted warm (hue ~85).
+ * Colour is a scarce resource: `primary` is charcoal, not a hue. The CV templates
+ * carry their own colour via settings.primaryColor and are unaffected by these tokens.
+ */
 :root {
-  --background: oklch(0.97 0.005 260);
-  --foreground: oklch(0.15 0.01 260);
+  --background: oklch(0.986 0.0015 95);   /* warm bone #FBFBFA */
+  --foreground: oklch(0.245 0.006 75);    /* warm charcoal #22201C */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0.01 260);
+  --card-foreground: oklch(0.245 0.006 75);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0.01 260);
-  --primary: oklch(0.55 0.18 250);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.94 0.01 260);
-  --secondary-foreground: oklch(0.2 0.01 260);
-  --muted: oklch(0.94 0.005 260);
-  --muted-foreground: oklch(0.45 0.01 260);
-  --accent: oklch(0.92 0.02 260);
-  --accent-foreground: oklch(0.2 0.01 260);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.88 0.01 260);
-  --input: oklch(0.9 0.01 260);
-  --ring: oklch(0.55 0.18 250);
+  --popover-foreground: oklch(0.245 0.006 75);
+  --primary: oklch(0.245 0.006 75);       /* charcoal, not a hue */
+  --primary-foreground: oklch(0.986 0.0015 95);
+  --secondary: oklch(0.955 0.004 90);
+  --secondary-foreground: oklch(0.245 0.006 75);
+  --muted: oklch(0.955 0.004 90);         /* warm #F2F1ED */
+  --muted-foreground: oklch(0.56 0.007 80); /* warm gray #78756E */
+  --accent: oklch(0.945 0.005 90);
+  --accent-foreground: oklch(0.245 0.006 75);
+  --destructive: oklch(0.505 0.14 27);    /* desaturated brick #9F2F2D */
+  --destructive-foreground: oklch(0.986 0.0015 95);
+  --border: oklch(0.918 0.004 90);        /* hairline #E7E5E0 */
+  --input: oklch(0.9 0.005 90);
+  --ring: oklch(0.56 0.007 80);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.5rem;
+  --sidebar: oklch(0.986 0.0015 95);
+  --sidebar-foreground: oklch(0.245 0.006 75);
+  --sidebar-primary: oklch(0.245 0.006 75);
+  --sidebar-primary-foreground: oklch(0.986 0.0015 95);
+  --sidebar-accent: oklch(0.945 0.005 90);
+  --sidebar-accent-foreground: oklch(0.245 0.006 75);
+  --sidebar-border: oklch(0.918 0.004 90);
+  --sidebar-ring: oklch(0.56 0.007 80);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
+  --background: oklch(0.205 0.004 75);    /* warm near-black #1A1917 */
+  --foreground: oklch(0.92 0.004 90);     /* warm bone #E8E6E1 */
+  --card: oklch(0.238 0.004 75);
+  --card-foreground: oklch(0.92 0.004 90);
+  --popover: oklch(0.238 0.004 75);
+  --popover-foreground: oklch(0.92 0.004 90);
+  --primary: oklch(0.92 0.004 90);
+  --primary-foreground: oklch(0.205 0.004 75);
+  --secondary: oklch(0.27 0.004 75);
+  --secondary-foreground: oklch(0.92 0.004 90);
+  --muted: oklch(0.27 0.004 75);
+  --muted-foreground: oklch(0.72 0.006 80);
+  --accent: oklch(0.29 0.004 75);
+  --accent-foreground: oklch(0.92 0.004 90);
+  --destructive: oklch(0.58 0.13 27);
+  --destructive-foreground: oklch(0.98 0.0015 95);
+  --border: oklch(0.32 0.005 75);
+  --input: oklch(0.34 0.005 75);
+  --ring: oklch(0.55 0.006 80);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --sidebar: oklch(0.205 0.004 75);
+  --sidebar-foreground: oklch(0.92 0.004 90);
+  --sidebar-primary: oklch(0.92 0.004 90);
+  --sidebar-primary-foreground: oklch(0.205 0.004 75);
+  --sidebar-accent: oklch(0.29 0.004 75);
+  --sidebar-accent-foreground: oklch(0.92 0.004 90);
+  --sidebar-border: oklch(0.32 0.005 75);
+  --sidebar-ring: oklch(0.55 0.006 80);
 }
 
 @theme inline {
-  --font-sans: 'Geist', 'Geist Fallback';
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
+  --font-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, monospace;
+  --font-editorial: var(--font-editorial-family), 'Playfair Display', Georgia, serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -119,9 +125,45 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
+}
+
+@layer components {
+  /* Editorial section label: small, wide-tracked, sentence-case-friendly caps */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    font-weight: 500;
+  }
+  /* Serif display used for the wordmark and headings in the app chrome */
+  .font-editorial {
+    font-family: var(--font-editorial);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Quiet staggered entry for the app chrome (respects reduced-motion) */
+@keyframes chromeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.chrome-in {
+  animation: chromeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chrome-in { animation: none; }
+  html { scroll-behavior: auto; }
 }
 
 /* Applies to every resume template: aligns date columns and keeps names/titles from wrapping awkwardly */
