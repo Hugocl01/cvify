@@ -51,6 +51,21 @@ export interface Project {
 
 export type SectionType = 'experience' | 'education' | 'skills' | 'languages' | 'certifications' | 'projects'
 
+export interface CustomSectionItem {
+  id: string
+  title: string
+  subtitle: string
+  date: string
+  description: string
+}
+
+/** User-defined section (volunteering, awards, publications, references, …) rendered after the built-in ones */
+export interface CustomSection {
+  id: string
+  title: string
+  items: CustomSectionItem[]
+}
+
 export interface ResumeData {
   personalInfo: PersonalInfo
   /** Short professional summary / profile shown near the top of every template */
@@ -61,6 +76,7 @@ export interface ResumeData {
   languages: Language[]
   certifications: Certification[]
   projects: Project[]
+  customSections: CustomSection[]
   sectionOrder: SectionType[]
 }
 

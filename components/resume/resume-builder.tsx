@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, Wand2, ChevronUp, ChevronDown, FileText, Plus, Copy, Pencil, Trash2, Check, AlignLeft, Download, Upload, Gauge } from 'lucide-react'
+import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, Wand2, ChevronUp, ChevronDown, FileText, Plus, Copy, Pencil, Trash2, Check, AlignLeft, Download, Upload, Gauge, ListPlus } from 'lucide-react'
 import { useResumeStore } from '@/hooks/use-resume-store'
 import { downloadDocumentAsJson, parseImportedResume } from '@/lib/resume-io'
 import { ResumeAnalysisDialog } from './resume-analysis-dialog'
@@ -45,6 +45,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { PersonalInfoForm } from './personal-info-form'
 import { SummaryForm } from './summary-form'
+import { CustomSectionsForm } from './custom-sections-form'
 import { ExperienceForm } from './experience-form'
 import { EducationForm } from './education-form'
 import { SkillsForm } from './skills-form'
@@ -112,6 +113,13 @@ export function ResumeBuilder() {
     removeProject,
     duplicateProject,
     reorderSections,
+    addCustomSection,
+    updateCustomSectionTitle,
+    removeCustomSection,
+    moveCustomSection,
+    addCustomItem,
+    updateCustomItem,
+    removeCustomItem,
     updateSettings,
   } = useResumeStore()
 
@@ -463,6 +471,35 @@ export function ResumeBuilder() {
                 </AccordionItem>
               )
             })}
+
+            {/* Custom sections - Fixed at the end */}
+            <AccordionItem value="custom" className="border rounded-lg px-4 bg-card">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                    <ListPlus className="w-4 h-4 text-primary" />
+                  </div>
+                  <span className="font-medium">Otras secciones</span>
+                  {data.customSections.length > 0 && (
+                    <span className="text-xs bg-muted px-2 py-0.5 rounded-full">
+                      {data.customSections.length}
+                    </span>
+                  )}
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-2 pb-4">
+                <CustomSectionsForm
+                  sections={data.customSections}
+                  onAddSection={addCustomSection}
+                  onUpdateTitle={updateCustomSectionTitle}
+                  onRemoveSection={removeCustomSection}
+                  onMoveSection={moveCustomSection}
+                  onAddItem={addCustomItem}
+                  onUpdateItem={updateCustomItem}
+                  onRemoveItem={removeCustomItem}
+                />
+              </AccordionContent>
+            </AccordionItem>
           </Accordion>
         </div>
       </ScrollArea>

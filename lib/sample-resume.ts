@@ -531,6 +531,7 @@ export function generateSampleResume(): ResumeData {
       url: proj.url,
       technologies: proj.technologies,
     })),
+    customSections: [],
     sectionOrder: ['experience', 'education', 'skills', 'languages', 'certifications', 'projects'],
   }
 }

@@ -39,6 +39,7 @@ const defaultResumeData: ResumeData = {
   languages: [],
   certifications: [],
   projects: [],
+  customSections: [],
   sectionOrder: ['experience', 'education', 'skills', 'languages', 'certifications', 'projects'],
 }
 
@@ -55,6 +56,7 @@ function normalizeData(parsed: any): ResumeData {
     ...defaultResumeData,
     ...parsed,
     personalInfo: { ...defaultResumeData.personalInfo, ...parsed?.personalInfo },
+    customSections: Array.isArray(parsed?.customSections) ? parsed.customSections : [],
     sectionOrder: parsed?.sectionOrder || defaultResumeData.sectionOrder,
   }
 }
@@ -411,6 +413,77 @@ export function useResumeStore() {
     })
   }, [])
 
+  // Custom section handlers
+  const addCustomSection = useCallback(() => {
+    setData(prev => ({
+      ...prev,
+      customSections: [
+        ...prev.customSections,
+        { id: crypto.randomUUID(), title: '', items: [] },
+      ],
+    }))
+  }, [])
+
+  const updateCustomSectionTitle = useCallback((id: string, title: string) => {
+    setData(prev => ({
+      ...prev,
+      customSections: prev.customSections.map(s => (s.id === id ? { ...s, title } : s)),
+    }))
+  }, [])
+
+  const removeCustomSection = useCallback((id: string) => {
+    setData(prev => ({
+      ...prev,
+      customSections: prev.customSections.filter(s => s.id !== id),
+    }))
+  }, [])
+
+  const moveCustomSection = useCallback((id: string, dir: -1 | 1) => {
+    setData(prev => {
+      const i = prev.customSections.findIndex(s => s.id === id)
+      if (i === -1) return prev
+      const next = [...prev.customSections]
+      const j = i + dir
+      if (j < 0 || j >= next.length) return prev
+      ;[next[i], next[j]] = [next[j], next[i]]
+      return { ...prev, customSections: next }
+    })
+  }, [])
+
+  const addCustomItem = useCallback((sectionId: string) => {
+    setData(prev => ({
+      ...prev,
+      customSections: prev.customSections.map(s =>
+        s.id === sectionId
+          ? { ...s, items: [...s.items, { id: crypto.randomUUID(), title: '', subtitle: '', date: '', description: '' }] }
+          : s
+      ),
+    }))
+  }, [])
+
+  const updateCustomItem = useCallback(
+    (sectionId: string, itemId: string, field: keyof ResumeData['customSections'][number]['items'][number], value: string) => {
+      setData(prev => ({
+        ...prev,
+        customSections: prev.customSections.map(s =>
+          s.id === sectionId
+            ? { ...s, items: s.items.map(it => (it.id === itemId ? { ...it, [field]: value } : it)) }
+            : s
+        ),
+      }))
+    },
+    [],
+  )
+
+  const removeCustomItem = useCallback((sectionId: string, itemId: string) => {
+    setData(prev => ({
+      ...prev,
+      customSections: prev.customSections.map(s =>
+        s.id === sectionId ? { ...s, items: s.items.filter(it => it.id !== itemId) } : s
+      ),
+    }))
+  }, [])
+
   // Section order handlers
   const reorderSections = useCallback((sectionOrder: SectionType[]) => {
     setData(prev => ({ ...prev, sectionOrder }))
@@ -558,6 +631,13 @@ export function useResumeStore() {
     removeProject,
     duplicateProject,
     reorderSections,
+    addCustomSection,
+    updateCustomSectionTitle,
+    removeCustomSection,
+    moveCustomSection,
+    addCustomItem,
+    updateCustomItem,
+    removeCustomItem,
     updateSettings,
   }
 }
