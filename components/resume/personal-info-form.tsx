@@ -93,7 +93,7 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
       <Field>
         <FieldLabel>Nombre completo</FieldLabel>
         <Input
-          placeholder="Juan Perez"
+          placeholder="Juan Pérez"
           value={data.fullName}
           onChange={(e) => onChange('fullName', e.target.value)}
         />
@@ -120,7 +120,7 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
         </Field>
 
         <Field>
-          <FieldLabel>Telefono</FieldLabel>
+          <FieldLabel>Teléfono</FieldLabel>
           <Input
             type="tel"
             placeholder="+34 612 345 678"
@@ -131,9 +131,9 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
       </div>
 
       <Field>
-        <FieldLabel>Ubicacion</FieldLabel>
+        <FieldLabel>Ubicación</FieldLabel>
         <Input
-          placeholder="Madrid, Espana"
+          placeholder="Madrid, España"
           value={data.location}
           onChange={(e) => onChange('location', e.target.value)}
         />

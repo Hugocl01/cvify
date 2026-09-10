@@ -54,7 +54,7 @@ import type { SectionType } from '@/types/resume'
 
 const SECTION_CONFIG: Record<SectionType, { icon: typeof Briefcase; label: string }> = {
   experience: { icon: Briefcase, label: 'Experiencia Laboral' },
-  education: { icon: GraduationCap, label: 'Educacion' },
+  education: { icon: GraduationCap, label: 'Educación' },
   skills: { icon: Sparkles, label: 'Habilidades' },
   languages: { icon: Languages, label: 'Idiomas' },
   certifications: { icon: Award, label: 'Certificaciones' },
@@ -294,7 +294,7 @@ export function ResumeBuilder() {
           {isResumeEmpty && (
             <div className="item-enter mb-4 p-4 rounded-lg border border-dashed bg-primary/5 flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <p className="text-sm font-medium">¿Queres ver la app en accion?</p>
+                <p className="text-sm font-medium">¿Querés ver la app en acción?</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   Carga un CV de ejemplo con datos reales para probar plantillas y estilos.
                 </p>
@@ -361,7 +361,7 @@ export function ResumeBuilder() {
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label="Mover seccion arriba"
+                      aria-label="Mover sección arriba"
                       disabled={index === 0}
                       onClick={() => reorderSections(moveItem(data.sectionOrder, index, index - 1))}
                     >
@@ -371,7 +371,7 @@ export function ResumeBuilder() {
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label="Mover seccion abajo"
+                      aria-label="Mover sección abajo"
                       disabled={index === data.sectionOrder.length - 1}
                       onClick={() => reorderSections(moveItem(data.sectionOrder, index, index + 1))}
                     >
@@ -412,7 +412,7 @@ export function ResumeBuilder() {
         <AlertDialogHeader>
           <AlertDialogTitle>Reemplazar los datos actuales</AlertDialogTitle>
           <AlertDialogDescription>
-            Esto va a reemplazar el CV que estas editando con datos de ejemplo. No se puede deshacer.
+            Esto va a reemplazar el CV que estás editando con datos de ejemplo. No se puede deshacer.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

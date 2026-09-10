@@ -37,23 +37,23 @@ const templates: { id: TemplateType; name: string; description: string }[] = [
   { id: 'compact', name: 'Compacto', description: 'Denso, mucha info' },
   { id: 'modern', name: 'Moderno', description: 'Con barra lateral' },
   { id: 'elegant', name: 'Elegante', description: 'Sofisticado con serif' },
-  { id: 'timeline', name: 'Timeline', description: 'Linea temporal visual' },
-  { id: 'creative', name: 'Creativo', description: 'Diseno audaz' },
-  { id: 'classic', name: 'Clasico', description: 'Tradicional centrado' },
+  { id: 'timeline', name: 'Timeline', description: 'Línea temporal visual' },
+  { id: 'creative', name: 'Creativo', description: 'Diseño audaz' },
+  { id: 'classic', name: 'Clásico', description: 'Tradicional centrado' },
   { id: 'executive', name: 'Ejecutivo', description: 'Formal con columnas' },
-  { id: 'editorial', name: 'Editorial', description: 'Tipografia grande y asimetrica' },
+  { id: 'editorial', name: 'Editorial', description: 'Tipografía grande y asimétrica' },
   { id: 'developer', name: 'Developer', description: 'Estilo terminal, monoespaciado' },
-  { id: 'infographic', name: 'Infografico', description: 'Barras de nivel e iconos' },
-  { id: 'duotone', name: 'Duotono', description: 'Bloques de color geometricos' },
-  { id: 'ats-basic', name: 'ATS Basico', description: 'Maxima compatibilidad, sin color' },
+  { id: 'infographic', name: 'Infográfico', description: 'Barras de nivel e íconos' },
+  { id: 'duotone', name: 'Duotono', description: 'Bloques de color geométricos' },
+  { id: 'ats-basic', name: 'ATS Básico', description: 'Máxima compatibilidad, sin color' },
   { id: 'ats-plus', name: 'ATS Plus', description: 'Seguro para ATS, con acento de color' },
   { id: 'monochrome', name: 'Monocromo', description: 'Blanco y negro, muy conservador' },
-  { id: 'ats-compact', name: 'ATS Compacto', description: 'Seguro para ATS, denso a una pagina' },
+  { id: 'ats-compact', name: 'ATS Compacto', description: 'Seguro para ATS, denso a una página' },
   { id: 'swiss', name: 'Suizo', description: 'Grilla estricta, fechas alineadas' },
   { id: 'dark-sidebar', name: 'Sidebar Oscuro', description: 'Barra lateral oscura fija' },
-  { id: 'photo-banner', name: 'Banner Fotografico', description: 'Foto de portada a todo el ancho' },
+  { id: 'photo-banner', name: 'Banner Fotográfico', description: 'Foto de portada a todo el ancho' },
   { id: 'editorial-columns', name: 'Columnas Editoriales', description: 'Cuerpo en dos columnas, estilo diario' },
-  { id: 'dark-timeline', name: 'Timeline Oscuro', description: 'Linea temporal en modo oscuro' },
+  { id: 'dark-timeline', name: 'Timeline Oscuro', description: 'Línea temporal en modo oscuro' },
   { id: 'portfolio', name: 'Portafolio', description: 'Protagonismo para tus proyectos' },
 ]
 
@@ -483,7 +483,7 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
           <PopoverTrigger asChild>
             <Button variant="ghost" size="sm" className="gap-2 transition-transform duration-200 active:scale-95">
               <Type className="w-4 h-4" />
-              <span className="hidden sm:inline">Tipografia</span>
+              <span className="hidden sm:inline">Tipografía</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-80 p-3" align="center">

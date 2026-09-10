@@ -87,7 +87,7 @@ export function ProjectsForm({ projects, onAdd, onUpdate, onRemove }: ProjectsFo
                 </div>
 
                 <Field>
-                  <FieldLabel>Descripcion</FieldLabel>
+                  <FieldLabel>Descripción</FieldLabel>
                   <Textarea
                     placeholder="Describe el proyecto y tu rol..."
                     rows={2}

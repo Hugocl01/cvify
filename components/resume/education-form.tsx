@@ -59,7 +59,7 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onReorder 
               key={edu.id}
               id={edu.id}
               index={index}
-              label={`Educacion ${index + 1}`}
+              label={`Educación ${index + 1}`}
               isDragging={draggedIndex === index}
               onDragStart={(_, i) => handleDragStart(i)}
               onDragOver={handleDragOver}
@@ -73,7 +73,7 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onReorder 
               <FieldGroup className="gap-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field>
-                    <FieldLabel>Institucion</FieldLabel>
+                    <FieldLabel>Institución</FieldLabel>
                     <Input
                       placeholder="Universidad o centro educativo"
                       value={edu.institution}
@@ -82,7 +82,7 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onReorder 
                   </Field>
 
                   <Field>
-                    <FieldLabel>Titulo / Grado</FieldLabel>
+                    <FieldLabel>Título / Grado</FieldLabel>
                     <Input
                       placeholder="Ingenieria en Sistemas"
                       value={edu.degree}
@@ -112,7 +112,7 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onReorder 
                 </div>
 
                 <Field>
-                  <FieldLabel>Descripcion (opcional)</FieldLabel>
+                  <FieldLabel>Descripción (opcional)</FieldLabel>
                   <Textarea
                     placeholder="Logros academicos, cursos relevantes..."
                     rows={2}

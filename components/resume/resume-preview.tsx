@@ -186,18 +186,18 @@ function LinkedInTemplate({ data, settings }: ResumePreviewProps) {
           <div key={section} className="mb-5">
             <h2 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
               <span className="w-1 h-4 rounded-full" style={{ backgroundColor: primaryColor }} />
-              Educacion
+              Educación
             </h2>
             <div className="space-y-3">
               {education.map((edu) => (
                 <div key={edu.id} className="pl-3 border-l-2 border-gray-100">
                   <div className="flex justify-between items-baseline">
-                    <h3 className="font-medium text-sm text-gray-900">{edu.degree || 'Titulo'}</h3>
+                    <h3 className="font-medium text-sm text-gray-900">{edu.degree || 'Título'}</h3>
                     <span className="text-xs text-gray-400 shrink-0 ml-2">
                       {formatDate(edu.startDate)} - {edu.endDate ? formatDate(edu.endDate) : 'Presente'}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-600">{edu.institution || 'Institucion'}</p>
+                  <p className="text-sm text-gray-600">{edu.institution || 'Institución'}</p>
                   {edu.description && (
                     <p className="text-xs text-gray-500 mt-1 leading-relaxed whitespace-pre-line">{edu.description}</p>
                   )}
@@ -322,7 +322,7 @@ function MinimalTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="mb-6">
-            <h2 className="text-xs font-medium uppercase tracking-widest text-gray-400 mb-4">Educacion</h2>
+            <h2 className="text-xs font-medium uppercase tracking-widest text-gray-400 mb-4">Educación</h2>
             <div className="space-y-4">
               {education.map((edu) => (
                 <div key={edu.id}>
@@ -430,7 +430,7 @@ function ProfessionalTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="mb-5">
-            {sectionHeader('Formacion Academica')}
+            {sectionHeader('Formación Académica')}
             <div className="space-y-2">
               {education.map((edu) => (
                 <div key={edu.id} className="flex justify-between items-baseline">
@@ -561,7 +561,7 @@ function CompactTemplate({ data, settings }: ResumePreviewProps) {
 
           {education.length > 0 && (
             <div>
-              <h2 className="font-bold uppercase text-gray-900 mb-2">Educacion</h2>
+              <h2 className="font-bold uppercase text-gray-900 mb-2">Educación</h2>
               <div className="space-y-1.5">
                 {education.map((edu) => (
                   <div key={edu.id} className="flex justify-between">
@@ -706,7 +706,7 @@ function ModernTemplate({ data, settings }: ResumePreviewProps) {
 
         {education.length > 0 && (
           <div className="mb-5">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-3 pb-1 border-b">Educacion</h2>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-3 pb-1 border-b">Educación</h2>
             <div className="space-y-2 text-xs">
               {education.map((edu) => (
                 <div key={edu.id}>
@@ -761,7 +761,7 @@ function ElegantTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="mb-6">
-            <h2 className="text-center text-xs uppercase tracking-[0.3em] text-gray-400 mb-4">Educacion</h2>
+            <h2 className="text-center text-xs uppercase tracking-[0.3em] text-gray-400 mb-4">Educación</h2>
             <div className="space-y-3 text-center">
               {education.map((edu) => (
                 <div key={edu.id}>
@@ -886,7 +886,7 @@ function TimelineTemplate({ data, settings }: ResumePreviewProps) {
 
         {education.length > 0 && (
           <div className="mb-6">
-            <h2 className="text-sm font-bold text-gray-900 mb-3 pl-6">Educacion</h2>
+            <h2 className="text-sm font-bold text-gray-900 mb-3 pl-6">Educación</h2>
             <div className="space-y-4">
               {education.map((edu) => (
                 <div key={edu.id} className="relative pl-6">
@@ -1008,7 +1008,7 @@ function CreativeTemplate({ data, settings }: ResumePreviewProps) {
           <div className="col-span-2 space-y-4">
             {education.length > 0 && (
               <div>
-                <h2 className="text-sm font-bold text-gray-900 mb-2">Educacion</h2>
+                <h2 className="text-sm font-bold text-gray-900 mb-2">Educación</h2>
                 <div className="space-y-2 text-xs">
                   {education.map((edu) => (
                     <div key={edu.id} className="p-2 rounded" style={{ backgroundColor: primaryColor + '10' }}>
@@ -1082,7 +1082,7 @@ function ClassicTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="mb-5">
-            <h2 className="text-sm font-bold text-gray-900 mb-3 border-b pb-1">Educacion</h2>
+            <h2 className="text-sm font-bold text-gray-900 mb-3 border-b pb-1">Educación</h2>
             <div className="space-y-2 text-xs">
               {education.map((edu) => (
                 <div key={edu.id}>
@@ -1200,7 +1200,7 @@ function ExecutiveTemplate({ data, settings }: ResumePreviewProps) {
 
             {education.length > 0 && (
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 mb-2 pb-1 border-b">Educacion</h2>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 mb-2 pb-1 border-b">Educación</h2>
                 <div className="space-y-2 text-xs">
                   {education.map((edu) => (
                     <div key={edu.id} className="flex justify-between items-baseline">
@@ -1288,15 +1288,15 @@ function EditorialTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="mb-8">
-            <h2 className="text-sm font-medium text-gray-400 mb-4">Educacion</h2>
+            <h2 className="text-sm font-medium text-gray-400 mb-4">Educación</h2>
             <div className="space-y-3">
               {education.map((edu) => (
                 <div key={edu.id}>
                   <div className="flex justify-between items-baseline gap-4">
-                    <h3 className="font-semibold text-gray-900">{edu.degree || 'Titulo'}</h3>
+                    <h3 className="font-semibold text-gray-900">{edu.degree || 'Título'}</h3>
                     <span className="text-xs text-gray-400 shrink-0">{formatDate(edu.endDate) || formatDate(edu.startDate)}</span>
                   </div>
-                  <p className="text-sm" style={{ color: primaryColor }}>{edu.institution || 'Institucion'}</p>
+                  <p className="text-sm" style={{ color: primaryColor }}>{edu.institution || 'Institución'}</p>
                 </div>
               ))}
             </div>
@@ -1526,13 +1526,13 @@ function InfographicTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="mb-5">
-            <h2 className="text-sm font-semibold text-gray-900 mb-3">Educacion</h2>
+            <h2 className="text-sm font-semibold text-gray-900 mb-3">Educación</h2>
             <div className="space-y-2">
               {education.map((edu) => (
                 <div key={edu.id} className="flex justify-between items-baseline">
                   <div>
-                    <span className="font-medium text-sm text-gray-900">{edu.degree || 'Titulo'}</span>
-                    <span className="text-sm text-gray-500"> — {edu.institution || 'Institucion'}</span>
+                    <span className="font-medium text-sm text-gray-900">{edu.degree || 'Título'}</span>
+                    <span className="text-sm text-gray-500"> — {edu.institution || 'Institución'}</span>
                   </div>
                   <span className="text-xs text-gray-400 shrink-0">{formatDate(edu.endDate) || formatDate(edu.startDate)}</span>
                 </div>
@@ -1692,12 +1692,12 @@ function DuotoneTemplate({ data, settings }: ResumePreviewProps) {
         <div className="col-span-2 space-y-5">
           {education.length > 0 && (
             <div>
-              <h2 className="text-sm font-bold text-gray-900 mb-2">Educacion</h2>
+              <h2 className="text-sm font-bold text-gray-900 mb-2">Educación</h2>
               <div className="space-y-2 text-xs">
                 {education.map((edu) => (
                   <div key={edu.id}>
-                    <p className="font-semibold text-gray-900">{edu.degree || 'Titulo'}</p>
-                    <p className="text-gray-500">{edu.institution || 'Institucion'}</p>
+                    <p className="font-semibold text-gray-900">{edu.degree || 'Título'}</p>
+                    <p className="text-gray-500">{edu.institution || 'Institución'}</p>
                   </div>
                 ))}
               </div>
@@ -1734,7 +1734,7 @@ function DuotoneTemplate({ data, settings }: ResumePreviewProps) {
   )
 }
 
-// ATS Basico — single column, no color, no icons/tables/graphics: maximum parser compatibility
+// ATS Básico — single column, no color, no icons/tables/graphics: maximum parser compatibility
 function ATSBasicTemplate({ data, settings }: ResumePreviewProps) {
   const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const typo = getTypographyStyles(settings)
@@ -1765,11 +1765,11 @@ function ATSBasicTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="mb-4">
-            {sectionHeader('Educacion')}
+            {sectionHeader('Educación')}
             <div className="space-y-2">
               {education.map((edu) => (
                 <div key={edu.id}>
-                  <p className="font-bold text-black">{edu.degree || 'Titulo'} - {edu.institution || 'Institucion'}</p>
+                  <p className="font-bold text-black">{edu.degree || 'Título'} - {edu.institution || 'Institución'}</p>
                   <p className="text-black">{formatDate(edu.startDate)} - {edu.endDate ? formatDate(edu.endDate) : 'Presente'}</p>
                 </div>
               ))}
@@ -1847,7 +1847,7 @@ function ATSBasicTemplate({ data, settings }: ResumePreviewProps) {
   )
 }
 
-// ATS Plus — same parser-safe single column as ATS Basico, with primaryColor limited to the name and one rule
+// ATS Plus — same parser-safe single column as ATS Básico, with primaryColor limited to the name and one rule
 function ATSPlusTemplate({ data, settings }: ResumePreviewProps) {
   const { personalInfo, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
   const primaryColor = settings.primaryColor
@@ -1879,11 +1879,11 @@ function ATSPlusTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="mb-4">
-            {sectionHeader('Educacion')}
+            {sectionHeader('Educación')}
             <div className="space-y-2">
               {education.map((edu) => (
                 <div key={edu.id}>
-                  <p className="font-bold text-gray-900">{edu.degree || 'Titulo'} - {edu.institution || 'Institucion'}</p>
+                  <p className="font-bold text-gray-900">{edu.degree || 'Título'} - {edu.institution || 'Institución'}</p>
                   <p className="text-gray-500">{formatDate(edu.startDate)} - {edu.endDate ? formatDate(edu.endDate) : 'Presente'}</p>
                 </div>
               ))}
@@ -1997,13 +1997,13 @@ function MonochromeTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="mb-5">
-            {sectionHeader('Educacion')}
+            {sectionHeader('Educación')}
             <div className="space-y-2">
               {education.map((edu) => (
                 <div key={edu.id} className="flex justify-between items-baseline gap-3">
                   <div>
-                    <p className="font-semibold text-gray-900">{edu.degree || 'Titulo'}</p>
-                    <p className="text-gray-600 italic">{edu.institution || 'Institucion'}</p>
+                    <p className="font-semibold text-gray-900">{edu.degree || 'Título'}</p>
+                    <p className="text-gray-600 italic">{edu.institution || 'Institución'}</p>
                   </div>
                   <span className="text-gray-400 shrink-0">{formatDate(edu.endDate) || formatDate(edu.startDate)}</span>
                 </div>
@@ -2107,11 +2107,11 @@ function ATSCompactTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="mb-2.5">
-            {sectionHeader('Educacion')}
+            {sectionHeader('Educación')}
             <div className="space-y-1">
               {education.map((edu) => (
                 <p key={edu.id} className="text-gray-900">
-                  <span className="font-bold">{edu.degree || 'Titulo'}</span> - {edu.institution || 'Institucion'}
+                  <span className="font-bold">{edu.degree || 'Título'}</span> - {edu.institution || 'Institución'}
                   <span className="text-gray-500"> ({formatDate(edu.endDate) || formatDate(edu.startDate)})</span>
                 </p>
               ))}
@@ -2217,14 +2217,14 @@ function SwissTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="mb-6">
-            {sectionHeader('Educacion')}
+            {sectionHeader('Educación')}
             <div className="space-y-3">
               {education.map((edu) => (
                 <div key={edu.id} className="grid grid-cols-[90px_1fr] gap-4">
                   <span className="text-gray-400">{formatDate(edu.endDate) || formatDate(edu.startDate)}</span>
                   <div>
-                    <p className="font-semibold text-gray-900">{edu.degree || 'Titulo'}</p>
-                    <p className="text-gray-600">{edu.institution || 'Institucion'}</p>
+                    <p className="font-semibold text-gray-900">{edu.degree || 'Título'}</p>
+                    <p className="text-gray-600">{edu.institution || 'Institución'}</p>
                   </div>
                 </div>
               ))}
@@ -2369,7 +2369,7 @@ function DarkSidebarTemplate({ data, settings }: ResumePreviewProps) {
 
         {education.length > 0 && (
           <div className="mb-5">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-3 pb-1 border-b">Educacion</h2>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-3 pb-1 border-b">Educación</h2>
             <div className="space-y-2 text-xs">
               {education.map((edu) => (
                 <div key={edu.id}>
@@ -2426,13 +2426,13 @@ function PhotoBannerTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="mb-5">
-            <h2 className="text-sm font-bold text-gray-900 mb-3 pb-1 border-b">Educacion</h2>
+            <h2 className="text-sm font-bold text-gray-900 mb-3 pb-1 border-b">Educación</h2>
             <div className="space-y-2 text-xs">
               {education.map((edu) => (
                 <div key={edu.id} className="flex justify-between items-baseline">
                   <div>
-                    <span className="font-semibold text-gray-900">{edu.degree || 'Titulo'}</span>
-                    <span className="text-gray-500"> — {edu.institution || 'Institucion'}</span>
+                    <span className="font-semibold text-gray-900">{edu.degree || 'Título'}</span>
+                    <span className="text-gray-500"> — {edu.institution || 'Institución'}</span>
                   </div>
                   <span className="text-gray-400 shrink-0">{formatDate(edu.endDate) || formatDate(edu.startDate)}</span>
                 </div>
@@ -2539,12 +2539,12 @@ function EditorialColumnsTemplate({ data, settings }: ResumePreviewProps) {
         if (education.length === 0) return null
         return (
           <div key={section} className="break-inside-avoid mb-4">
-            {sectionHeader('Educacion')}
+            {sectionHeader('Educación')}
             <div className="space-y-2">
               {education.map((edu) => (
                 <div key={edu.id} className="break-inside-avoid">
-                  <p className="font-semibold text-gray-900">{edu.degree || 'Titulo'}</p>
-                  <p className="text-gray-600">{edu.institution || 'Institucion'}</p>
+                  <p className="font-semibold text-gray-900">{edu.degree || 'Título'}</p>
+                  <p className="text-gray-600">{edu.institution || 'Institución'}</p>
                 </div>
               ))}
             </div>
@@ -2645,7 +2645,7 @@ function DarkTimelineTemplate({ data, settings }: ResumePreviewProps) {
 
         {education.length > 0 && (
           <div className="mb-6">
-            <h2 className="text-sm font-bold text-white mb-3 pl-6">Educacion</h2>
+            <h2 className="text-sm font-bold text-white mb-3 pl-6">Educación</h2>
             <div className="space-y-4">
               {education.map((edu) => (
                 <div key={edu.id} className="relative pl-6">
@@ -2790,7 +2790,7 @@ function PortfolioTemplate({ data, settings }: ResumePreviewProps) {
       <div className="grid grid-cols-2 gap-4">
         {education.length > 0 && (
           <div>
-            <h2 className="text-sm font-bold text-gray-900 mb-2">Educacion</h2>
+            <h2 className="text-sm font-bold text-gray-900 mb-2">Educación</h2>
             <div className="space-y-1 text-xs text-gray-600">
               {education.map((edu) => (
                 <p key={edu.id}>{edu.degree} — {edu.institution}</p>
