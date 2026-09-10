@@ -77,7 +77,7 @@ function renderLanguages(languages: ResumeData['languages'], primaryColor: strin
   )
 }
 
-function renderCertifications(certifications: ResumeData['certifications'], primaryColor: string) {
+function renderCertifications(certifications: ResumeData['certifications'], _primaryColor: string) {
   if (certifications.length === 0) return null
   
   return (
@@ -1396,7 +1396,7 @@ function DeveloperTemplate({ data, settings }: ResumePreviewProps) {
                     </span>
                   </div>
                   <p className="text-xs" style={{ color: primaryColor }}>{exp.company || 'empresa'}</p>
-                  {exp.description && <p className="text-xs text-gray-400 mt-1.5 leading-relaxed whitespace-pre-line">// {exp.description}</p>}
+                  {exp.description && <p className="text-xs text-gray-400 mt-1.5 leading-relaxed whitespace-pre-line">{'// '}{exp.description}</p>}
                 </div>
               ))}
             </div>

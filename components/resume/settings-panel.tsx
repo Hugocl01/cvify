@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useTheme } from 'next-themes'
-import { LayoutTemplate, Palette, Download, Check, Type, AlignJustify, FileDown, Moon, Sun } from 'lucide-react'
+import { LayoutTemplate, Check, Type, FileDown, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
