@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { Input } from '@/components/ui/input'
 import { FieldGroup, Field, FieldLabel } from '@/components/ui/field'
 import type { CoverLetterRecipient } from '@/types/cover-letter'
+import { DatePicker } from '@/components/date-picker/date-picker'
 
 interface RecipientFormProps {
   recipient: CoverLetterRecipient
@@ -18,8 +19,8 @@ export function RecipientForm({ recipient, date, subject, onUpdateRecipient, onU
   const t = useTranslations('coverLetter.recipient')
 
   return (
-    <FieldGroup className="gap-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <FieldGroup className="gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <Field>
           <FieldLabel>{t('companyNameLabel')}</FieldLabel>
           <Input
@@ -56,10 +57,10 @@ export function RecipientForm({ recipient, date, subject, onUpdateRecipient, onU
         />
       </Field>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <Field>
           <FieldLabel>{t('dateLabel')}</FieldLabel>
-          <Input type="date" value={date} onChange={(e) => onUpdateDate(e.target.value)} />
+          <DatePicker value={date} onChange={onUpdateDate} />
         </Field>
         <Field>
           <FieldLabel>{t('subjectLabel')}</FieldLabel>

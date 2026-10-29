@@ -31,7 +31,7 @@ const LEVEL_VALUES: Language['level'][] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', '
 export function LanguagesForm({ languages, onAdd, onUpdate, onRemove, onReorder }: LanguagesFormProps) {
   const t = useTranslations('forms.languages')
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {languages.length === 0 ? (
         <Empty className="border bg-muted/30 gap-3 md:p-8">
           <EmptyHeader>
@@ -55,7 +55,7 @@ export function LanguagesForm({ languages, onAdd, onUpdate, onRemove, onReorder 
             getLabel={(lang) => lang.name || t('fallbackLabel')}
             onReorder={onReorder}
           >
-            <div className="space-y-4">
+            <div className="space-y-5">
               {languages.map((lang, index) => (
                 <SortableRow key={lang.id} id={lang.id}>
                   {(drag) => (
@@ -68,8 +68,8 @@ export function LanguagesForm({ languages, onAdd, onUpdate, onRemove, onReorder 
                       onMoveUp={() => onReorder(moveItem(languages, index, index - 1))}
                       onMoveDown={() => onReorder(moveItem(languages, index, index + 1))}
                     >
-                      <FieldGroup className="gap-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <FieldGroup className="gap-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                           <Field>
                             <FieldLabel>{t('nameLabel')}</FieldLabel>
                             <Input

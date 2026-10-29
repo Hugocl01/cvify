@@ -15,7 +15,7 @@ export function ClosingForm({ closing, signatureName, onUpdateClosing, onUpdateS
   const t = useTranslations('coverLetter.closing')
 
   return (
-    <FieldGroup className="gap-4">
+    <FieldGroup className="gap-5">
       <Field>
         <FieldLabel>{t('label')}</FieldLabel>
         <Input placeholder={t('placeholder')} value={closing} onChange={(e) => onUpdateClosing(e.target.value)} />

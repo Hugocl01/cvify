@@ -51,7 +51,7 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
   }
 
   return (
-    <FieldGroup className="gap-4">
+    <FieldGroup className="gap-5">
       {/* Photo Upload */}
       <Field className="items-center">
         <div className="flex flex-col items-center gap-2.5">
@@ -130,7 +130,7 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
         />
       </Field>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <Field>
           <FieldLabel>{t('emailLabel')}</FieldLabel>
           <Input
@@ -163,7 +163,7 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
         />
       </Field>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <Field>
           <FieldLabel>{t('websiteLabel')}</FieldLabel>
           <Input

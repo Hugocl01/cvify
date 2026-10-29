@@ -33,7 +33,7 @@ export function SkillsForm({ skills, onAdd, onRemove }: SkillsFormProps) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex gap-2">
         <Input
           placeholder={t('placeholder')}
@@ -56,7 +56,7 @@ export function SkillsForm({ skills, onAdd, onRemove }: SkillsFormProps) {
           </EmptyHeader>
         </Empty>
       ) : (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           {skills.map((skill) => (
             <Badge
               key={skill}

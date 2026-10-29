@@ -12,6 +12,7 @@ import { SortableList, SortableRow } from './sortable-list'
 import { moveItem } from '@/lib/utils'
 import { dateRangeError } from '@/lib/validation'
 import type { Experience } from '@/types/resume'
+import { DatePicker } from '@/components/date-picker/date-picker'
 
 interface ExperienceFormProps {
   experiences: Experience[]
@@ -26,7 +27,7 @@ export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onDupli
   const t = useTranslations('forms.experience')
   const tValidation = useTranslations('forms.validation')
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {experiences.length === 0 ? (
         <Empty className="border bg-muted/30 gap-3 md:p-8">
           <EmptyHeader>
@@ -50,7 +51,7 @@ export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onDupli
             getLabel={(exp) => exp.position || exp.company || t('fallbackLabel')}
             onReorder={onReorder}
           >
-            <div className="space-y-4">
+            <div className="space-y-5">
               {experiences.map((exp, index) => {
                 const endDateErr = dateRangeError(exp.startDate, exp.endDate)
                 return (
@@ -66,8 +67,8 @@ export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onDupli
                       onMoveUp={() => onReorder(moveItem(experiences, index, index - 1))}
                       onMoveDown={() => onReorder(moveItem(experiences, index, index + 1))}
                     >
-                      <FieldGroup className="gap-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <FieldGroup className="gap-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                           <Field>
                             <FieldLabel>{t('companyLabel')}</FieldLabel>
                             <Input
@@ -87,24 +88,20 @@ export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onDupli
                           </Field>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                           <Field>
                             <FieldLabel>{t('startDateLabel')}</FieldLabel>
-                            <Input
-                              type="month"
-                              value={exp.startDate}
-                              onChange={(e) => onUpdate(exp.id, 'startDate', e.target.value)}
-                            />
+                            <DatePicker mode="month" value={exp.startDate} onChange={(value) => onUpdate(exp.id, 'startDate', value)} />
                           </Field>
 
                           <Field>
                             <FieldLabel>{t('endDateLabel')}</FieldLabel>
-                            <Input
-                              type="month"
+                            <DatePicker
+                              mode="month"
                               placeholder={t('endDatePlaceholder')}
                               value={exp.endDate}
-                              aria-invalid={endDateErr != null}
-                              onChange={(e) => onUpdate(exp.id, 'endDate', e.target.value)}
+                              invalid={endDateErr != null}
+                              onChange={(value) => onUpdate(exp.id, 'endDate', value)}
                             />
                             <FieldError>{endDateErr && tValidation(endDateErr)}</FieldError>
                           </Field>

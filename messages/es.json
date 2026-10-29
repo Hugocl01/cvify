@@ -17,7 +17,14 @@
     "offlineNow": "Sin conexión. Puedes seguir trabajando: todo se guarda en este dispositivo.",
     "backOnline": "De nuevo con conexión.",
     "close": "Cerrar",
-    "editorSections": "Secciones del editor"
+    "editorSections": "Secciones del editor",
+    "datePicker": {
+      "pickDate": "Elegir fecha",
+      "pickMonth": "Elegir mes",
+      "today": "Hoy",
+      "thisMonth": "Este mes",
+      "clear": "Quitar"
+    }
   },
   "analysis": {
     "dialogTitle": "Revisión del CV",

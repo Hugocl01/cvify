@@ -313,13 +313,13 @@ export function CoverLetterBuilder({ store }: { store: ReturnType<typeof useDocu
               </Button>
             </div>
           )}
-          <div className="space-y-6">
+          <div className="space-y-8">
             <Accordion type="multiple" defaultValue={['personal', 'recipient']} className="rounded-xl border bg-card overflow-hidden">
               <AccordionItem value="personal" className="px-4">
                 <AccordionTrigger className="hover:no-underline hover:bg-muted/40 rounded-md transition-colors duration-200">
                   <SectionLabel icon={User} label={t('personalData')} />
                 </AccordionTrigger>
-                <AccordionContent className="space-y-3">
+                <AccordionContent className="space-y-4 pt-1 pb-6">
                   <PullFromResumeButton resumes={resumeDocuments} onPull={pullContactFromResume} />
                   <PersonalInfoForm data={data.personalInfo} onChange={updatePersonalInfo} />
                 </AccordionContent>
@@ -329,7 +329,7 @@ export function CoverLetterBuilder({ store }: { store: ReturnType<typeof useDocu
                 <AccordionTrigger className="hover:no-underline hover:bg-muted/40 rounded-md transition-colors duration-200">
                   <SectionLabel icon={Building2} label={t('recipientSection')} />
                 </AccordionTrigger>
-                <AccordionContent>
+                <AccordionContent className="pt-1 pb-6">
                   <RecipientForm
                     recipient={data.recipient}
                     date={data.date}
@@ -345,7 +345,7 @@ export function CoverLetterBuilder({ store }: { store: ReturnType<typeof useDocu
                 <AccordionTrigger className="hover:no-underline hover:bg-muted/40 rounded-md transition-colors duration-200">
                   <SectionLabel icon={MessageSquare} label={t('greetingSection')} />
                 </AccordionTrigger>
-                <AccordionContent>
+                <AccordionContent className="pt-1 pb-6">
                   <GreetingForm value={data.greeting} onChange={updateGreeting} />
                 </AccordionContent>
               </AccordionItem>
@@ -354,7 +354,7 @@ export function CoverLetterBuilder({ store }: { store: ReturnType<typeof useDocu
                 <AccordionTrigger className="hover:no-underline hover:bg-muted/40 rounded-md transition-colors duration-200">
                   <SectionLabel icon={AlignLeft} label={t('bodySection')} />
                 </AccordionTrigger>
-                <AccordionContent>
+                <AccordionContent className="pt-1 pb-6">
                   <BodyParagraphsForm
                     paragraphs={data.bodyParagraphs}
                     onAdd={addBodyParagraph}
@@ -369,7 +369,7 @@ export function CoverLetterBuilder({ store }: { store: ReturnType<typeof useDocu
                 <AccordionTrigger className="hover:no-underline hover:bg-muted/40 rounded-md transition-colors duration-200">
                   <SectionLabel icon={PenLine} label={t('closingSection')} />
                 </AccordionTrigger>
-                <AccordionContent>
+                <AccordionContent className="pt-1 pb-6">
                   <ClosingForm
                     closing={data.closing}
                     signatureName={data.signatureName}

@@ -21,14 +21,14 @@ export function BodyParagraphsForm({ paragraphs, onAdd, onUpdate, onRemove, onRe
   const t = useTranslations('coverLetter.body')
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <SortableList
         items={paragraphs}
         getId={(p) => p.id}
         getLabel={(p) => t('paragraphLabel', { index: paragraphs.findIndex((x) => x.id === p.id) + 1 })}
         onReorder={onReorder}
       >
-        <div className="space-y-4">
+        <div className="space-y-5">
           {paragraphs.map((paragraph, index) => (
             <SortableRow key={paragraph.id} id={paragraph.id}>
               {(drag) => (

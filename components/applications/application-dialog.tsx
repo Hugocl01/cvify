@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { FOLLOW_UP_DAYS, addDays, todayIso } from '@/lib/applications'
 import { APPLICATION_STATUSES, type ApplicationStatus, type JobApplication } from '@/types/application'
 import type { CvifyDocument } from '@/types/document'
+import { DatePicker } from '@/components/date-picker/date-picker'
 
 export type ApplicationDraft = Omit<JobApplication, 'id' | 'updatedAt'>
 
@@ -107,13 +108,13 @@ export function ApplicationDialog({ open, onOpenChange, initial, isEditing, docu
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="app-date" className="text-xs text-muted-foreground">{t('date')}</Label>
-              <Input id="app-date" type="date" value={draft.date} onChange={(e) => set('date', e.target.value)} />
+              <DatePicker id="app-date" value={draft.date} onChange={(value) => set('date', value)} />
             </div>
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="app-follow" className="text-xs text-muted-foreground">{t('followUpLabel')}</Label>
-            <Input id="app-follow" type="date" value={draft.followUpDate} onChange={(e) => set('followUpDate', e.target.value)} />
+            <DatePicker id="app-follow" value={draft.followUpDate} onChange={(value) => set('followUpDate', value)} />
             <p className="text-[11px] text-muted-foreground">{t('followUpHint', { days: FOLLOW_UP_DAYS })}</p>
           </div>
 

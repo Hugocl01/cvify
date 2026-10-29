@@ -12,6 +12,7 @@ import { SortableList, SortableRow } from './sortable-list'
 import { moveItem } from '@/lib/utils'
 import { CUSTOM_SECTION_PRESETS } from '@/lib/custom-section-presets'
 import type { CustomSection, CustomSectionItem, ContentLanguage } from '@/types/resume'
+import { DatePicker } from '@/components/date-picker/date-picker'
 
 interface CustomSectionsFormProps {
   sections: CustomSection[]
@@ -58,7 +59,7 @@ export function CustomSectionsForm({
   const t = useTranslations('forms.customSections')
   const tDrag = useTranslations('editor.draggableItem')
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {sections.length === 0 ? (
         <Empty className="border bg-muted/30 gap-3 md:p-8">
           <EmptyHeader>
@@ -83,12 +84,12 @@ export function CustomSectionsForm({
             getLabel={(section) => section.title || t('fallbackLabel')}
             onReorder={onReorderSections}
           >
-            <div className="space-y-4">
+            <div className="space-y-5">
               {sections.map((section, sIndex) => (
                 <SortableRow key={section.id} id={section.id}>
                   {(drag) => (
                     <div
-                      className={`item-enter p-4 border rounded-lg bg-card space-y-4 transition-shadow duration-200 ${
+                      className={`item-enter p-5 border rounded-lg bg-card space-y-5 transition-shadow duration-200 ${
                         drag.isDragging ? 'shadow-lg border-ring/40' : ''
                       }`}
                     >
@@ -98,7 +99,7 @@ export function CustomSectionsForm({
                             <button
                               type="button"
                               aria-label={tDrag('dragToReorder')}
-                              className="touch-none p-1 -ml-1 rounded text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing active:scale-90 transition-transform shrink-0"
+                              className="touch-none p-1 rounded text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing active:scale-90 transition-transform shrink-0"
                               {...drag.attributes}
                               {...drag.listeners}
                             >
@@ -146,7 +147,7 @@ export function CustomSectionsForm({
                       </div>
 
                       {section.items.map((item, index) => (
-                        <div key={item.id} className="p-3 border rounded-md bg-muted/20 space-y-3">
+                        <div key={item.id} className="p-4 border rounded-md bg-muted/20 space-y-4">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-medium text-muted-foreground">{t('itemLabel', { index: index + 1 })}</span>
                             <Button type="button" variant="ghost" size="icon-sm" aria-label={t('deleteItem')}
@@ -155,8 +156,8 @@ export function CustomSectionsForm({
                               <Trash2 className="w-4 h-4" />
                             </Button>
                           </div>
-                          <FieldGroup className="gap-3">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <FieldGroup className="gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                               <Field>
                                 <FieldLabel>{t('titleLabel')}</FieldLabel>
                                 <Input placeholder={t('titlePlaceholder')}
@@ -172,9 +173,7 @@ export function CustomSectionsForm({
                             </div>
                             <Field>
                               <FieldLabel>{t('dateLabel')}</FieldLabel>
-                              <Input type="month"
-                                value={item.date}
-                                onChange={(e) => onUpdateItem(section.id, item.id, 'date', e.target.value)} />
+                              <DatePicker mode="month" value={item.date} onChange={(value) => onUpdateItem(section.id, item.id, 'date', value)} />
                             </Field>
                             <Field>
                               <FieldLabel>{t('descriptionLabel')}</FieldLabel>

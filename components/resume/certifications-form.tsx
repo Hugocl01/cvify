@@ -10,6 +10,7 @@ import { DraggableItem } from './draggable-item'
 import { SortableList, SortableRow } from './sortable-list'
 import { moveItem } from '@/lib/utils'
 import type { Certification } from '@/types/resume'
+import { DatePicker } from '@/components/date-picker/date-picker'
 
 interface CertificationsFormProps {
   certifications: Certification[]
@@ -22,7 +23,7 @@ interface CertificationsFormProps {
 export function CertificationsForm({ certifications, onAdd, onUpdate, onRemove, onReorder }: CertificationsFormProps) {
   const t = useTranslations('forms.certifications')
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {certifications.length === 0 ? (
         <Empty className="border bg-muted/30 gap-3 md:p-8">
           <EmptyHeader>
@@ -46,7 +47,7 @@ export function CertificationsForm({ certifications, onAdd, onUpdate, onRemove, 
             getLabel={(cert) => cert.name || t('fallbackLabel')}
             onReorder={onReorder}
           >
-            <div className="space-y-4">
+            <div className="space-y-5">
               {certifications.map((cert, index) => (
                 <SortableRow key={cert.id} id={cert.id}>
                   {(drag) => (
@@ -59,8 +60,8 @@ export function CertificationsForm({ certifications, onAdd, onUpdate, onRemove, 
                       onMoveUp={() => onReorder(moveItem(certifications, index, index - 1))}
                       onMoveDown={() => onReorder(moveItem(certifications, index, index + 1))}
                     >
-                      <FieldGroup className="gap-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <FieldGroup className="gap-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                           <Field>
                             <FieldLabel>{t('nameLabel')}</FieldLabel>
                             <Input
@@ -80,14 +81,10 @@ export function CertificationsForm({ certifications, onAdd, onUpdate, onRemove, 
                           </Field>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                           <Field>
                             <FieldLabel>{t('dateLabel')}</FieldLabel>
-                            <Input
-                              type="month"
-                              value={cert.date}
-                              onChange={(e) => onUpdate(cert.id, 'date', e.target.value)}
-                            />
+                            <DatePicker mode="month" value={cert.date} onChange={(value) => onUpdate(cert.id, 'date', value)} />
                           </Field>
 
                           <Field>

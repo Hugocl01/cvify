@@ -37,7 +37,7 @@ export function DraggableItem({
   const t = useTranslations('editor.draggableItem')
   return (
     <div
-      className={`item-enter p-4 border rounded-lg bg-card space-y-4 relative transition-shadow duration-200 ${
+      className={`item-enter p-5 border rounded-lg bg-card space-y-5 relative transition-shadow duration-200 ${
         dragHandle.isDragging ? 'shadow-lg border-ring/40' : 'hover:border-ring/30'
       }`}
     >
@@ -48,7 +48,7 @@ export function DraggableItem({
               <button
                 type="button"
                 aria-label={t('dragToReorder')}
-                className="touch-none p-1 -ml-1 rounded text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing active:scale-90 transition-transform"
+                className="touch-none p-1 rounded text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing active:scale-90 transition-transform"
                 {...dragHandle.attributes}
                 {...dragHandle.listeners}
               >

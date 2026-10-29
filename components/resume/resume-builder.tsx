@@ -536,13 +536,13 @@ export function ResumeBuilder({ store }: { store: ReturnType<typeof useDocumentS
               <p className="mt-3 max-w-sm text-[11.5px] leading-relaxed text-muted-foreground">{tImportPdf('hint')}</p>
             </div>
           )}
-          <div className="space-y-6">
+          <div className="space-y-8">
             <Accordion type="multiple" value={openTop} onValueChange={setOpenTop} className="rounded-xl border bg-card overflow-hidden">
               <AccordionItem value="personal" id="acc-personal" className="px-4">
                 <AccordionTrigger className="hover:no-underline hover:bg-muted/40 rounded-md transition-colors duration-200">
                   <SectionLabel icon={User} label={tSections('personalData')} />
                 </AccordionTrigger>
-                <AccordionContent>
+                <AccordionContent className="pt-1 pb-6">
                   <PersonalInfoForm data={data.personalInfo} onChange={updatePersonalInfo} />
                 </AccordionContent>
               </AccordionItem>
@@ -551,7 +551,7 @@ export function ResumeBuilder({ store }: { store: ReturnType<typeof useDocumentS
                 <AccordionTrigger className="hover:no-underline hover:bg-muted/40 rounded-md transition-colors duration-200">
                   <SectionLabel icon={AlignLeft} label={tSections('summary')} count={data.summary.trim() ? 1 : 0} />
                 </AccordionTrigger>
-                <AccordionContent>
+                <AccordionContent className="pt-1 pb-6">
                   <SummaryForm value={data.summary} onChange={updateSummary} />
                 </AccordionContent>
               </AccordionItem>
@@ -583,13 +583,13 @@ export function ResumeBuilder({ store }: { store: ReturnType<typeof useDocumentS
                             <button
                               type="button"
                               aria-label={tSections('dragSection')}
-                              className="absolute left-0.5 top-1/2 -translate-y-1/2 z-10 p-1 text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab touch-none active:scale-90"
+                              className="absolute left-2.5 top-[26px] -translate-y-1/2 z-10 p-1 text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab touch-none active:scale-90"
                               {...drag.attributes}
                               {...drag.listeners}
                             >
                               <GripVertical className="w-3.5 h-3.5" />
                             </button>
-                            <AccordionTrigger className="hover:no-underline hover:bg-muted/40 rounded-md transition-colors duration-200 pr-16 pl-4">
+                            <AccordionTrigger className="hover:no-underline hover:bg-muted/40 rounded-md transition-colors duration-200 pr-16 pl-8">
                               <SectionLabel icon={config.icon} label={config.label} count={count} />
                             </AccordionTrigger>
                             <div className="absolute right-8 top-3.5 flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -612,7 +612,7 @@ export function ResumeBuilder({ store }: { store: ReturnType<typeof useDocumentS
                                 <ChevronDown className="w-3.5 h-3.5" />
                               </button>
                             </div>
-                            <AccordionContent>
+                            <AccordionContent className="pt-1 pb-6">
                               {renderSectionContent(section)}
                             </AccordionContent>
                           </AccordionItem>

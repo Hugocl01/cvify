@@ -40,7 +40,7 @@ export function ProjectsForm({ projects, onAdd, onUpdate, onRemove, onDuplicate,
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {projects.length === 0 ? (
         <Empty className="border bg-muted/30 gap-3 md:p-8">
           <EmptyHeader>
@@ -64,7 +64,7 @@ export function ProjectsForm({ projects, onAdd, onUpdate, onRemove, onDuplicate,
             getLabel={(project) => project.name || t('fallbackLabel')}
             onReorder={onReorder}
           >
-            <div className="space-y-4">
+            <div className="space-y-5">
               {projects.map((project, index) => (
                 <SortableRow key={project.id} id={project.id}>
                   {(drag) => (
@@ -78,8 +78,8 @@ export function ProjectsForm({ projects, onAdd, onUpdate, onRemove, onDuplicate,
                       onMoveUp={() => onReorder(moveItem(projects, index, index - 1))}
                       onMoveDown={() => onReorder(moveItem(projects, index, index + 1))}
                     >
-                      <FieldGroup className="gap-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <FieldGroup className="gap-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                           <Field>
                             <FieldLabel>{t('nameLabel')}</FieldLabel>
                             <Input
@@ -112,7 +112,7 @@ export function ProjectsForm({ projects, onAdd, onUpdate, onRemove, onDuplicate,
 
                         <Field>
                           <FieldLabel>{t('technologiesLabel')}</FieldLabel>
-                          <div className="space-y-2">
+                          <div className="space-y-3">
                             <div className="flex gap-2">
                               <Input
                                 placeholder={t('technologiesPlaceholder')}
