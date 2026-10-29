@@ -11,8 +11,12 @@ import { LogoMark } from './logo'
 import { ThemeToggle } from './theme-toggle'
 import { cn } from '@/lib/utils'
 
-/** Shared top nav for pages outside the editor (landing, gallery, dashboard, legal). */
-export function SiteNav({ wide = false }: { wide?: boolean }) {
+/**
+ * Shared top nav for pages outside the editor (landing, gallery, dashboard, applications, legal). Its width,
+ * padding and height are the same on every page so it never shifts when you navigate; pages with wider
+ * content (the applications board) just extend past it.
+ */
+export function SiteNav() {
   const t = useTranslations('templateGallery')
   const tApplications = useTranslations('applications')
   const tCommon = useTranslations('common')
@@ -43,7 +47,7 @@ export function SiteNav({ wide = false }: { wide?: boolean }) {
         scrolled ? 'border-b border-border/70 bg-background/75 backdrop-blur-xl' : 'border-b border-transparent',
       )}
     >
-      <div className={cn('mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:gap-6 sm:px-6', wide ? 'max-w-6xl' : 'max-w-5xl')}>
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6 sm:gap-6">
         <Link href="/" aria-label="CVify" className="group flex shrink-0 items-center gap-2.5">
           <LogoMark className="size-6 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:rotate-[-8deg] group-hover:scale-110" />
           <span className="font-editorial hidden text-[17px] tracking-tight sm:inline">CVify</span>
@@ -68,11 +72,11 @@ export function SiteNav({ wide = false }: { wide?: boolean }) {
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                   />
                 )}
-                {/* Below ~380px the three labels don't fit next to the logo and theme toggle: show icons, keep the names for screen readers. */}
-                <link.Icon className="relative size-4 min-[380px]:hidden" aria-hidden />
-                <span className="relative max-[379px]:sr-only">{link.label}</span>
+                {/* Below ~420px the three labels don't fit next to the logo and theme toggle: show icons, keep the names for screen readers. */}
+                <link.Icon className="relative size-4 min-[420px]:hidden" aria-hidden />
+                <span className="relative max-[419px]:sr-only">{link.label}</span>
                 {link.href === '/applications' && due > 0 && (
-                  <span className="relative ml-1.5 inline-grid h-4 min-w-4 place-items-center rounded-full bg-amber-700 px-1 text-[10px] font-semibold leading-none text-white tabular-nums" aria-hidden>
+                  <span className="absolute -right-0.5 -top-1 inline-grid h-4 min-w-4 place-items-center rounded-full bg-amber-700 px-1 text-[10px] font-semibold leading-none text-white tabular-nums" aria-hidden>
                     {due}
                   </span>
                 )}
