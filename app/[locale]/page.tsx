@@ -34,8 +34,9 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
     <div className="min-h-screen bg-background flex flex-col">
       <SiteNav />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
-        <Hero />
-        <StatsStrip />
+        <Hero>
+          <StatsStrip />
+        </Hero>
         <ProductShowcase />
         <FeatureGrid />
         <HowItWorks />

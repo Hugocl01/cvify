@@ -3,6 +3,7 @@
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { AnimatePresence, m } from 'motion/react'
+import { toast } from 'sonner'
 import { Search, X, FileText, Mail, LayoutGrid, Scale, Check } from 'lucide-react'
 import { useDocumentStore } from '@/hooks/use-document-store'
 import { useRouter } from '@/i18n/routing'
@@ -46,6 +47,7 @@ type Filter = 'all' | DocumentKind
 export function TemplateGalleryGrid() {
   const t = useTranslations('templateGallery')
   const tSettings = useTranslations('editor.settings')
+  const tCommon = useTranslations('common')
   const store = useDocumentStore()
   const locale = useLocale() as 'es' | 'en'
   const router = useRouter()
@@ -79,11 +81,27 @@ export function TemplateGalleryGrid() {
   }, [store.documents, locale])
 
   const toggleCompare = (id: TemplateType) => {
-    setCompareIds((prev) => {
-      if (prev.includes(id)) return prev.filter((x) => x !== id)
-      if (prev.length >= MAX_COMPARE) return prev
-      return [...prev, id]
-    })
+    if (compareIds.includes(id)) {
+      setCompareIds(compareIds.filter((x) => x !== id))
+      return
+    }
+    if (compareIds.length >= MAX_COMPARE) {
+      // Same pill as the compare bar at the bottom (dark, rounded, with a close), but at the top of the screen so it
+      // never covers that bar, even on a phone. A fixed id so repeated clicks refresh one toast instead of stacking several.
+      toast.custom(
+        (toastId) => (
+          <div role="status" className="mt-12 flex items-center gap-3 rounded-full bg-foreground py-2 pl-4 pr-2 text-background shadow-2xl">
+            <span className="text-sm font-medium">{t('compareLimit', { count: MAX_COMPARE })}</span>
+            <button type="button" onClick={() => toast.dismiss(toastId)} aria-label={tCommon('close')} className="p-1.5 rounded-full hover:bg-background/20 transition-colors">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        ),
+        { id: 'compare-limit', position: 'top-center', duration: 5000 },
+      )
+      return
+    }
+    setCompareIds([...compareIds, id])
   }
 
   const chips: { id: Filter; label: string }[] = [

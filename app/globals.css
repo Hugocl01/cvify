@@ -136,6 +136,13 @@
     /* Keep the scrollbar's space reserved so centred layouts (the header included) don't jump sideways between short and long pages. */
     scrollbar-gutter: stable;
   }
+  /* Radix locks the page's scroll while a dialog is open and, to stop the page jumping when the scrollbar disappears,
+     adds margin-right = the scrollbar's width to <body>. The gutter above already keeps that space reserved, so the
+     extra margin made the whole page slide sideways (by half the scrollbar) every time a dialog opened or closed.
+     Higher specificity than the rule the library injects at runtime, which is also !important. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
   body {
     @apply bg-background text-foreground;
     -webkit-font-smoothing: antialiased;
@@ -181,7 +188,32 @@
    Stagger with `style={{ '--d': '120ms' }}`. */
 .chrome-in { animation: chromeIn 0.7s var(--ease-out-expo) backwards; animation-delay: var(--d, 0ms); }
 /* Route changes: short, so the page is fully visible (and the largest paint counted) almost immediately. */
-.page-in { animation: chromeIn 0.28s var(--ease-out-expo) backwards; }
+@supports not (view-transition-name: none) {
+  .page-in { animation: chromeIn 0.28s var(--ease-out-expo) backwards; }
+}
+
+/* Route changes (React <ViewTransition> in app/[locale]/template.tsx): the old page leaves quickly, the new one
+   rises in; the nav is named so it stays in place instead of fading with the page. */
+::view-transition { pointer-events: none; }
+::view-transition-old(.page-exit) { animation: 140ms ease-in both fadeOut; }
+::view-transition-new(.page-enter) { animation: 320ms var(--ease-out-expo) 100ms both pageRise; }
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+@keyframes fadeOut { to { opacity: 0; } }
+@keyframes pageRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
+/* The nav logo settles into place whenever a page (and so the nav) mounts. */
+@keyframes logoSettle {
+  from { opacity: 0; transform: rotate(-16deg) scale(0.8); }
+  to { opacity: 1; transform: rotate(0) scale(1); }
+}
+.logo-settle { animation: logoSettle 0.7s var(--ease-out-expo) backwards; }
 @keyframes riseBlur {
   from { opacity: 0; transform: translateY(18px); filter: blur(8px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
@@ -310,7 +342,7 @@
 ::selection { background: var(--brand-soft); }
 
 @media (prefers-reduced-motion: reduce) {
-  .chrome-in, .page-in, .rise-blur, .word-up, .blob-a, .blob-b, .text-gradient, .shimmer { animation: none; }
+  .chrome-in, .page-in, .logo-settle, .rise-blur, .word-up, .blob-a, .blob-b, .text-gradient, .shimmer { animation: none; }
   .marquee-track { animation: none; }
   .marquee { overflow-x: auto; }
   html { scroll-behavior: auto; }

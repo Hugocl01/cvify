@@ -8,13 +8,12 @@ export function StatsStrip() {
   const stats = [
     // The real number of templates (every id the gallery and the editor offer), never a typed-in figure.
     { value: TEMPLATE_COUNT, suffix: '', label: t('statTemplates'), testId: 'stat-templates' },
-    { value: 0, suffix: '', label: t('statAccounts'), testId: 'stat-accounts' },
     { value: 100, suffix: '%', label: t('statLocal'), testId: 'stat-local' },
   ]
 
   return (
-    <div className="mx-auto max-w-5xl px-6 pb-24 md:pb-32">
-      <Stagger className="grid grid-cols-3 border-y py-8">
+    <div className="mx-auto w-full max-w-5xl px-6 pb-10 md:pb-12">
+      <Stagger className="grid grid-cols-2 border-y py-7 md:py-8">
         {stats.map((stat, i) => (
           <StaggerItem key={stat.label} className={`px-3 text-center md:px-4 ${i > 0 ? 'border-l' : ''}`}>
             <p data-testid={stat.testId} className="font-editorial text-3xl tracking-[-0.03em] tabular-nums sm:text-4xl md:text-5xl">

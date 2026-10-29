@@ -19,7 +19,7 @@ export default async function ApplicationsPage({ params }: { params: Promise<{ l
   return (
     <div className="min-h-screen bg-background">
       <SiteNav />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-12 md:py-16 outline-none">
+      <main id="main" tabIndex={-1} className="max-w-5xl mx-auto px-6 py-12 md:py-16 outline-none">
         <PageHeader title={t('title')} subtitle={t('subtitle')} />
         <ApplicationsBoard />
       </main>

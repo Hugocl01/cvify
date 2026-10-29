@@ -46,13 +46,12 @@ test.describe('public pages', () => {
     await expect(page.getByText(/\b24 (plantillas|diseños)/)).toHaveCount(0)
 
     // The marquee shows every template once (each card is duplicated for the loop, the copy is aria-hidden).
-    expect(await page.locator('.marquee a:not([aria-hidden])').count()).toBe(total)
+    expect(await page.locator('.marquee-track > div:not([aria-hidden])').count()).toBe(total)
   })
 
-  test('the other counters are exact and finish on their final value', async ({ page }) => {
+  test('the other counter is exact and finishes on its final value', async ({ page }) => {
     await page.goto('/')
-    await page.getByTestId('stat-accounts').scrollIntoViewIfNeeded()
-    await expect(page.getByTestId('stat-accounts').locator('[aria-hidden]')).toHaveText('0')
+    await page.getByTestId('stat-local').scrollIntoViewIfNeeded()
     await expect(page.getByTestId('stat-local').locator('[aria-hidden]')).toHaveText('100%', { timeout: 5000 })
   })
 

@@ -2,6 +2,7 @@
 
 import { useRef } from 'react'
 import { useTranslations } from 'next-intl'
+import { AnimatePresence, m } from 'motion/react'
 import { toast } from 'sonner'
 import { Download, HardDriveDownload, Upload, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -92,18 +93,35 @@ export function BackupCard({ store }: { store: ReturnType<typeof useDocumentStor
         ) : (
           <>
             <div className="flex items-center gap-2.5 text-[13px]">
-              <span
-                className={`size-2 rounded-full ${
-                  state.status === 'active' ? 'bg-emerald-500' : state.status === 'needs-permission' ? 'bg-amber-500' : 'bg-muted-foreground/40'
-                }`}
-              />
-              <span className="text-muted-foreground">
-                {state.status === 'active'
-                  ? t('autoActive', { file: state.fileName })
-                  : state.status === 'needs-permission'
-                    ? t('autoNeedsPermission', { file: state.fileName })
-                    : t('autoOff')}
+              <span className="relative grid size-2 place-items-center">
+                {/* Active: a soft ring keeps pinging so it reads as "running". Any change of state pops the dot. */}
+                {state.status === 'active' && <span aria-hidden className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/60 motion-reduce:hidden" />}
+                <m.span
+                  key={state.status}
+                  initial={{ scale: 0.3 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 20 }}
+                  className={`relative size-2 rounded-full ${
+                    state.status === 'active' ? 'bg-emerald-500' : state.status === 'needs-permission' ? 'bg-amber-500' : 'bg-muted-foreground/40'
+                  }`}
+                />
               </span>
+              <AnimatePresence mode="wait" initial={false}>
+                <m.span
+                  key={state.status}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                  className="text-muted-foreground"
+                >
+                  {state.status === 'active'
+                    ? t('autoActive', { file: state.fileName })
+                    : state.status === 'needs-permission'
+                      ? t('autoNeedsPermission', { file: state.fileName })
+                      : t('autoOff')}
+                </m.span>
+              </AnimatePresence>
             </div>
             <Button size="sm" variant={state.status === 'active' ? 'ghost' : 'default'} onClick={handleAuto}>
               <HardDriveDownload />

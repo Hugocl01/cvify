@@ -16,7 +16,7 @@ export function LegalPage({ content }: { content: LegalContent }) {
   return (
     <div className="min-h-screen bg-background">
       <SiteNav />
-      <main id="main" tabIndex={-1} className="max-w-4xl mx-auto px-6 py-16 md:py-20 outline-none">
+      <main id="main" tabIndex={-1} className="max-w-5xl mx-auto px-6 py-12 md:py-16 outline-none">
         <Reveal>
           <h1 className="font-editorial text-3xl tracking-tight mb-2">{content.title}</h1>
           <p className="text-xs text-muted-foreground mb-6">{content.updated}</p>

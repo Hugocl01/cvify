@@ -7,6 +7,8 @@ export const routing = defineRouting({
   locales: ['es'],
   defaultLocale: 'es',
   localePrefix: 'as-needed',
+  // One locale: remembering the visitor's language in a cookie would be the only cookie the site sets, for no benefit.
+  localeCookie: false,
 })
 
 export const { Link, redirect, usePathname, useRouter, getPathname } = createNavigation(routing)

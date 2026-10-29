@@ -18,6 +18,7 @@ import { BackupCard } from './backup-card'
 import { TemplateThumb } from '@/components/template-gallery/template-thumb'
 import { FilterChips } from '@/components/ui/filter-chips'
 import { Spotlight } from '@/components/motion/spotlight'
+import { Reveal } from '@/components/motion/reveal'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -264,7 +265,9 @@ export function DashboardGrid() {
         </m.div>
       )}
 
-      <BackupCard store={store} />
+      <Reveal y={28}>
+        <BackupCard store={store} />
+      </Reveal>
 
       <Dialog open={renameTarget !== null} onOpenChange={(open) => !open && setRenameTarget(null)}>
         <DialogContent>

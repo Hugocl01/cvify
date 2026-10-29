@@ -31,7 +31,7 @@ test('the counters sit on one row and show the totals', async ({ page }) => {
   // The counters stagger in, so their tops differ for a moment: wait for the entrance to settle.
   await expect
     .poll(async () => {
-      const tops = await Promise.all(['stat-templates', 'stat-accounts', 'stat-local'].map((id) => page.getByTestId(id).evaluate((el) => Math.round(el.getBoundingClientRect().top))))
+      const tops = await Promise.all(['stat-templates', 'stat-local'].map((id) => page.getByTestId(id).evaluate((el) => Math.round(el.getBoundingClientRect().top))))
       return new Set(tops).size
     })
     .toBe(1)

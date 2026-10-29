@@ -67,10 +67,11 @@ export function renderOgImage({ title, subtitle }: { title: string; subtitle: st
 
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '64px 0 64px 72px', width: 700 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{ width: 52, height: 52, borderRadius: 15, background: '#1d1d1f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ width: 22, height: 28, borderRadius: 4, background: '#ffffff', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 4, padding: '0 4px' }}>
-                <div style={{ height: 3, borderRadius: 2, background: '#6b6b70', display: 'flex' }} />
-                <div style={{ height: 3, width: '70%', borderRadius: 2, background: '#b8b8bd', display: 'flex' }} />
+            <div style={{ width: 52, height: 52, borderRadius: 15, background: 'linear-gradient(180deg, #3B7BF0, #1E55C4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 24, height: 33, borderRadius: 4, background: '#F6F9FF', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 3, padding: '0 5px 6px' }}>
+                <div style={{ height: 3, width: '60%', borderRadius: 2, background: '#2B63D6', display: 'flex' }} />
+                <div style={{ height: 2, borderRadius: 1, background: 'rgba(43,99,214,0.5)', display: 'flex' }} />
+                <div style={{ height: 2, width: '70%', borderRadius: 1, background: 'rgba(43,99,214,0.35)', display: 'flex' }} />
               </div>
             </div>
             <div style={{ fontSize: 38, fontWeight: 700, letterSpacing: -1, display: 'flex' }}>CVify</div>

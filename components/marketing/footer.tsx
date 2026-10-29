@@ -36,7 +36,7 @@ export function Footer() {
         </div>
       </div>
       <div className="max-w-5xl mx-auto px-6 pb-8 text-[11px] text-muted-foreground">
-        © {year} CVify. {t('footerRights')}
+        © {year} CVify. {t('footerLicense')}
       </div>
     </footer>
   )

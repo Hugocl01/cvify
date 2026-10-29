@@ -28,7 +28,7 @@ export function ProductShowcase() {
   }
 
   return (
-    <section className="mx-auto max-w-5xl px-6 pb-24 md:pb-32">
+    <section className="mx-auto max-w-5xl px-6 pb-24 pt-16 md:pb-32 md:pt-24">
       <Reveal className="mb-8 max-w-lg">
         <h2 className="font-editorial text-3xl tracking-[-0.03em] md:text-4xl">{t('productTitle')}</h2>
         <p className="mt-3 text-[15px] text-muted-foreground">{t('productSubtitle')}</p>

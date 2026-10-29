@@ -13,8 +13,7 @@ import { cn } from '@/lib/utils'
 
 /**
  * Shared top nav for pages outside the editor (landing, gallery, dashboard, applications, legal). Its width,
- * padding and height are the same on every page so it never shifts when you navigate; pages with wider
- * content (the applications board) just extend past it.
+ * padding and height are the same on every page so it never shifts when you navigate.
  */
 export function SiteNav() {
   const t = useTranslations('templateGallery')
@@ -42,14 +41,17 @@ export function SiteNav() {
 
   return (
     <header
+      style={{ viewTransitionName: 'site-header' }}
       className={cn(
-        'sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-300',
-        scrolled ? 'border-b border-border/70 bg-background/75 backdrop-blur-xl' : 'border-b border-transparent',
+        'sticky top-0 z-40 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300',
+        scrolled
+          ? 'border-b border-border/40 bg-background/50 shadow-[0_1px_24px_-12px_rgb(0_0_0/0.15)] backdrop-blur-2xl backdrop-saturate-150'
+          : 'border-b border-transparent',
       )}
     >
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6 sm:gap-6">
         <Link href="/" aria-label="CVify" className="group flex shrink-0 items-center gap-2.5">
-          <LogoMark className="size-6 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:rotate-[-8deg] group-hover:scale-110" />
+          <LogoMark className="logo-settle size-6 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:rotate-[-8deg] group-hover:scale-110" />
           <span className="font-editorial hidden text-[17px] tracking-tight sm:inline">CVify</span>
         </Link>
         <nav aria-label={tCommon('mainNavigation')} className="flex items-center gap-0.5 text-[13px] sm:gap-1">

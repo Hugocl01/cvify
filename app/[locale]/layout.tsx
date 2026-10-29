@@ -32,18 +32,8 @@ export const metadata: Metadata = {
   keywords: ['currículum', 'CV', 'crear CV', 'plantillas de CV', 'CV en PDF', 'currículum online'],
   icons: {
     icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/icon-48x48.png', sizes: '48x48', type: 'image/png' },
     ],
     apple: '/apple-icon.png',
   },
