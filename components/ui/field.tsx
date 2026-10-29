@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { createContext, useContext, useId, useMemo } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '@/lib/utils'
@@ -78,19 +78,30 @@ const fieldVariants = cva(
   },
 )
 
+/**
+ * Each Field generates one id. Its label points at it (`htmlFor`) and the form control placed inside —
+ * Input, Textarea or SelectTrigger — adopts it unless given its own. That is what makes a screen reader
+ * announce "Empresa, campo de texto" instead of an unnamed box.
+ */
+const FieldControlContext = createContext<string | undefined>(undefined)
+export const useFieldControlId = () => useContext(FieldControlContext)
+
 function Field({
   className,
   orientation = 'vertical',
   ...props
 }: React.ComponentProps<'div'> & VariantProps<typeof fieldVariants>) {
+  const controlId = useId()
   return (
-    <div
-      role="group"
-      data-slot="field"
-      data-orientation={orientation}
-      className={cn(fieldVariants({ orientation }), className)}
-      {...props}
-    />
+    <FieldControlContext.Provider value={controlId}>
+      <div
+        role="group"
+        data-slot="field"
+        data-orientation={orientation}
+        className={cn(fieldVariants({ orientation }), className)}
+        {...props}
+      />
+    </FieldControlContext.Provider>
   )
 }
 
@@ -111,11 +122,13 @@ function FieldLabel({
   className,
   ...props
 }: React.ComponentProps<typeof Label>) {
+  const controlId = useFieldControlId()
   return (
     <Label
+      htmlFor={controlId}
       data-slot="field-label"
       className={cn(
-        'group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50',
+        'group/field-label peer/field-label flex w-fit gap-2 text-[13px] font-normal text-muted-foreground leading-snug group-data-[disabled=true]/field:opacity-50',
         'has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:border [&>*]:data-[slot=field]:p-4',
         'has-data-[state=checked]:bg-primary/5 has-data-[state=checked]:border-primary dark:has-data-[state=checked]:bg-primary/10',
         className,

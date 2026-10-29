@@ -12,3 +12,12 @@ export function moveItem<T>(list: T[], from: number, to: number): T[] {
   next.splice(to, 0, item)
   return next
 }
+
+/** Inserts a copy of the item with the given `id` right after it, with a fresh id. */
+export function duplicateItem<T extends { id: string }>(list: T[], id: string): T[] {
+  const i = list.findIndex((item) => item.id === id)
+  if (i === -1) return list
+  const next = [...list]
+  next.splice(i + 1, 0, { ...next[i], id: crypto.randomUUID() })
+  return next
+}

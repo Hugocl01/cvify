@@ -1,18 +1,53 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect, useMemo, useCallback, useImperativeHandle, forwardRef } from 'react'
 import { useTheme } from 'next-themes'
-import { LayoutTemplate, Palette, Download, Check, Type, AlignJustify, FileDown, Moon, Sun } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { LayoutTemplate, Check, Type, Rows3, FileDown, FileText, ChevronDown, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Slider } from '@/components/ui/slider'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { FONT_FAMILY_STACKS } from './resume-preview'
-import type { ResumeSettings, TemplateType, FontFamily } from '@/types/resume'
+import { TemplateThumb } from '@/components/template-gallery/template-thumb'
+import { TEMPLATE_IDS, FULLY_DARK_TEMPLATES } from '@/lib/template-registry'
+import { downloadBlob } from '@/lib/document-io'
+import { downloadPagesAsPdf } from '@/lib/pdf-export'
+import { trackEvent } from '@/lib/analytics'
+import { Checkbox } from '@/components/ui/checkbox'
+import type { ResumeSettings, FontFamily, SectionType } from '@/types/resume'
+
+// Contrast ratio of a hex color against white, per WCAG. Several templates use the
+// accent color as text on a white page, so a very light pick becomes unreadable.
+function contrastWithWhite(hex: string): number {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
+  if (!m) return 21
+  const int = parseInt(m[1], 16)
+  const chan = [(int >> 16) & 255, (int >> 8) & 255, int & 255].map((c) => {
+    const s = c / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  })
+  const lum = 0.2126 * chan[0] + 0.7152 * chan[1] + 0.0722 * chan[2]
+  return 1.05 / (lum + 0.05)
+}
 
 interface SettingsPanelProps {
   settings: ResumeSettings
   onUpdate: (settings: Partial<ResumeSettings>) => void
+  onFitOnePage?: () => void
+  /** Builds the .docx Blob for the active document, loaded on demand. */
+  getWordBlob: () => Promise<Blob>
+  /** Base file name (no extension) for the PDF/Word downloads. */
+  fileBaseName: string
+  /** When given (resumes), the layout popover also offers a page break before each of these sections. */
+  breakableSections?: SectionType[]
+}
+
+/** Lets a parent (the command palette) trigger the same downloads as the panel's own button. */
+export interface SettingsPanelHandle {
+  downloadPdf: () => void
+  downloadWord: () => void
 }
 
 const PRESET_COLORS = [
@@ -30,269 +65,6 @@ const PRESET_COLORS = [
   '#171717', // Black
 ]
 
-const templates: { id: TemplateType; name: string; description: string }[] = [
-  { id: 'linkedin', name: 'LinkedIn', description: 'Estilo ATS/Reclutadores' },
-  { id: 'minimal', name: 'Minimal', description: 'Ultra limpio' },
-  { id: 'professional', name: 'Profesional', description: 'Corporativo serio' },
-  { id: 'compact', name: 'Compacto', description: 'Denso, mucha info' },
-  { id: 'modern', name: 'Moderno', description: 'Con barra lateral' },
-  { id: 'elegant', name: 'Elegante', description: 'Sofisticado con serif' },
-  { id: 'timeline', name: 'Timeline', description: 'Linea temporal visual' },
-  { id: 'creative', name: 'Creativo', description: 'Diseno audaz' },
-  { id: 'classic', name: 'Clasico', description: 'Tradicional centrado' },
-  { id: 'executive', name: 'Ejecutivo', description: 'Formal con columnas' },
-  { id: 'editorial', name: 'Editorial', description: 'Tipografia grande y asimetrica' },
-  { id: 'developer', name: 'Developer', description: 'Estilo terminal, monoespaciado' },
-  { id: 'infographic', name: 'Infografico', description: 'Barras de nivel e iconos' },
-  { id: 'duotone', name: 'Duotono', description: 'Bloques de color geometricos' },
-  { id: 'ats-basic', name: 'ATS Basico', description: 'Maxima compatibilidad, sin color' },
-  { id: 'ats-plus', name: 'ATS Plus', description: 'Seguro para ATS, con acento de color' },
-  { id: 'monochrome', name: 'Monocromo', description: 'Blanco y negro, muy conservador' },
-  { id: 'ats-compact', name: 'ATS Compacto', description: 'Seguro para ATS, denso a una pagina' },
-  { id: 'swiss', name: 'Suizo', description: 'Grilla estricta, fechas alineadas' },
-  { id: 'dark-sidebar', name: 'Sidebar Oscuro', description: 'Barra lateral oscura fija' },
-  { id: 'photo-banner', name: 'Banner Fotografico', description: 'Foto de portada a todo el ancho' },
-  { id: 'editorial-columns', name: 'Columnas Editoriales', description: 'Cuerpo en dos columnas, estilo diario' },
-  { id: 'dark-timeline', name: 'Timeline Oscuro', description: 'Linea temporal en modo oscuro' },
-  { id: 'portfolio', name: 'Portafolio', description: 'Protagonismo para tus proyectos' },
-]
-
-// Small structural preview so choosing a template doesn't rely on reading text alone
-function TemplateThumb({ id, color }: { id: TemplateType; color: string }) {
-  const frame = 'w-11 h-14 rounded-[3px] border border-border bg-white overflow-hidden shrink-0 relative'
-  const line = (w: string, extra = '') => <div className={`h-[3px] rounded-full bg-gray-200 ${w} ${extra}`} />
-
-  switch (id) {
-    case 'modern':
-      return (
-        <div className={frame}>
-          <div className="absolute inset-y-0 left-0 w-2/5" style={{ backgroundColor: color }} />
-          <div className="absolute right-1 top-1 left-[45%] space-y-1">
-            {line('w-full')}
-            {line('w-3/4')}
-            {line('w-full')}
-          </div>
-        </div>
-      )
-    case 'executive':
-    case 'professional':
-    case 'creative':
-      return (
-        <div className={frame}>
-          <div className="h-2.5" style={{ backgroundColor: color }} />
-          <div className="p-1.5 space-y-1">
-            {line('w-full')}
-            {line('w-2/3')}
-            {line('w-full')}
-          </div>
-        </div>
-      )
-    case 'duotone':
-      return (
-        <div className={frame}>
-          <div
-            className="absolute -top-2 -left-2 w-[70%] h-8 rotate-[-8deg]"
-            style={{ backgroundColor: color }}
-          />
-          <div className="absolute right-1.5 top-1.5 space-y-1 w-3">
-            {line('w-full')}
-          </div>
-          <div className="absolute left-1.5 bottom-1.5 right-1.5 space-y-1">
-            {line('w-full')}
-            {line('w-2/3')}
-          </div>
-        </div>
-      )
-    case 'elegant':
-    case 'classic':
-      return (
-        <div className={frame}>
-          <div className="pt-2 flex flex-col items-center gap-1">
-            {line('w-1/2')}
-            <div className="h-[2px] w-4" style={{ backgroundColor: color }} />
-            {line('w-2/3')}
-            {line('w-1/3')}
-          </div>
-        </div>
-      )
-    case 'timeline':
-      return (
-        <div className={frame}>
-          <div className="p-1.5 space-y-1.5">
-            <div className="flex items-center gap-1">
-              <div className="w-1 h-1 rounded-full shrink-0" style={{ backgroundColor: color }} />
-              {line('w-full')}
-            </div>
-            <div className="flex items-center gap-1">
-              <div className="w-1 h-1 rounded-full shrink-0" style={{ backgroundColor: color }} />
-              {line('w-3/4')}
-            </div>
-            <div className="flex items-center gap-1">
-              <div className="w-1 h-1 rounded-full shrink-0" style={{ backgroundColor: color }} />
-              {line('w-2/3')}
-            </div>
-          </div>
-        </div>
-      )
-    case 'editorial':
-      return (
-        <div className={frame}>
-          <div className="p-1.5">
-            <div className="h-3 w-9 rounded-[2px] mb-1.5" style={{ backgroundColor: color, opacity: 0.85 }} />
-            <div className="ml-2 space-y-1">
-              {line('w-2/3')}
-              {line('w-1/2')}
-            </div>
-          </div>
-        </div>
-      )
-    case 'developer':
-      return (
-        <div className={`${frame} bg-gray-900`}>
-          <div className="p-1.5 space-y-1">
-            <div className="h-[3px] w-1/3 rounded-full" style={{ backgroundColor: color }} />
-            <div className="h-[3px] w-full rounded-full bg-gray-600" />
-            <div className="h-[3px] w-2/3 rounded-full bg-gray-600" />
-          </div>
-        </div>
-      )
-    case 'infographic':
-      return (
-        <div className={frame}>
-          <div className="p-1.5 space-y-1">
-            <div className="flex items-center gap-1">
-              {line('w-1/3')}
-              <div className="flex-1 h-[3px] rounded-full bg-gray-100 overflow-hidden">
-                <div className="h-full w-4/5" style={{ backgroundColor: color }} />
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              {line('w-1/3')}
-              <div className="flex-1 h-[3px] rounded-full bg-gray-100 overflow-hidden">
-                <div className="h-full w-1/2" style={{ backgroundColor: color }} />
-              </div>
-            </div>
-          </div>
-        </div>
-      )
-    case 'compact':
-      return (
-        <div className={frame}>
-          <div className="p-1.5 grid grid-cols-3 gap-1">
-            <div className="col-span-2 space-y-1">
-              {line('w-full')}
-              {line('w-2/3')}
-            </div>
-            <div className="space-y-1">
-              <div className="h-[3px] rounded-full w-full" style={{ backgroundColor: color, opacity: 0.5 }} />
-              {line('w-full')}
-            </div>
-          </div>
-        </div>
-      )
-    case 'ats-basic':
-    case 'monochrome':
-      return (
-        <div className={frame}>
-          <div className="p-1.5 space-y-1">
-            <div className="h-[3px] w-2/3 rounded-full bg-gray-800" />
-            <div className="h-[2px] w-full bg-gray-800" />
-            {line('w-full')}
-            {line('w-3/4')}
-          </div>
-        </div>
-      )
-    case 'ats-plus':
-    case 'ats-compact':
-      return (
-        <div className={frame}>
-          <div className="p-1.5 space-y-1">
-            <div className="h-[3px] w-2/3 rounded-full" style={{ backgroundColor: color }} />
-            {line('w-full')}
-            {line('w-3/4')}
-            {line('w-full')}
-          </div>
-        </div>
-      )
-    case 'swiss':
-      return (
-        <div className={frame}>
-          <div className="h-1.5" style={{ backgroundColor: color }} />
-          <div className="p-1.5 space-y-1.5">
-            <div className="flex gap-1">
-              <div className="h-[3px] w-3 rounded-full bg-gray-300 shrink-0" />
-              {line('w-full')}
-            </div>
-            <div className="flex gap-1">
-              <div className="h-[3px] w-3 rounded-full bg-gray-300 shrink-0" />
-              {line('w-2/3')}
-            </div>
-          </div>
-        </div>
-      )
-    case 'dark-sidebar':
-    case 'dark-timeline':
-      return (
-        <div className={`${frame} bg-gray-900`}>
-          <div className="absolute inset-y-0 left-0 w-2/5" style={{ backgroundColor: color, opacity: 0.8 }} />
-          <div className="absolute right-1 top-1.5 left-[45%] space-y-1">
-            <div className="h-[3px] w-full rounded-full bg-gray-600" />
-            <div className="h-[3px] w-2/3 rounded-full bg-gray-600" />
-          </div>
-        </div>
-      )
-    case 'photo-banner':
-      return (
-        <div className={frame}>
-          <div className="h-6" style={{ backgroundColor: color }} />
-          <div className="p-1.5 space-y-1">
-            {line('w-full')}
-            {line('w-2/3')}
-          </div>
-        </div>
-      )
-    case 'editorial-columns':
-      return (
-        <div className={frame}>
-          <div className="p-1.5 grid grid-cols-2 gap-1.5">
-            <div className="space-y-1">
-              {line('w-full')}
-              {line('w-2/3')}
-              {line('w-full')}
-            </div>
-            <div className="space-y-1">
-              {line('w-full')}
-              {line('w-3/4')}
-            </div>
-          </div>
-        </div>
-      )
-    case 'portfolio':
-      return (
-        <div className={frame}>
-          <div className="p-1.5 grid grid-cols-2 gap-1">
-            <div className="rounded-[2px] border" style={{ borderColor: color }} />
-            <div className="rounded-[2px] border" style={{ borderColor: color }} />
-            <div className="rounded-[2px] border" style={{ borderColor: color }} />
-            <div className="rounded-[2px] border" style={{ borderColor: color }} />
-          </div>
-        </div>
-      )
-    case 'linkedin':
-    case 'minimal':
-    default:
-      return (
-        <div className={frame}>
-          <div className="p-1.5 space-y-1">
-            {line('w-2/3')}
-            <div className="h-[2px] w-full" style={{ backgroundColor: color, opacity: 0.6 }} />
-            {line('w-full')}
-            {line('w-3/4')}
-          </div>
-        </div>
-      )
-  }
-}
 
 const fonts: { id: FontFamily; name: string }[] = [
   { id: 'sans', name: 'Inter' },
@@ -303,9 +75,23 @@ const fonts: { id: FontFamily; name: string }[] = [
   { id: 'display', name: 'Outfit' },
 ]
 
-export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
+export const SettingsPanel = forwardRef<SettingsPanelHandle, SettingsPanelProps>(function SettingsPanel(
+  { settings, onUpdate, onFitOnePage, getWordBlob, fileBaseName, breakableSections },
+  ref,
+) {
+  const t = useTranslations('editor.settings')
+  const tSections = useTranslations('editor.sections')
+  const templates = useMemo(
+    () => TEMPLATE_IDS.map((id) => ({
+      id,
+      name: t(`templates.${id}.name`),
+      description: t(`templates.${id}.description`),
+    })),
+    [t],
+  )
   const [customColor, setCustomColor] = useState(settings.primaryColor)
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false)
+  const [isGeneratingWord, setIsGeneratingWord] = useState(false)
   const [mounted, setMounted] = useState(false)
   const { resolvedTheme, setTheme } = useTheme()
 
@@ -313,46 +99,47 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
     setMounted(true)
   }, [])
 
-  const handleDownloadPDF = async () => {
+  const handleDownloadPDF = useCallback(async () => {
     setIsGeneratingPDF(true)
-
     try {
-      const pageElements = Array.from(document.querySelectorAll('.resume-page-export')) as HTMLElement[]
-      if (pageElements.length === 0) {
-        window.print()
-        return
-      }
-
-      // Loaded on demand: html2canvas + jsPDF are only needed for this one action
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-        import('html2canvas'),
-        import('jspdf'),
-      ])
-
-      const pdf = new jsPDF('p', 'mm', 'a4')
-      const pageWidthMm = 210
-      const pageHeightMm = 297
-
-      for (let i = 0; i < pageElements.length; i++) {
-        const canvas = await html2canvas(pageElements[i], {
-          scale: 2,
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: '#ffffff',
-        })
-
-        if (i > 0) pdf.addPage()
-        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pageWidthMm, pageHeightMm)
-      }
-
-      pdf.save('curriculum.pdf')
-    } catch (error) {
-      console.error('Error generating PDF:', error)
-      window.print()
+      trackEvent('document_exported', { format: 'pdf' })
+      await downloadPagesAsPdf(fileBaseName)
     } finally {
       setIsGeneratingPDF(false)
     }
-  }
+  }, [fileBaseName])
+
+  const handleDownloadWord = useCallback(async () => {
+    setIsGeneratingWord(true)
+    try {
+      trackEvent('document_exported', { format: 'word' })
+      const blob = await getWordBlob()
+      downloadBlob(blob, `${fileBaseName}.docx`)
+    } catch (error) {
+      console.error('Error generating Word document:', error)
+    } finally {
+      setIsGeneratingWord(false)
+    }
+  }, [getWordBlob, fileBaseName])
+
+  useImperativeHandle(ref, () => ({
+    downloadPdf: handleDownloadPDF,
+    downloadWord: handleDownloadWord,
+  }), [handleDownloadPDF, handleDownloadWord])
+
+  // Ctrl/Cmd+S downloads the PDF instead of triggering the browser's native
+  // "save page" — a resume/cover-letter editor is exactly the kind of tool
+  // where reaching for Ctrl+S out of habit should just work.
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        if (!isGeneratingPDF && !isGeneratingWord) handleDownloadPDF()
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [isGeneratingPDF, isGeneratingWord, handleDownloadPDF])
 
   const handleCustomColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const color = e.target.value
@@ -361,40 +148,32 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
   }
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 no-print">
-      <div
-        className="flex items-center gap-2 bg-card border rounded-full px-3 py-2"
-        style={{ boxShadow: `0 10px 30px -8px ${settings.primaryColor}40, 0 2px 8px -2px ${settings.primaryColor}25` }}
-      >
+    <div className="flex items-center gap-0.5 no-print">
         {/* Template Selector */}
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="sm" className="gap-2 transition-transform duration-200 active:scale-95">
-              <LayoutTemplate className="w-4 h-4" />
-              <span className="hidden sm:inline">Plantilla</span>
+            <Button variant="ghost" size="sm" aria-label={t('templateButton')} className="gap-2 text-[13px] font-normal text-muted-foreground hover:text-foreground active:scale-[0.98]">
+              <LayoutTemplate className="w-4 h-4" strokeWidth={1.75} />
+              <span className="hidden md:inline">{t('templateButton')}</span>
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-64 p-2" align="center">
-            <div className="space-y-1 max-h-80 overflow-y-auto">
+          <PopoverContent aria-label={t('templatesPopover')} className="w-64 p-2" align="center">
+            <div className="space-y-1 max-h-80 overflow-y-auto" tabIndex={0} role="group" aria-label={t('templatesPopover')}>
               {templates.map((template) => (
                 <button
                   key={template.id}
-                  className={`w-full flex items-center gap-3 px-2 py-2 rounded-md text-sm transition-colors duration-150 ${
-                    settings.template === template.id
-                      ? 'bg-primary text-primary-foreground'
-                      : 'hover:bg-muted'
+                  className={`w-full flex items-center gap-3 px-2 py-2 rounded-md text-sm transition-colors duration-150 active:scale-[0.98] ${
+                    settings.template === template.id ? 'bg-accent' : 'hover:bg-muted'
                   }`}
                   onClick={() => onUpdate({ template: template.id })}
                 >
-                  <TemplateThumb id={template.id} color={settings.template === template.id ? '#ffffff' : settings.primaryColor} />
+                  <TemplateThumb id={template.id} color={settings.primaryColor} />
                   <div className="text-left flex-1">
                     <div className="font-medium">{template.name}</div>
-                    <div className={`text-xs ${settings.template === template.id ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
-                      {template.description}
-                    </div>
+                    <div className="text-xs text-muted-foreground">{template.description}</div>
                   </div>
                   {settings.template === template.id && (
-                    <Check className="w-4 h-4 shrink-0" />
+                    <Check className="w-4 h-4 shrink-0 text-muted-foreground" />
                   )}
                 </button>
               ))}
@@ -402,26 +181,25 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
           </PopoverContent>
         </Popover>
 
-        <div className="w-px h-6 bg-border" />
-
         {/* Color Picker */}
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="sm" className="gap-2">
-              <div
-                className="w-4 h-4 rounded-full border border-border"
+            <Button variant="ghost" size="sm" aria-label={t('colorButton')} className="gap-2 text-[13px] font-normal text-muted-foreground hover:text-foreground active:scale-[0.98]">
+              <span
+                className="w-3.5 h-3.5 rounded-[3px] border border-border"
                 style={{ backgroundColor: settings.primaryColor }}
               />
-              <span className="hidden sm:inline">Color</span>
+              <span className="hidden md:inline">{t('colorButton')}</span>
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-3" align="center">
+          <PopoverContent aria-label={t('colorPopover')} className="w-auto p-3" align="center">
             <div className="space-y-3">
               {/* Custom color picker */}
               <div className="flex items-center gap-2">
                 <div className="relative">
                   <input
                     type="color"
+                    aria-label={t('customColorPicker')}
                     value={customColor}
                     onChange={handleCustomColorChange}
                     className="w-10 h-10 rounded-lg cursor-pointer border-0 p-0"
@@ -434,6 +212,7 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
                 <div className="flex-1">
                   <Input
                     type="text"
+                    aria-label={t('customColorHex')}
                     value={customColor}
                     onChange={(e) => {
                       const value = e.target.value
@@ -448,8 +227,14 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
                 </div>
               </div>
               
+              {!FULLY_DARK_TEMPLATES.has(settings.template) && contrastWithWhite(settings.primaryColor) < 3 && (
+                <p className="text-xs text-amber-600 dark:text-amber-500">
+                  {t('contrastWarning')}
+                </p>
+              )}
+
               <div className="border-t pt-3">
-                <p className="text-xs text-muted-foreground mb-2">Colores populares</p>
+                <p className="text-xs text-muted-foreground mb-2">{t('popularColors')}</p>
                 <div className="grid grid-cols-6 gap-2">
                   {PRESET_COLORS.map((color) => (
                     <button
@@ -465,6 +250,7 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
                         onUpdate({ primaryColor: color })
                       }}
                       title={color}
+                      aria-label={t('presetColor', { color })}
                     />
                   ))}
                 </div>
@@ -473,28 +259,26 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
           </PopoverContent>
         </Popover>
 
-        <div className="w-px h-6 bg-border" />
-
         {/* Typography Settings */}
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="sm" className="gap-2 transition-transform duration-200 active:scale-95">
-              <Type className="w-4 h-4" />
-              <span className="hidden sm:inline">Tipografia</span>
+            <Button variant="ghost" size="sm" aria-label={t('typographyButton')} className="gap-2 text-[13px] font-normal text-muted-foreground hover:text-foreground active:scale-[0.98]">
+              <Type className="w-4 h-4" strokeWidth={1.75} />
+              <span className="hidden md:inline">{t('typographyButton')}</span>
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-80 p-3" align="center">
+          <PopoverContent aria-label={t('typographyPopover')} className="w-80 p-3" align="center">
             <div className="space-y-4">
               {/* Font Family */}
               <div>
-                <p className="text-xs text-muted-foreground mb-2">Fuente</p>
+                <p className="text-xs text-muted-foreground mb-2">{t('font')}</p>
                 <div className="grid grid-cols-2 gap-2">
                   {fonts.map((font) => (
                     <button
                       key={font.id}
-                      className={`px-3 py-2 rounded-md text-sm transition-colors border truncate ${
+                      className={`px-3 py-2 rounded-md text-sm transition-colors border truncate active:scale-[0.97] ${
                         settings.fontFamily === font.id
-                          ? 'bg-primary text-primary-foreground border-primary'
+                          ? 'bg-accent border-foreground/30'
                           : 'hover:bg-muted border-border'
                       }`}
                       style={{ fontFamily: FONT_FAMILY_STACKS[font.id] }}
@@ -509,12 +293,13 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
               {/* Font Size */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs text-muted-foreground">Tamano de texto</p>
+                  <p className="text-xs text-muted-foreground">{t('fontSize')}</p>
                   <span className="text-xs font-mono text-muted-foreground">{settings.fontScale}%</span>
                 </div>
                 <Slider
+                  label={t('fontSize')}
                   value={[settings.fontScale]}
-                  min={85}
+                  min={70}
                   max={130}
                   step={5}
                   onValueChange={([value]) => onUpdate({ fontScale: value })}
@@ -524,60 +309,170 @@ export function SettingsPanel({ settings, onUpdate }: SettingsPanelProps) {
               {/* Line Spacing */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs text-muted-foreground">Espaciado</p>
-                  <span className="text-xs font-mono text-muted-foreground">{settings.lineHeight.toFixed(1)}</span>
+                  <p className="text-xs text-muted-foreground">{t('lineSpacing')}</p>
+                  <span className="text-xs font-mono text-muted-foreground">{settings.lineHeight.toFixed(2)}</span>
                 </div>
                 <Slider
+                  label={t('lineSpacing')}
                   value={[settings.lineHeight]}
-                  min={1.2}
+                  min={1.1}
                   max={1.9}
-                  step={0.1}
-                  onValueChange={([value]) => onUpdate({ lineHeight: Math.round(value * 10) / 10 })}
+                  step={0.05}
+                  onValueChange={([value]) => onUpdate({ lineHeight: Math.round(value * 20) / 20 })}
                 />
               </div>
+
+              {/* Content language: the CV's own text, independent of the site's UI language */}
+              <div>
+                <p className="text-xs text-muted-foreground mb-2">{t('contentLanguage')}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['es', 'en'] as const).map((lang) => (
+                    <button
+                      key={lang}
+                      type="button"
+                      className={`px-3 py-2 rounded-md text-sm transition-colors border active:scale-[0.97] ${
+                        settings.contentLanguage === lang
+                          ? 'bg-accent border-foreground/30'
+                          : 'hover:bg-muted border-border'
+                      }`}
+                      onClick={() => onUpdate({ contentLanguage: lang })}
+                    >
+                      {t(lang === 'es' ? 'contentLanguageEs' : 'contentLanguageEn')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {onFitOnePage && (
+                <button
+                  type="button"
+                  onClick={onFitOnePage}
+                  className="w-full text-xs rounded-md border py-2 hover:bg-muted transition-colors active:scale-[0.98]"
+                >
+                  {t('fitOnePage')}
+                </button>
+              )}
             </div>
           </PopoverContent>
         </Popover>
 
-        <div className="w-px h-6 bg-border" />
+        {/* Layout: spacing density + manual page breaks */}
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="sm" aria-label={t('layoutButton')} className="gap-2 text-[13px] font-normal text-muted-foreground hover:text-foreground active:scale-[0.98]">
+              <Rows3 className="w-4 h-4" strokeWidth={1.75} />
+              <span className="hidden md:inline">{t('layoutButton')}</span>
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent aria-label={t('layoutPopover')} className="w-80 p-3" align="center">
+            <div className="space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs text-muted-foreground">{t('contentSpacing')}</p>
+                  <span className="text-xs font-mono text-muted-foreground">{settings.spacing}%</span>
+                </div>
+                <Slider
+                  label={t('contentSpacing')}
+                  value={[settings.spacing]}
+                  min={60}
+                  max={130}
+                  step={5}
+                  onValueChange={([value]) => onUpdate({ spacing: value })}
+                />
+                <p className="mt-1.5 text-[11px] text-muted-foreground">{t('contentSpacingHint')}</p>
+              </div>
+
+              {breakableSections && (
+                <div className="border-t pt-3">
+                  <p className="text-xs text-muted-foreground mb-2">{t('pageBreaks')}</p>
+                  <div className="space-y-2">
+                    {breakableSections.map((section) => {
+                      const checked = settings.pageBreaks.includes(section)
+                      return (
+                        <label key={section} className="flex cursor-pointer items-center gap-2.5 text-[13px]">
+                          <Checkbox
+                            checked={checked}
+                            onCheckedChange={(value) =>
+                              onUpdate({
+                                pageBreaks: value === true
+                                  ? [...settings.pageBreaks, section]
+                                  : settings.pageBreaks.filter((s) => s !== section),
+                              })
+                            }
+                          />
+                          {tSections(section)}
+                        </label>
+                      )
+                    })}
+                  </div>
+                  <p className="mt-2 text-[11px] text-muted-foreground">{t('pageBreaksHint')}</p>
+                </div>
+              )}
+
+              {(settings.spacing !== 100 || settings.pageBreaks.length > 0) && (
+                <button
+                  type="button"
+                  onClick={() => onUpdate({ spacing: 100, pageBreaks: [] })}
+                  className="w-full text-xs rounded-md border py-2 hover:bg-muted transition-colors active:scale-[0.98]"
+                >
+                  {t('layoutReset')}
+                </button>
+              )}
+            </div>
+          </PopoverContent>
+        </Popover>
 
         {/* Theme Toggle */}
         <Button
           variant="ghost"
           size="sm"
-          className="transition-transform duration-200 active:scale-95"
+          className="text-muted-foreground hover:text-foreground active:scale-[0.98]"
           onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-          aria-label="Cambiar tema"
+          aria-label={t('toggleTheme')}
         >
           {mounted && resolvedTheme === 'dark' ? (
-            <Sun className="w-4 h-4" />
+            <Sun className="w-4 h-4" strokeWidth={1.75} />
           ) : (
-            <Moon className="w-4 h-4" />
+            <Moon className="w-4 h-4" strokeWidth={1.75} />
           )}
         </Button>
 
-        <div className="w-px h-6 bg-border" />
+        <div className="w-px h-5 bg-border mx-1.5" />
 
-        {/* Download Button */}
-        <Button
-          size="sm"
-          className="gap-2 transition-transform duration-200 active:scale-95"
-          onClick={handleDownloadPDF}
-          disabled={isGeneratingPDF}
-        >
-          {isGeneratingPDF ? (
-            <>
-              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              <span className="hidden sm:inline">Generando...</span>
-            </>
-          ) : (
-            <>
-              <FileDown className="w-4 h-4" />
-              <span className="hidden sm:inline">Descargar PDF</span>
-            </>
-          )}
-        </Button>
-      </div>
+        {/* Download Menu */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              size="sm"
+              aria-label={isGeneratingPDF || isGeneratingWord ? t('generating') : t('download')}
+              className="gap-2 active:scale-[0.98]"
+              disabled={isGeneratingPDF || isGeneratingWord}
+            >
+              {isGeneratingPDF || isGeneratingWord ? (
+                <>
+                  <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  <span className="hidden sm:inline">{t('generating')}</span>
+                </>
+              ) : (
+                <>
+                  <FileDown className="w-4 h-4" strokeWidth={1.75} />
+                  <span className="hidden sm:inline">{t('download')}</span>
+                  <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.75} />
+                </>
+              )}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={handleDownloadPDF}>
+              <FileDown className="w-4 h-4 mr-2" />
+              {t('downloadPdf')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleDownloadWord}>
+              <FileText className="w-4 h-4 mr-2" />
+              {t('downloadWord')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
     </div>
   )
-}
+})

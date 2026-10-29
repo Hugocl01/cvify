@@ -1,3 +1,10 @@
 allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false
   core-js: true
   sharp: true
+  unrs-resolver: true
+
+# vitest pulls in vite as a (dev-only) dependency; 8.3.0–8.3.2 have known advisories (see `pnpm audit`).
+overrides:
+  vite: '>=8.3.5'

@@ -1,13 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Plus, Building2 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
-import { FieldGroup, Field, FieldLabel } from '@/components/ui/field'
+import { FieldGroup, Field, FieldLabel, FieldDescription, FieldError } from '@/components/ui/field'
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyContent } from '@/components/ui/empty'
 import { DraggableItem } from './draggable-item'
+import { SortableList, SortableRow } from './sortable-list'
 import { moveItem } from '@/lib/utils'
+import { dateRangeError } from '@/lib/validation'
 import type { Experience } from '@/types/resume'
 
 interface ExperienceFormProps {
@@ -15,119 +18,120 @@ interface ExperienceFormProps {
   onAdd: () => void
   onUpdate: (id: string, field: keyof Experience, value: string) => void
   onRemove: (id: string) => void
+  onDuplicate: (id: string) => void
   onReorder: (experiences: Experience[]) => void
 }
 
-export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onReorder }: ExperienceFormProps) {
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
-
-  const handleDragStart = (index: number) => {
-    setDraggedIndex(index)
-  }
-
-  const handleDragOver = (e: React.DragEvent, index: number) => {
-    e.preventDefault()
-    if (draggedIndex === null || draggedIndex === index) return
-    
-    const newExperiences = [...experiences]
-    const draggedItem = newExperiences[draggedIndex]
-    newExperiences.splice(draggedIndex, 1)
-    newExperiences.splice(index, 0, draggedItem)
-    onReorder(newExperiences)
-    setDraggedIndex(index)
-  }
-
-  const handleDragEnd = () => {
-    setDraggedIndex(null)
-  }
-
+export function ExperienceForm({ experiences, onAdd, onUpdate, onRemove, onDuplicate, onReorder }: ExperienceFormProps) {
+  const t = useTranslations('forms.experience')
+  const tValidation = useTranslations('forms.validation')
   return (
     <div className="space-y-4">
       {experiences.length === 0 ? (
-        <div className="text-center py-6 border border-dashed rounded-lg bg-muted/30">
-          <Building2 className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
-          <p className="text-sm text-muted-foreground mb-3">No hay experiencia agregada</p>
-          <Button type="button" variant="outline" size="sm" onClick={onAdd}>
-            <Plus className="w-4 h-4 mr-1" />
-            Agregar experiencia
-          </Button>
-        </div>
+        <Empty className="border bg-muted/30 gap-3 md:p-8">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Building2 />
+            </EmptyMedia>
+            <EmptyTitle className="text-sm font-normal text-muted-foreground">{t('emptyTitle')}</EmptyTitle>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button type="button" variant="outline" size="sm" onClick={onAdd}>
+              <Plus className="w-4 h-4 mr-1" />
+              {t('addButton')}
+            </Button>
+          </EmptyContent>
+        </Empty>
       ) : (
         <>
-          {experiences.map((exp, index) => (
-            <DraggableItem
-              key={exp.id}
-              id={exp.id}
-              index={index}
-              label={`Experiencia ${index + 1}`}
-              isDragging={draggedIndex === index}
-              onDragStart={(_, i) => handleDragStart(i)}
-              onDragOver={handleDragOver}
-              onDragEnd={handleDragEnd}
-              onRemove={() => onRemove(exp.id)}
-              canMoveUp={index > 0}
-              canMoveDown={index < experiences.length - 1}
-              onMoveUp={() => onReorder(moveItem(experiences, index, index - 1))}
-              onMoveDown={() => onReorder(moveItem(experiences, index, index + 1))}
-            >
-              <FieldGroup className="gap-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field>
-                    <FieldLabel>Empresa</FieldLabel>
-                    <Input
-                      placeholder="Nombre de la empresa"
-                      value={exp.company}
-                      onChange={(e) => onUpdate(exp.id, 'company', e.target.value)}
-                    />
-                  </Field>
+          <SortableList
+            items={experiences}
+            getId={(exp) => exp.id}
+            getLabel={(exp) => exp.position || exp.company || t('fallbackLabel')}
+            onReorder={onReorder}
+          >
+            <div className="space-y-4">
+              {experiences.map((exp, index) => {
+                const endDateErr = dateRangeError(exp.startDate, exp.endDate)
+                return (
+                <SortableRow key={exp.id} id={exp.id}>
+                  {(drag) => (
+                    <DraggableItem
+                      dragHandle={drag}
+                      label={t('itemLabel', { index: index + 1 })}
+                      onRemove={() => onRemove(exp.id)}
+                      onDuplicate={() => onDuplicate(exp.id)}
+                      canMoveUp={index > 0}
+                      canMoveDown={index < experiences.length - 1}
+                      onMoveUp={() => onReorder(moveItem(experiences, index, index - 1))}
+                      onMoveDown={() => onReorder(moveItem(experiences, index, index + 1))}
+                    >
+                      <FieldGroup className="gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <Field>
+                            <FieldLabel>{t('companyLabel')}</FieldLabel>
+                            <Input
+                              placeholder={t('companyPlaceholder')}
+                              value={exp.company}
+                              onChange={(e) => onUpdate(exp.id, 'company', e.target.value)}
+                            />
+                          </Field>
 
-                  <Field>
-                    <FieldLabel>Cargo</FieldLabel>
-                    <Input
-                      placeholder="Tu puesto"
-                      value={exp.position}
-                      onChange={(e) => onUpdate(exp.id, 'position', e.target.value)}
-                    />
-                  </Field>
-                </div>
+                          <Field>
+                            <FieldLabel>{t('positionLabel')}</FieldLabel>
+                            <Input
+                              placeholder={t('positionPlaceholder')}
+                              value={exp.position}
+                              onChange={(e) => onUpdate(exp.id, 'position', e.target.value)}
+                            />
+                          </Field>
+                        </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field>
-                    <FieldLabel>Fecha de inicio</FieldLabel>
-                    <Input
-                      type="month"
-                      value={exp.startDate}
-                      onChange={(e) => onUpdate(exp.id, 'startDate', e.target.value)}
-                    />
-                  </Field>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <Field>
+                            <FieldLabel>{t('startDateLabel')}</FieldLabel>
+                            <Input
+                              type="month"
+                              value={exp.startDate}
+                              onChange={(e) => onUpdate(exp.id, 'startDate', e.target.value)}
+                            />
+                          </Field>
 
-                  <Field>
-                    <FieldLabel>Fecha de fin</FieldLabel>
-                    <Input
-                      type="month"
-                      placeholder="Actual"
-                      value={exp.endDate}
-                      onChange={(e) => onUpdate(exp.id, 'endDate', e.target.value)}
-                    />
-                  </Field>
-                </div>
+                          <Field>
+                            <FieldLabel>{t('endDateLabel')}</FieldLabel>
+                            <Input
+                              type="month"
+                              placeholder={t('endDatePlaceholder')}
+                              value={exp.endDate}
+                              aria-invalid={endDateErr != null}
+                              onChange={(e) => onUpdate(exp.id, 'endDate', e.target.value)}
+                            />
+                            <FieldError>{endDateErr && tValidation(endDateErr)}</FieldError>
+                          </Field>
+                        </div>
 
-                <Field>
-                  <FieldLabel>Descripcion</FieldLabel>
-                  <Textarea
-                    placeholder="Describe tus responsabilidades y logros..."
-                    rows={3}
-                    value={exp.description}
-                    onChange={(e) => onUpdate(exp.id, 'description', e.target.value)}
-                  />
-                </Field>
-              </FieldGroup>
-            </DraggableItem>
-          ))}
+                        <Field>
+                          <FieldLabel>{t('descriptionLabel')}</FieldLabel>
+                          <Textarea
+                            placeholder={t('descriptionPlaceholder')}
+                            rows={4}
+                            value={exp.description}
+                            onChange={(e) => onUpdate(exp.id, 'description', e.target.value)}
+                          />
+                          <FieldDescription>{t('descriptionHint')}</FieldDescription>
+                        </Field>
+                      </FieldGroup>
+                    </DraggableItem>
+                  )}
+                </SortableRow>
+                )
+              })}
+            </div>
+          </SortableList>
 
           <Button type="button" variant="outline" className="w-full" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-2" />
-            Agregar otra experiencia
+            {t('addAnother')}
           </Button>
         </>
       )}

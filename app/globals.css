@@ -3,80 +3,90 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Clean neutral system, Apple-leaning. One near-neutral gray family (faint cool
+ * cast, hue ~275). Canvas is the soft gray, surfaces are white. Colour is a scarce
+ * resource: `primary` is near-black. The CV templates carry their own colour via
+ * settings.primaryColor and are unaffected by these tokens.
+ */
 :root {
-  --background: oklch(0.97 0.005 260);
-  --foreground: oklch(0.15 0.01 260);
+  --background: oklch(0.966 0.0015 275);  /* #F5F5F7 */
+  --foreground: oklch(0.22 0.004 275);    /* #1D1D1F */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0.01 260);
+  --card-foreground: oklch(0.22 0.004 275);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0.01 260);
-  --primary: oklch(0.55 0.18 250);
+  --popover-foreground: oklch(0.22 0.004 275);
+  --primary: oklch(0.22 0.004 275);       /* near-black, not a hue */
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.94 0.01 260);
-  --secondary-foreground: oklch(0.2 0.01 260);
-  --muted: oklch(0.94 0.005 260);
-  --muted-foreground: oklch(0.45 0.01 260);
-  --accent: oklch(0.92 0.02 260);
-  --accent-foreground: oklch(0.2 0.01 260);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.88 0.01 260);
-  --input: oklch(0.9 0.01 260);
-  --ring: oklch(0.55 0.18 250);
+  --secondary: oklch(0.955 0.002 275);
+  --secondary-foreground: oklch(0.22 0.004 275);
+  --muted: oklch(0.955 0.002 275);
+  --muted-foreground: oklch(0.50 0.006 275); /* #626366 — was 0.545 (#6E6E73), which measured 4.49:1 on the background, just under WCAG AA's 4.5:1 for normal text */
+  --accent: oklch(0.945 0.003 275);
+  --accent-foreground: oklch(0.22 0.004 275);
+  --destructive: oklch(0.52 0.19 25); /* text-destructive on muted/accent surfaces needs ≥4.5:1 */
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.885 0.003 275);       /* hairline #D2D2D7 */
+  --input: oklch(0.875 0.004 275);
+  --ring: oklch(0.52 0.19 259);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --brand: oklch(0.52 0.19 259);          /* the one accent: focus, highlights, glows. 0.52 keeps text-brand at >=4.5:1 on white, the grey canvas and brand-soft */
+  --brand-soft: oklch(0.52 0.19 259 / 0.12);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.966 0.0015 275);
+  --sidebar-foreground: oklch(0.22 0.004 275);
+  --sidebar-primary: oklch(0.22 0.004 275);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.945 0.003 275);
+  --sidebar-accent-foreground: oklch(0.22 0.004 275);
+  --sidebar-border: oklch(0.885 0.003 275);
+  --sidebar-ring: oklch(0.6 0.006 275);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
+  --background: oklch(0.18 0.003 275);    /* near #1D1D1F */
+  --foreground: oklch(0.965 0.002 275);   /* #F5F5F7 */
+  --card: oklch(0.213 0.003 275);
+  --card-foreground: oklch(0.965 0.002 275);
+  --popover: oklch(0.213 0.003 275);
+  --popover-foreground: oklch(0.965 0.002 275);
+  --primary: oklch(0.965 0.002 275);
+  --primary-foreground: oklch(0.18 0.003 275);
+  --secondary: oklch(0.255 0.003 275);
+  --secondary-foreground: oklch(0.965 0.002 275);
+  --muted: oklch(0.255 0.003 275);
+  --muted-foreground: oklch(0.68 0.005 275); /* ≥4.5:1 on the accent surface too */
+  --accent: oklch(0.28 0.003 275);
+  --accent-foreground: oklch(0.965 0.002 275);
+  --destructive: oklch(0.70 0.17 25); /* ≥4.5:1 as text on popover/accent surfaces */
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.31 0.004 275);
+  --input: oklch(0.33 0.004 275);
+  --ring: oklch(0.7 0.16 259);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --brand: oklch(0.7 0.16 259);
+  --brand-soft: oklch(0.7 0.16 259 / 0.16);
+  --sidebar: oklch(0.18 0.003 275);
+  --sidebar-foreground: oklch(0.965 0.002 275);
+  --sidebar-primary: oklch(0.965 0.002 275);
+  --sidebar-primary-foreground: oklch(0.18 0.003 275);
+  --sidebar-accent: oklch(0.28 0.003 275);
+  --sidebar-accent-foreground: oklch(0.965 0.002 275);
+  --sidebar-border: oklch(0.31 0.004 275);
+  --sidebar-ring: oklch(0.5 0.006 275);
 }
 
 @theme inline {
-  --font-sans: 'Geist', 'Geist Fallback';
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
+  --font-sans: 'Geist', 'Geist Fallback', -apple-system, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -96,6 +106,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -119,9 +131,187 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
+}
+
+@layer components {
+  /* Small tracked label for section eyebrows */
+  .eyebrow {
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    font-weight: 590;
+  }
+  /* Wordmark / display: clean sans, tight tracking */
+  .font-editorial {
+    font-weight: 600;
+    letter-spacing: -0.021em;
+  }
+}
+
+/* ---------- Motion system ---------- */
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-lift: 0 1px 2px oklch(0.2 0.02 275 / 0.06), 0 12px 32px -12px oklch(0.2 0.02 275 / 0.18);
+  --shadow-lift-hover: 0 2px 4px oklch(0.2 0.02 275 / 0.06), 0 28px 56px -18px oklch(0.45 0.15 259 / 0.35);
+}
+.dark {
+  --shadow-lift: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px -12px oklch(0 0 0 / 0.6);
+  --shadow-lift-hover: 0 2px 4px oklch(0 0 0 / 0.3), 0 28px 56px -18px oklch(0.5 0.17 259 / 0.35);
+}
+
+/* Quiet entry for the app chrome (respects reduced-motion) */
+@keyframes chromeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* `backwards` fill (not `both`): once finished, no transform/filter is left on the element,
+   so it can't become a containing block for `position: fixed` descendants.
+   Pure-CSS entry (no JS needed, so above-the-fold content never waits on hydration).
+   Stagger with `style={{ '--d': '120ms' }}`. */
+.chrome-in { animation: chromeIn 0.7s var(--ease-out-expo) backwards; animation-delay: var(--d, 0ms); }
+/* Route changes: short, so the page is fully visible (and the largest paint counted) almost immediately. */
+.page-in { animation: chromeIn 0.28s var(--ease-out-expo) backwards; }
+@keyframes riseBlur {
+  from { opacity: 0; transform: translateY(18px); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.rise-blur { animation: riseBlur 0.9s var(--ease-out-expo) backwards; animation-delay: var(--d, 0ms); }
+@keyframes wordUp {
+  from { transform: translateY(110%) rotate(3deg); }
+  to { transform: translateY(0) rotate(0); }
+}
+.word-up { display: inline-block; animation: wordUp 0.85s var(--ease-out-expo) backwards; animation-delay: var(--d, 0ms); }
+
+/* Soft ambient blobs behind heroes (components/marketing/hero.tsx) */
+@keyframes drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6%, 8%, 0) scale(1.12); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
+  50% { transform: translate3d(-8%, -6%, 0) scale(0.95); }
+}
+.blob-a { animation: drift-a 16s ease-in-out infinite; }
+.blob-b { animation: drift-b 20s ease-in-out infinite; }
+
+/* Infinite marquee: the track holds two identical sets, so -50% loops seamlessly */
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-track { animation: marquee var(--marquee-duration, 60s) linear infinite; }
+.marquee-reverse { animation-direction: reverse; }
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee-paused .marquee-track { animation-play-state: paused; }
+
+/* Gloss sweep across a button / badge */
+@keyframes sheen {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to { transform: translateX(260%) skewX(-20deg); }
+}
+.sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.35), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+.sheen:hover::after { animation: sheen 0.9s var(--ease-out-expo); }
+
+/* Skeleton shimmer instead of a plain pulse */
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, var(--accent) 30%, var(--muted) 50%, var(--accent) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s linear infinite;
+}
+
+/* Cursor-following spotlight (components/motion/spotlight.tsx sets --mx/--my) */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), var(--brand-soft), transparent 70%);
+  pointer-events: none;
+}
+.spotlight:hover::before { opacity: 1; }
+
+/* Hairline gradient border that lights up on hover */
+.edge-glow { position: relative; }
+.edge-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--brand), transparent 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.edge-glow:hover::after { opacity: 1; }
+
+.text-gradient {
+  background: linear-gradient(100deg, var(--foreground) 20%, var(--brand) 60%, var(--foreground) 95%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientSlide 8s ease-in-out infinite alternate;
+}
+@keyframes gradientSlide {
+  from { background-position: 0% 0; }
+  to { background-position: 100% 0; }
+}
+
+/* Dotted-grid canvas, fades out toward the edges */
+.bg-dots {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 100%);
+}
+
+/* Fine film grain to take the sterility off flat gradients */
+.grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+
+::selection { background: var(--brand-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome-in, .page-in, .rise-blur, .word-up, .blob-a, .blob-b, .text-gradient, .shimmer { animation: none; }
+  .marquee-track { animation: none; }
+  .marquee { overflow-x: auto; }
+  html { scroll-behavior: auto; }
 }
 
 /* Applies to every resume template: aligns date columns and keeps names/titles from wrapping awkwardly */
@@ -132,6 +322,11 @@
 
 .resume-page h1,
 .resume-page-export h1 {
+  text-wrap: balance;
+}
+
+/* Used by a few templates that opt extra elements into balanced wrapping */
+.balance {
   text-wrap: balance;
 }
 

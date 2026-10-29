@@ -1,8 +1,24 @@
 'use client'
 
-import { useState } from 'react'
-import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, Wand2, ChevronUp, ChevronDown, FileText, Plus, Copy, Pencil, Trash2, Check } from 'lucide-react'
-import { useResumeStore } from '@/hooks/use-resume-store'
+import { useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
+import { AnimatePresence, m } from 'motion/react'
+import { useLocale, useTranslations } from 'next-intl'
+import { User, Briefcase, GraduationCap, Sparkles, Languages, Award, FolderGit2, GripVertical, ChevronUp, ChevronDown, Plus, Copy, Pencil, Trash2, Check, AlignLeft, Download, Upload, ListPlus, LayoutGrid, LayoutList, Undo2, Redo2, Share2, FileDown, FileText, FileSearch, History as HistoryIcon, Target, FileUp, Briefcase as BriefcaseIcon } from 'lucide-react'
+import { Link, useRouter } from '@/i18n/routing'
+import { LogoMark } from '@/components/marketing/logo'
+import { trackEvent } from '@/lib/analytics'
+import { usePdfImport } from './import-pdf-button'
+import { buildJobLetter } from '@/lib/job-letter'
+import { CompletenessMeter } from './completeness-meter'
+import type { CompletenessTarget } from '@/lib/completeness'
+import { SaveIndicator } from '@/components/document/save-indicator'
+import { useResumeEditor } from '@/hooks/use-resume-editor'
+import type { useDocumentStore } from '@/hooks/use-document-store'
+import { downloadDocumentAsJson, parseImportedResume, ImportError } from '@/lib/resume-io'
+import { MAX_IMPORT_BYTES } from '@/lib/document-io'
+import dynamic from 'next/dynamic'
+import { CommandPalette, type CommandActionGroup } from '@/components/document/command-palette'
 import { useIsMobile } from '@/components/ui/use-mobile'
 import {
   Accordion,
@@ -12,7 +28,6 @@ import {
 } from '@/components/ui/accordion'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Spinner } from '@/components/ui/spinner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -40,7 +55,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
+import { SortableList, SortableRow } from './sortable-list'
+import { ErrorBoundary } from '@/components/error-boundary'
 import { PersonalInfoForm } from './personal-info-form'
+import { SummaryForm } from './summary-form'
+import { CustomSectionsForm } from './custom-sections-form'
 import { ExperienceForm } from './experience-form'
 import { EducationForm } from './education-form'
 import { SkillsForm } from './skills-form'
@@ -48,68 +68,193 @@ import { LanguagesForm } from './languages-form'
 import { CertificationsForm } from './certifications-form'
 import { ProjectsForm } from './projects-form'
 import { ResumePreview } from './resume-preview'
-import { SettingsPanel } from './settings-panel'
+import { SettingsPanel, type SettingsPanelHandle } from './settings-panel'
 import { moveItem } from '@/lib/utils'
-import type { SectionType } from '@/types/resume'
+import { resumeToDocxBlob } from '@/lib/resume-docx-export'
+import { slugifyFileName } from '@/lib/document-io'
+import { isBuiltinSection, type SectionOrderItem } from '@/types/resume'
 
-const SECTION_CONFIG: Record<SectionType, { icon: typeof Briefcase; label: string }> = {
-  experience: { icon: Briefcase, label: 'Experiencia Laboral' },
-  education: { icon: GraduationCap, label: 'Educacion' },
-  skills: { icon: Sparkles, label: 'Habilidades' },
-  languages: { icon: Languages, label: 'Idiomas' },
-  certifications: { icon: Award, label: 'Certificaciones' },
-  projects: { icon: FolderGit2, label: 'Proyectos' },
+// Dialogs are split out of the editor's main chunk; none of them is needed until the user opens one.
+const ResumeAnalysisDialog = dynamic(() => import('./resume-analysis-dialog').then((m) => m.ResumeAnalysisDialog), { ssr: false })
+const TrackApplicationDialog = dynamic(() => import('@/components/applications/track-application-dialog').then((m) => m.TrackApplicationDialog), { ssr: false })
+const HistoryDialog = dynamic(() => import('@/components/document/history-dialog').then((m) => m.HistoryDialog), { ssr: false })
+const JobMatchDialog = dynamic(() => import('./job-match-dialog').then((m) => m.JobMatchDialog), { ssr: false })
+const ShareDialog = dynamic(() => import('@/components/document/share-dialog').then((m) => m.ShareDialog), { ssr: false })
+const ShortcutsDialog = dynamic(() => import('@/components/document/shortcuts-dialog').then((m) => m.ShortcutsDialog), { ssr: false })
+
+const SECTION_ICONS: Record<SectionOrderItem, typeof Briefcase> = {
+  experience: Briefcase,
+  education: GraduationCap,
+  skills: Sparkles,
+  languages: Languages,
+  certifications: Award,
+  projects: FolderGit2,
+  custom: ListPlus,
 }
 
-export function ResumeBuilder() {
+// A section row header: small icon, sentence-case label, count in tabular figures.
+function SectionLabel({ icon: Icon, label, count }: { icon: typeof Briefcase; label: string; count?: number }) {
+  return (
+    <span className="flex items-center gap-2.5">
+      <Icon className="w-4 h-4 text-muted-foreground/70 shrink-0" strokeWidth={1.75} />
+      <span className="text-[13px] font-medium tracking-tight">{label}</span>
+      <AnimatePresence initial={false}>
+        {count != null && count > 0 && (
+          <m.span
+            key={count}
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.4, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 22 }}
+            className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand-soft px-1 text-[10.5px] font-medium text-brand tabular-nums"
+          >
+            {count}
+          </m.span>
+        )}
+      </AnimatePresence>
+    </span>
+  )
+}
+
+export function ResumeBuilder({ store }: { store: ReturnType<typeof useDocumentStore> }) {
   const isMobile = useIsMobile()
-  const [draggedSectionIndex, setDraggedSectionIndex] = useState<number | null>(null)
+  const locale = useLocale() as 'es' | 'en'
+  const t = useTranslations('editor.builder')
+  const tCommon = useTranslations('common')
+  const tGallery = useTranslations('templateGallery')
+  const tDashboard = useTranslations('dashboard')
+  const tSections = useTranslations('editor.sections')
+  const tIo = useTranslations('io')
+  const tCommand = useTranslations('editor.commandPalette')
+  const tHistory = useTranslations('editor.history')
+  const tTrack = useTranslations('applications')
+  const tJob = useTranslations('editor.jobMatch')
+  const tImportPdf = useTranslations('editor.importPdf')
+  const pdfImport = usePdfImport(store)
+  const tSettings = useTranslations('editor.settings')
+  const router = useRouter()
+  const SECTION_CONFIG: Record<SectionOrderItem, { icon: typeof Briefcase; label: string }> = useMemo(() => ({
+    experience: { icon: SECTION_ICONS.experience, label: tSections('experience') },
+    education: { icon: SECTION_ICONS.education, label: tSections('education') },
+    skills: { icon: SECTION_ICONS.skills, label: tSections('skills') },
+    languages: { icon: SECTION_ICONS.languages, label: tSections('languages') },
+    certifications: { icon: SECTION_ICONS.certifications, label: tSections('certifications') },
+    projects: { icon: SECTION_ICONS.projects, label: tSections('projects') },
+    custom: { icon: SECTION_ICONS.custom, label: tSections('other') },
+  }), [tSections])
   const [confirmSampleOpen, setConfirmSampleOpen] = useState(false)
   const [renameOpen, setRenameOpen] = useState(false)
   const [renameValue, setRenameValue] = useState('')
   const [deleteDocOpen, setDeleteDocOpen] = useState(false)
+  const [fitNonce, setFitNonce] = useState(0)
+  const [analysisOpen, setAnalysisOpen] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const [trackOpen, setTrackOpen] = useState(false)
+  const [jobOpen, setJobOpen] = useState(false)
+  // The form's accordions are controlled so the completeness meter can open the part that needs attention.
+  const [openTop, setOpenTop] = useState<string[]>(['personal'])
+  const [openSections, setOpenSections] = useState<string[]>([])
   const {
     data,
     settings,
-    isLoaded,
     documents,
     activeId,
     switchDocument,
     createDocument,
+    importDocument,
     duplicateDocument,
     renameDocument,
     deleteDocument,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
     loadSample,
     updatePersonalInfo,
+    updateSummary,
     addExperience,
     updateExperience,
     removeExperience,
     reorderExperiences,
+    duplicateExperience,
     addEducation,
     updateEducation,
     removeEducation,
     reorderEducation,
+    duplicateEducation,
     addSkill,
     removeSkill,
     addLanguage,
     updateLanguage,
     removeLanguage,
+    reorderLanguages,
     addCertification,
     updateCertification,
     removeCertification,
+    reorderCertifications,
     addProject,
     updateProject,
     removeProject,
+    duplicateProject,
+    reorderProjects,
     reorderSections,
+    addCustomSection,
+    updateCustomSectionTitle,
+    removeCustomSection,
+    reorderCustomSections,
+    addCustomItem,
+    updateCustomItem,
+    removeCustomItem,
     updateSettings,
-  } = useResumeStore()
+  } = useResumeEditor(store)
+
+  const importInputRef = useRef<HTMLInputElement>(null)
+  const settingsPanelRef = useRef<SettingsPanelHandle>(null)
 
   const isResumeEmpty = data.personalInfo.fullName.trim() === '' && data.experiences.length === 0
   const activeDocument = documents.find((doc) => doc.id === activeId)
 
+  const handleExport = () => {
+    trackEvent('document_exported', { format: 'json' })
+    if (activeDocument) downloadDocumentAsJson(activeDocument)
+  }
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      if (file.size > MAX_IMPORT_BYTES) throw new ImportError('tooLarge')
+      const text = await file.text()
+      const parsed = parseImportedResume(text, locale)
+      trackEvent('document_imported', { source: text.includes('"basics"') && !text.includes('"app"') ? 'json-resume' : 'cvify-json' })
+      const name = parsed.name || tIo('importedDocumentName')
+      importDocument({ ...parsed, name })
+      toast.success(tIo('importSuccess', { name }))
+    } catch (err) {
+      const message = err instanceof ImportError ? tIo(err.code) : tIo('importGenericError')
+      toast.error(message)
+    }
+  }
+
+  // A cover letter draft for a posting, built from this CV, as a new document (the editor switches to it).
+  const handleCreateLetter = ({ posting, company, role }: { posting: string; company: string; role: string }) => {
+    const letter = buildJobLetter({ data, language: settings.contentLanguage, posting, company, role })
+    importDocument({ kind: 'cover-letter', name: company.trim() ? tJob('letterName', { company: company.trim() }) : tJob('letterNameFallback'), data: letter, settings })
+    toast.success(tJob('letterCreated'))
+  }
+
+  const jumpTo = (target: CompletenessTarget) => {
+    if (target === 'personal' || target === 'summary') setOpenTop((open) => (open.includes(target) ? open : [...open, target]))
+    else setOpenSections((open) => (open.includes(target) ? open : [...open, target]))
+    // Wait for the accordion to open before scrolling to it.
+    setTimeout(() => document.getElementById(`acc-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250)
+  }
+
   const handleLoadSampleClick = () => {
     if (isResumeEmpty) {
-      loadSample()
+      loadSample(locale)
     } else {
       setConfirmSampleOpen(true)
     }
@@ -126,27 +271,7 @@ export function ResumeBuilder() {
     setRenameOpen(false)
   }
 
-  const handleSectionDragStart = (index: number) => {
-    setDraggedSectionIndex(index)
-  }
-
-  const handleSectionDragOver = (e: React.DragEvent, index: number) => {
-    e.preventDefault()
-    if (draggedSectionIndex === null || draggedSectionIndex === index) return
-    
-    const newOrder = [...data.sectionOrder]
-    const draggedItem = newOrder[draggedSectionIndex]
-    newOrder.splice(draggedSectionIndex, 1)
-    newOrder.splice(index, 0, draggedItem)
-    reorderSections(newOrder)
-    setDraggedSectionIndex(index)
-  }
-
-  const handleSectionDragEnd = () => {
-    setDraggedSectionIndex(null)
-  }
-
-  const getSectionCount = (section: SectionType): number => {
+  const getSectionCount = (section: SectionOrderItem): number => {
     switch (section) {
       case 'experience': return data.experiences.length
       case 'education': return data.education.length
@@ -154,11 +279,12 @@ export function ResumeBuilder() {
       case 'languages': return data.languages.length
       case 'certifications': return data.certifications.length
       case 'projects': return data.projects.length
+      case 'custom': return data.customSections.length
       default: return 0
     }
   }
 
-  const renderSectionContent = (section: SectionType) => {
+  const renderSectionContent = (section: SectionOrderItem) => {
     switch (section) {
       case 'experience':
         return (
@@ -167,6 +293,7 @@ export function ResumeBuilder() {
             onAdd={addExperience}
             onUpdate={updateExperience}
             onRemove={removeExperience}
+            onDuplicate={duplicateExperience}
             onReorder={reorderExperiences}
           />
         )
@@ -177,6 +304,7 @@ export function ResumeBuilder() {
             onAdd={addEducation}
             onUpdate={updateEducation}
             onRemove={removeEducation}
+            onDuplicate={duplicateEducation}
             onReorder={reorderEducation}
           />
         )
@@ -195,6 +323,7 @@ export function ResumeBuilder() {
             onAdd={addLanguage}
             onUpdate={updateLanguage}
             onRemove={removeLanguage}
+            onReorder={reorderLanguages}
           />
         )
       case 'certifications':
@@ -204,6 +333,7 @@ export function ResumeBuilder() {
             onAdd={addCertification}
             onUpdate={updateCertification}
             onRemove={removeCertification}
+            onReorder={reorderCertifications}
           />
         )
       case 'projects':
@@ -213,6 +343,22 @@ export function ResumeBuilder() {
             onAdd={addProject}
             onUpdate={updateProject}
             onRemove={removeProject}
+            onDuplicate={duplicateProject}
+            onReorder={reorderProjects}
+          />
+        )
+      case 'custom':
+        return (
+          <CustomSectionsForm
+            sections={data.customSections}
+            contentLanguage={settings.contentLanguage}
+            onAddSection={addCustomSection}
+            onUpdateTitle={updateCustomSectionTitle}
+            onRemoveSection={removeCustomSection}
+            onReorderSections={reorderCustomSections}
+            onAddItem={addCustomItem}
+            onUpdateItem={updateCustomItem}
+            onRemoveItem={removeCustomItem}
           />
         )
       default:
@@ -220,29 +366,28 @@ export function ResumeBuilder() {
     }
   }
 
-  if (!isLoaded) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Spinner className="w-8 h-8" />
-      </div>
-    )
-  }
+  // On a phone the whole page (tabs + panels + settings strip) is the one <main>, so the form panel is a plain div.
+  const FormRoot = isMobile ? 'div' : 'main'
 
   const FormPanel = (
-    <div className="h-full flex flex-col">
-      <div className="p-4 md:p-6 border-b bg-card flex items-start justify-between gap-3">
+    <FormRoot {...(isMobile ? {} : { id: 'main', tabIndex: -1 })} className="h-full flex flex-col bg-background outline-none">
+      <div className="px-6 md:px-8 py-5 border-b flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold">CVify</h1>
+          <h1 className="font-editorial flex items-center gap-2 text-[21px] leading-none">
+            <Link href="/" aria-label="CVify" className="transition-transform duration-500 ease-[var(--ease-out-expo)] hover:rotate-[-8deg] hover:scale-110">
+              <LogoMark className="size-6" />
+            </Link>
+            CVify
+          </h1>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-1.5 text-sm text-muted-foreground mt-1 hover:text-foreground transition-colors max-w-full">
-                <FileText className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{activeDocument?.name ?? 'Mi CV'}</span>
+              <button className="flex items-center gap-1.5 text-[13px] text-muted-foreground mt-2 hover:text-foreground transition-colors max-w-full">
+                <span className="truncate">{activeDocument?.name ?? t('defaultDocumentName')}</span>
                 <ChevronDown className="w-3.5 h-3.5 shrink-0" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-64">
-              <DropdownMenuLabel>Mis CVs</DropdownMenuLabel>
+              <DropdownMenuLabel>{t('myDocuments')}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               {documents.map((doc) => (
                 <DropdownMenuItem
@@ -255,169 +400,354 @@ export function ResumeBuilder() {
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={createDocument}>
+              <DropdownMenuItem onClick={() => createDocument()}>
                 <Plus className="w-4 h-4 mr-2" />
-                Nuevo CV
+                {t('newDocument')}
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/templates">
+                  <LayoutGrid className="w-4 h-4 mr-2" />
+                  {tGallery('navLink')}
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/dashboard">
+                  <LayoutList className="w-4 h-4 mr-2" />
+                  {tDashboard('navLink')}
+                </Link>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => duplicateDocument(activeId)}>
                 <Copy className="w-4 h-4 mr-2" />
-                Duplicar actual
+                {t('duplicateCurrent')}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleOpenRename}>
                 <Pencil className="w-4 h-4 mr-2" />
-                Renombrar actual
+                {t('renameCurrent')}
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleExport}>
+                <Download className="w-4 h-4 mr-2" />
+                {t('exportCurrent')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => importInputRef.current?.click()}>
+                <Upload className="w-4 h-4 mr-2" />
+                {t('importFromFile')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={pdfImport.pick} disabled={pdfImport.busy}>
+                <FileUp className="w-4 h-4 mr-2" />
+                {tImportPdf('menu')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setShareOpen(true)}>
+                <Share2 className="w-4 h-4 mr-2" />
+                {t('shareCurrent')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setJobOpen(true)}>
+                <Target className="w-4 h-4 mr-2" />
+                {tJob('open')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTrackOpen(true)}>
+                <BriefcaseIcon className="w-4 h-4 mr-2" />
+                {tTrack('trackMenu')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setHistoryOpen(true)}>
+                <HistoryIcon className="w-4 h-4 mr-2" />
+                {tHistory('open')}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => setDeleteDocOpen(true)}
                 className="text-destructive focus:text-destructive"
               >
                 <Trash2 className="w-4 h-4 mr-2" />
-                Eliminar actual
+                {t('deleteCurrent')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <CompletenessMeter data={data} onJump={jumpTo} />
+          {pdfImport.input}
+          <input
+            ref={importInputRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={handleImportFile}
+          />
         </div>
-        {!isResumeEmpty && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-2 shrink-0 transition-transform duration-200 active:scale-95"
-            onClick={handleLoadSampleClick}
-          >
-            <Wand2 className="w-4 h-4" />
-            <span className="hidden sm:inline">Cargar ejemplo</span>
-          </Button>
-        )}
-      </div>
-      <ScrollArea className="flex-1 min-h-0">
-        <div className="p-4 md:p-6 pb-24">
-          {isResumeEmpty && (
-            <div className="item-enter mb-4 p-4 rounded-lg border border-dashed bg-primary/5 flex items-center justify-between gap-3 flex-wrap">
-              <div>
-                <p className="text-sm font-medium">¿Queres ver la app en accion?</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Carga un CV de ejemplo con datos reales para probar plantillas y estilos.
-                </p>
-              </div>
-              <Button size="sm" className="gap-2 shrink-0" onClick={handleLoadSampleClick}>
-                <Wand2 className="w-4 h-4" />
-                Cargar CV de ejemplo
-              </Button>
+        <div className="flex items-center gap-3 shrink-0">
+          <SaveIndicator status={store.saveStatus} />
+          <div className="flex items-center gap-0.5">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button type="button" variant="ghost" size="icon-sm" disabled={!canUndo} onClick={undo} aria-label={t('undo')}>
+                  <Undo2 className="w-4 h-4" strokeWidth={1.75} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{t('undo')}</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button type="button" variant="ghost" size="icon-sm" disabled={!canRedo} onClick={redo} aria-label={t('redo')}>
+                  <Redo2 className="w-4 h-4" strokeWidth={1.75} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{t('redo')}</TooltipContent>
+            </Tooltip>
+          </div>
+          {!isResumeEmpty && (
+            <div className="flex items-center gap-3 text-[13px] text-muted-foreground">
+              <button
+                className="hover:text-foreground transition-colors"
+                onClick={() => setAnalysisOpen(true)}
+              >
+                {t('review')}
+              </button>
+              <span className="text-border">·</span>
+              <button className="hover:text-foreground transition-colors" onClick={() => setJobOpen(true)}>
+                {tJob('short')}
+              </button>
+              <span className="text-border">·</span>
+              <button
+                className="hover:text-foreground transition-colors"
+                onClick={handleLoadSampleClick}
+              >
+                {t('loadSample')}
+              </button>
             </div>
           )}
-          <Accordion type="multiple" defaultValue={['personal']} className="space-y-3">
-            {/* Personal Info - Fixed at top */}
-            <AccordionItem value="personal" className="border rounded-lg px-4 bg-card">
-              <AccordionTrigger className="hover:no-underline">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <User className="w-4 h-4 text-primary" />
-                  </div>
-                  <span className="font-medium">Datos Personales</span>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent className="pt-2 pb-4">
-                <PersonalInfoForm
-                  data={data.personalInfo}
-                  onChange={updatePersonalInfo}
-                />
-              </AccordionContent>
-            </AccordionItem>
+        </div>
+      </div>
+      <ScrollArea className="flex-1 min-h-0">
+        <div className="px-6 md:px-8 pt-2 pb-32">
+          {isResumeEmpty && (
+            <div className="chrome-in my-6 rounded-xl bg-card border p-5">
+              <p className="text-[15px] font-medium tracking-tight">{t('startTitle')}</p>
+              <p className="text-[13px] text-muted-foreground mt-1 mb-4 max-w-xs leading-relaxed">
+                {t('startBody')}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" onClick={handleLoadSampleClick}>
+                  {t('startCta')}
+                </Button>
+                <Button size="sm" variant="outline" onClick={pdfImport.pick} disabled={pdfImport.busy}>
+                  <FileUp />
+                  {tImportPdf('cta')}
+                </Button>
+              </div>
+              <p className="mt-3 max-w-sm text-[11.5px] leading-relaxed text-muted-foreground">{tImportPdf('hint')}</p>
+            </div>
+          )}
+          <div className="space-y-6">
+            <Accordion type="multiple" value={openTop} onValueChange={setOpenTop} className="rounded-xl border bg-card overflow-hidden">
+              <AccordionItem value="personal" id="acc-personal" className="px-4">
+                <AccordionTrigger className="hover:no-underline hover:bg-muted/40 rounded-md transition-colors duration-200">
+                  <SectionLabel icon={User} label={tSections('personalData')} />
+                </AccordionTrigger>
+                <AccordionContent>
+                  <PersonalInfoForm data={data.personalInfo} onChange={updatePersonalInfo} />
+                </AccordionContent>
+              </AccordionItem>
 
-            {/* Draggable Sections */}
-            {data.sectionOrder.map((section, index) => {
-              const config = SECTION_CONFIG[section]
-              const Icon = config.icon
-              const count = getSectionCount(section)
+              <AccordionItem value="summary" id="acc-summary" className="px-4">
+                <AccordionTrigger className="hover:no-underline hover:bg-muted/40 rounded-md transition-colors duration-200">
+                  <SectionLabel icon={AlignLeft} label={tSections('summary')} count={data.summary.trim() ? 1 : 0} />
+                </AccordionTrigger>
+                <AccordionContent>
+                  <SummaryForm value={data.summary} onChange={updateSummary} />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
 
-              return (
-                <AccordionItem
-                  key={section}
-                  value={section}
-                  className={`item-enter relative border rounded-lg px-4 bg-card transition-all duration-200 hover:border-primary/40 ${
-                    draggedSectionIndex === index ? 'opacity-50 border-primary' : ''
-                  }`}
-                  draggable
-                  onDragStart={() => handleSectionDragStart(index)}
-                  onDragOver={(e) => handleSectionDragOver(e, index)}
-                  onDragEnd={handleSectionDragEnd}
-                >
-                  <AccordionTrigger className="hover:no-underline pr-16">
-                    <div className="flex items-center gap-3">
-                      <GripVertical className="w-4 h-4 text-muted-foreground cursor-move" />
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Icon className="w-4 h-4 text-primary" />
-                      </div>
-                      <span className="font-medium">{config.label}</span>
-                      {count > 0 && (
-                        <span className="text-xs bg-muted px-2 py-0.5 rounded-full">
-                          {count}
-                        </span>
-                      )}
-                    </div>
-                  </AccordionTrigger>
-                  <div className="absolute right-9 top-1/2 -translate-y-1/2 flex items-center">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label="Mover seccion arriba"
-                      disabled={index === 0}
-                      onClick={() => reorderSections(moveItem(data.sectionOrder, index, index - 1))}
-                    >
-                      <ChevronUp className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label="Mover seccion abajo"
-                      disabled={index === data.sectionOrder.length - 1}
-                      onClick={() => reorderSections(moveItem(data.sectionOrder, index, index + 1))}
-                    >
-                      <ChevronDown className="w-4 h-4" />
-                    </Button>
-                  </div>
-                  <AccordionContent className="pt-2 pb-4">
-                    {renderSectionContent(section)}
-                  </AccordionContent>
-                </AccordionItem>
-              )
-            })}
-          </Accordion>
+            <div>
+              <p className="eyebrow px-1 mb-2">{tSections('reorderHint')}</p>
+              <SortableList
+                items={data.sectionOrder}
+                getId={(s) => s}
+                getLabel={(s) => SECTION_CONFIG[s].label}
+                onReorder={reorderSections}
+              >
+                <Accordion type="multiple" value={openSections} onValueChange={setOpenSections} className="rounded-xl border bg-card overflow-hidden">
+                  {data.sectionOrder.map((section, index) => {
+                    const config = SECTION_CONFIG[section]
+                    const count = getSectionCount(section)
+
+                    return (
+                      <SortableRow
+                        key={section}
+                        id={section}
+                        className={({ isDragging }) =>
+                          `${index > 0 ? 'border-t border-border' : ''} ${isDragging ? 'relative z-10 bg-card shadow-lg' : ''}`
+                        }
+                      >
+                        {(drag) => (
+                          <AccordionItem value={section} id={`acc-${section}`} className="group relative px-4 border-b-0">
+                            <button
+                              type="button"
+                              aria-label={tSections('dragSection')}
+                              className="absolute left-0.5 top-1/2 -translate-y-1/2 z-10 p-1 text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab touch-none active:scale-90"
+                              {...drag.attributes}
+                              {...drag.listeners}
+                            >
+                              <GripVertical className="w-3.5 h-3.5" />
+                            </button>
+                            <AccordionTrigger className="hover:no-underline hover:bg-muted/40 rounded-md transition-colors duration-200 pr-16 pl-4">
+                              <SectionLabel icon={config.icon} label={config.label} count={count} />
+                            </AccordionTrigger>
+                            <div className="absolute right-8 top-3.5 flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                              <button
+                                type="button"
+                                aria-label={tSections('moveSectionUp')}
+                                disabled={index === 0}
+                                className="grid size-6 place-items-center text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors active:scale-90"
+                                onClick={() => reorderSections(moveItem(data.sectionOrder, index, index - 1))}
+                              >
+                                <ChevronUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={tSections('moveSectionDown')}
+                                disabled={index === data.sectionOrder.length - 1}
+                                className="grid size-6 place-items-center text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors active:scale-90"
+                                onClick={() => reorderSections(moveItem(data.sectionOrder, index, index + 1))}
+                              >
+                                <ChevronDown className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <AccordionContent>
+                              {renderSectionContent(section)}
+                            </AccordionContent>
+                          </AccordionItem>
+                        )}
+                      </SortableRow>
+                    )
+                  })}
+                </Accordion>
+              </SortableList>
+            </div>
+          </div>
         </div>
       </ScrollArea>
-    </div>
+    </FormRoot>
   )
 
+  const settingsPanel = (
+    <SettingsPanel
+      ref={settingsPanelRef}
+      settings={settings}
+      onUpdate={updateSettings}
+      breakableSections={data.sectionOrder.filter(isBuiltinSection)}
+      onFitOnePage={() => setFitNonce((n) => n + 1)}
+      getWordBlob={() => resumeToDocxBlob(data, settings)}
+      fileBaseName={slugifyFileName(activeDocument?.name ?? '', 'cv')}
+    />
+  )
+
+  const commandGroups: CommandActionGroup[] = [
+    {
+      heading: tCommand('groupDocuments'),
+      actions: [
+        ...documents
+          .filter((doc) => doc.id !== activeId)
+          .map((doc) => ({
+            id: `switch-${doc.id}`,
+            label: tCommand('switchTo', { name: doc.name }),
+            icon: FileText,
+            onSelect: () => switchDocument(doc.id),
+          })),
+        { id: 'new', label: t('newDocument'), icon: Plus, onSelect: () => createDocument() },
+        { id: 'duplicate', label: t('duplicateCurrent'), icon: Copy, onSelect: () => duplicateDocument(activeId) },
+        { id: 'rename', label: t('renameCurrent'), icon: Pencil, onSelect: handleOpenRename },
+        { id: 'delete', label: t('deleteCurrent'), icon: Trash2, onSelect: () => setDeleteDocOpen(true) },
+      ],
+    },
+    {
+      heading: tCommand('groupExport'),
+      actions: [
+        { id: 'pdf', label: tSettings('downloadPdf'), icon: FileDown, shortcut: '⌘S', onSelect: () => settingsPanelRef.current?.downloadPdf() },
+        { id: 'word', label: tSettings('downloadWord'), icon: FileText, onSelect: () => settingsPanelRef.current?.downloadWord() },
+        { id: 'export-json', label: t('exportCurrent'), icon: Download, onSelect: handleExport },
+        { id: 'import', label: t('importFromFile'), icon: Upload, onSelect: () => importInputRef.current?.click() },
+        { id: 'import-pdf', label: tImportPdf('menu'), icon: FileUp, onSelect: pdfImport.pick },
+        { id: 'share', label: t('shareCurrent'), icon: Share2, onSelect: () => setShareOpen(true) },
+        { id: 'history', label: tHistory('open'), icon: HistoryIcon, onSelect: () => setHistoryOpen(true) },
+        { id: 'track', label: tTrack('trackMenu'), icon: BriefcaseIcon, onSelect: () => setTrackOpen(true) },
+      ],
+    },
+    {
+      heading: tCommand('groupEditor'),
+      actions: [
+        { id: 'undo', label: t('undo'), icon: Undo2, shortcut: '⌘Z', onSelect: undo },
+        { id: 'redo', label: t('redo'), icon: Redo2, shortcut: '⌘⇧Z', onSelect: redo },
+        { id: 'review', label: t('review'), icon: FileSearch, onSelect: () => setAnalysisOpen(true) },
+        { id: 'job', label: tJob('open'), icon: Target, onSelect: () => setJobOpen(true) },
+        { id: 'sample', label: t('loadSample'), icon: Sparkles, onSelect: handleLoadSampleClick },
+      ],
+    },
+    {
+      heading: tCommand('groupNavigation'),
+      actions: [
+        { id: 'gallery', label: tGallery('navLink'), icon: LayoutGrid, onSelect: () => router.push('/templates') },
+        { id: 'dashboard', label: tDashboard('navLink'), icon: LayoutList, onSelect: () => router.push('/dashboard') },
+      ],
+    },
+  ]
+
   const PreviewPanel = (
-    <div className="h-full flex flex-col bg-muted/50">
-      <div className="p-4 md:p-6 border-b bg-card no-print">
-        <h2 className="text-lg font-semibold">Vista Previa</h2>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          Tu CV se actualiza en tiempo real
-        </p>
+    <aside aria-label={t('previewLabel')} className="h-full flex flex-col bg-muted/40">
+      <div className="px-6 md:px-8 py-3 border-b bg-background no-print flex items-center justify-between gap-3 min-h-14">
+        <div className="flex items-baseline gap-3 shrink-0">
+          <span className="eyebrow">{t('previewLabel')}</span>
+          <span className="hidden xl:inline text-[13px] text-muted-foreground">{t('previewLiveHint')}</span>
+        </div>
+        {!isMobile && settingsPanel}
       </div>
-      <div className="flex-1 min-h-0 overflow-auto p-4 md:p-6 pb-24">
-        <div className="max-w-[850px] mx-auto">
-          <ResumePreview data={data} settings={settings} />
+      <div
+        className="flex-1 min-h-0 overflow-auto px-6 md:px-10 py-10 md:py-14 pb-24"
+        tabIndex={0}
+        role="region"
+        aria-label={t('previewLabel')}
+      >
+        <div className="max-w-205 mx-auto">
+          <ErrorBoundary
+            fallback={(_error, reset) => (
+              <div className="max-w-sm mx-auto text-center py-20">
+                <p className="text-sm font-medium">{t('previewErrorTitle')}</p>
+                <p className="text-[13px] text-muted-foreground mt-1 mb-4 leading-relaxed">
+                  {t('previewErrorBody')}
+                </p>
+                <div className="flex items-center justify-center gap-2">
+                  <Button size="sm" variant="outline" onClick={reset}>{t('previewErrorRetry')}</Button>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      updateSettings({ template: 'linkedin' })
+                      reset()
+                    }}
+                  >
+                    {t('previewErrorFallback')}
+                  </Button>
+                </div>
+              </div>
+            )}
+          >
+            <ResumePreview data={data} settings={settings} fitNonce={fitNonce} onFit={updateSettings} />
+          </ErrorBoundary>
         </div>
       </div>
-    </div>
+    </aside>
   )
 
   const SampleConfirmDialog = (
     <AlertDialog open={confirmSampleOpen} onOpenChange={setConfirmSampleOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Reemplazar los datos actuales</AlertDialogTitle>
+          <AlertDialogTitle>{t('sampleConfirmTitle')}</AlertDialogTitle>
           <AlertDialogDescription>
-            Esto va a reemplazar el CV que estas editando con datos de ejemplo. No se puede deshacer.
+            {t('sampleConfirmBody')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={loadSample}>Cargar ejemplo</AlertDialogAction>
+          <AlertDialogCancel>{t('sampleConfirmCancel')}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => loadSample(locale)}>{t('sampleConfirmAction')}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -428,19 +758,19 @@ export function ResumeBuilder() {
       <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Renombrar CV</DialogTitle>
+            <DialogTitle>{t('renameDialogTitle')}</DialogTitle>
           </DialogHeader>
           <Input
             value={renameValue}
             onChange={(e) => setRenameValue(e.target.value)}
-            placeholder="Nombre del CV"
+            placeholder={t('renameDialogPlaceholder')}
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleConfirmRename()
             }}
           />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRenameOpen(false)}>Cancelar</Button>
-            <Button onClick={handleConfirmRename} disabled={!renameValue.trim()}>Guardar</Button>
+            <Button variant="outline" onClick={() => setRenameOpen(false)}>{t('renameDialogCancel')}</Button>
+            <Button onClick={handleConfirmRename} disabled={!renameValue.trim()}>{t('renameDialogSave')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -448,18 +778,18 @@ export function ResumeBuilder() {
       <AlertDialog open={deleteDocOpen} onOpenChange={setDeleteDocOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Eliminar &quot;{activeDocument?.name}&quot;</AlertDialogTitle>
+            <AlertDialogTitle>{t('deleteDialogTitle', { name: activeDocument?.name ?? '' })}</AlertDialogTitle>
             <AlertDialogDescription>
-              Se va a borrar este CV de forma permanente. No se puede deshacer.
+              {t('deleteDialogBody')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{t('deleteDialogCancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => deleteDocument(activeId)}
               className="bg-destructive text-white hover:bg-destructive/90"
             >
-              Eliminar
+              {t('deleteDialogConfirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -469,45 +799,68 @@ export function ResumeBuilder() {
 
   if (isMobile) {
     return (
-      <div className="min-h-screen flex flex-col">
+      <main id="main" tabIndex={-1} className="min-h-screen flex flex-col outline-none">
         <Tabs defaultValue="edit" className="flex-1 flex flex-col">
-          <TabsList className="w-full rounded-none border-b bg-card h-12">
-            <TabsTrigger value="edit" className="flex-1">
-              Editar
+          <nav aria-label={tCommon('editorSections')}>
+          <TabsList className="w-full rounded-none border-b bg-background h-12 p-0 gap-0">
+            <TabsTrigger
+              value="edit"
+              className="flex-1 rounded-none border-0 border-b-2 border-transparent -mb-px text-[13px] font-medium text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-foreground data-[state=active]:text-foreground"
+            >
+              {t('editTab')}
             </TabsTrigger>
-            <TabsTrigger value="preview" className="flex-1">
-              Vista Previa
+            <TabsTrigger
+              value="preview"
+              className="flex-1 rounded-none border-0 border-b-2 border-transparent -mb-px text-[13px] font-medium text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-foreground data-[state=active]:text-foreground"
+            >
+              {t('previewTab')}
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="edit" className="flex-1 m-0">
+          </nav>
+          <TabsContent value="edit" tabIndex={undefined} className="flex-1 m-0">
             {FormPanel}
           </TabsContent>
           <TabsContent value="preview" className="flex-1 m-0">
             {PreviewPanel}
           </TabsContent>
         </Tabs>
-        <SettingsPanel settings={settings} onUpdate={updateSettings} />
+        <div className="border-t bg-background px-3 py-2 overflow-x-auto no-print [&_.eyebrow]:hidden">
+          {settingsPanel}
+        </div>
         {SampleConfirmDialog}
         {DocumentDialogs}
-      </div>
+        <ResumeAnalysisDialog open={analysisOpen} onOpenChange={setAnalysisOpen} data={data} settings={settings} onApplySettings={updateSettings} />
+        <ShareDialog open={shareOpen} onOpenChange={setShareOpen} kind="resume" data={data} settings={settings} hasPhoto={data.personalInfo.photo != null} documentId={activeId} />
+        <HistoryDialog open={historyOpen} onOpenChange={setHistoryOpen} docId={activeId} currentData={data} onRestore={(restored) => { store.setActiveData(() => restored); toast.success(tHistory('restored')) }} />
+        <TrackApplicationDialog open={trackOpen} onOpenChange={setTrackOpen} documents={store.documents} activeDocument={activeDocument} />
+        <JobMatchDialog key={activeId} open={jobOpen} onOpenChange={setJobOpen} docId={activeId} data={data} onAddSkill={addSkill} onCreateLetter={handleCreateLetter} />
+        <CommandPalette groups={commandGroups} />
+        <ShortcutsDialog />
+      </main>
     )
   }
 
   return (
     <div className="min-h-screen flex">
       {/* Left Panel - Form */}
-      <div className="w-1/2 h-screen border-r no-print">
+      <div className="w-[45%] max-w-140 h-screen border-r no-print">
         {FormPanel}
       </div>
 
       {/* Right Panel - Preview */}
-      <div className="w-1/2 h-screen print:w-full">
+      <div className="flex-1 h-screen print:w-full">
         {PreviewPanel}
       </div>
 
-      <SettingsPanel settings={settings} onUpdate={updateSettings} />
       {SampleConfirmDialog}
       {DocumentDialogs}
+      <ResumeAnalysisDialog open={analysisOpen} onOpenChange={setAnalysisOpen} data={data} settings={settings} onApplySettings={updateSettings} />
+      <ShareDialog open={shareOpen} onOpenChange={setShareOpen} kind="resume" data={data} settings={settings} hasPhoto={data.personalInfo.photo != null} documentId={activeId} />
+      <HistoryDialog open={historyOpen} onOpenChange={setHistoryOpen} docId={activeId} currentData={data} onRestore={(restored) => { store.setActiveData(() => restored); toast.success(tHistory('restored')) }} />
+      <TrackApplicationDialog open={trackOpen} onOpenChange={setTrackOpen} documents={documents.length ? store.documents : []} activeDocument={activeDocument} />
+      <JobMatchDialog key={activeId} open={jobOpen} onOpenChange={setJobOpen} docId={activeId} data={data} onAddSkill={addSkill} onCreateLetter={handleCreateLetter} />
+      <CommandPalette groups={commandGroups} />
+      <ShortcutsDialog />
     </div>
   )
 }
