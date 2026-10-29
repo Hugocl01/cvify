@@ -133,6 +133,8 @@
   }
   html {
     scroll-behavior: smooth;
+    /* Keep the scrollbar's space reserved so centred layouts (the header included) don't jump sideways between short and long pages. */
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground;
