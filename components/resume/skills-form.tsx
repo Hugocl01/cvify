@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Plus, X, Sparkles } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 
 interface SkillsFormProps {
   skills: string[]
@@ -13,6 +15,7 @@ interface SkillsFormProps {
 }
 
 export function SkillsForm({ skills, onAdd, onRemove }: SkillsFormProps) {
+  const t = useTranslations('forms.skills')
   const [inputValue, setInputValue] = useState('')
 
   const handleAddSkill = () => {
@@ -33,7 +36,7 @@ export function SkillsForm({ skills, onAdd, onRemove }: SkillsFormProps) {
     <div className="space-y-4">
       <div className="flex gap-2">
         <Input
-          placeholder="Escribe una habilidad..."
+          placeholder={t('placeholder')}
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -44,12 +47,14 @@ export function SkillsForm({ skills, onAdd, onRemove }: SkillsFormProps) {
       </div>
 
       {skills.length === 0 ? (
-        <div className="text-center py-6 border border-dashed rounded-lg bg-muted/30">
-          <Sparkles className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
-          <p className="text-sm text-muted-foreground">
-            Agrega tus habilidades técnicas y blandas
-          </p>
-        </div>
+        <Empty className="border bg-muted/30 gap-3 md:p-8">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Sparkles />
+            </EmptyMedia>
+            <EmptyTitle className="text-sm font-normal text-muted-foreground">{t('emptyHint')}</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
       ) : (
         <div className="flex flex-wrap gap-2">
           {skills.map((skill) => (

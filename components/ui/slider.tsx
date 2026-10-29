@@ -11,8 +11,12 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  label,
   ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}: React.ComponentProps<typeof SliderPrimitive.Root> & {
+  /** Accessible name for the handle(s): a slider with no name is announced as just "slider". */
+  label?: string
+}) {
   const _values = React.useMemo(
     () =>
       Array.isArray(value)
@@ -52,6 +56,7 @@ function Slider({
       {Array.from({ length: _values.length }, (_, index) => (
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
+          aria-label={label}
           key={index}
           className="border-primary ring-ring/50 block size-4 shrink-0 rounded-full border bg-white shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
         />

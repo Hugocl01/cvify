@@ -1,13 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Plus, GraduationCap } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
-import { FieldGroup, Field, FieldLabel } from '@/components/ui/field'
+import { FieldGroup, Field, FieldLabel, FieldError } from '@/components/ui/field'
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyContent } from '@/components/ui/empty'
 import { DraggableItem } from './draggable-item'
+import { SortableList, SortableRow } from './sortable-list'
 import { moveItem } from '@/lib/utils'
+import { dateRangeError } from '@/lib/validation'
 import type { Education } from '@/types/resume'
 
 interface EducationFormProps {
@@ -20,115 +23,113 @@ interface EducationFormProps {
 }
 
 export function EducationForm({ education, onAdd, onUpdate, onRemove, onDuplicate, onReorder }: EducationFormProps) {
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
-
-  const handleDragStart = (index: number) => {
-    setDraggedIndex(index)
-  }
-
-  const handleDragOver = (e: React.DragEvent, index: number) => {
-    e.preventDefault()
-    if (draggedIndex === null || draggedIndex === index) return
-    
-    const newEducation = [...education]
-    const draggedItem = newEducation[draggedIndex]
-    newEducation.splice(draggedIndex, 1)
-    newEducation.splice(index, 0, draggedItem)
-    onReorder(newEducation)
-    setDraggedIndex(index)
-  }
-
-  const handleDragEnd = () => {
-    setDraggedIndex(null)
-  }
-
+  const t = useTranslations('forms.education')
+  const tValidation = useTranslations('forms.validation')
   return (
     <div className="space-y-4">
       {education.length === 0 ? (
-        <div className="text-center py-6 border border-dashed rounded-lg bg-muted/30">
-          <GraduationCap className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
-          <p className="text-sm text-muted-foreground mb-3">No has añadido formación</p>
-          <Button type="button" variant="outline" size="sm" onClick={onAdd}>
-            <Plus className="w-4 h-4 mr-1" />
-            Añadir formación
-          </Button>
-        </div>
+        <Empty className="border bg-muted/30 gap-3 md:p-8">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <GraduationCap />
+            </EmptyMedia>
+            <EmptyTitle className="text-sm font-normal text-muted-foreground">{t('emptyTitle')}</EmptyTitle>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button type="button" variant="outline" size="sm" onClick={onAdd}>
+              <Plus className="w-4 h-4 mr-1" />
+              {t('addButton')}
+            </Button>
+          </EmptyContent>
+        </Empty>
       ) : (
         <>
-          {education.map((edu, index) => (
-            <DraggableItem
-              key={edu.id}
-              id={edu.id}
-              index={index}
-              label={`Educación ${index + 1}`}
-              isDragging={draggedIndex === index}
-              onDragStart={(_, i) => handleDragStart(i)}
-              onDragOver={handleDragOver}
-              onDragEnd={handleDragEnd}
-              onRemove={() => onRemove(edu.id)}
-              onDuplicate={() => onDuplicate(edu.id)}
-              canMoveUp={index > 0}
-              canMoveDown={index < education.length - 1}
-              onMoveUp={() => onReorder(moveItem(education, index, index - 1))}
-              onMoveDown={() => onReorder(moveItem(education, index, index + 1))}
-            >
-              <FieldGroup className="gap-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field>
-                    <FieldLabel>Institución</FieldLabel>
-                    <Input
-                      placeholder="Universidad o centro educativo"
-                      value={edu.institution}
-                      onChange={(e) => onUpdate(edu.id, 'institution', e.target.value)}
-                    />
-                  </Field>
+          <SortableList
+            items={education}
+            getId={(edu) => edu.id}
+            getLabel={(edu) => edu.degree || edu.institution || t('fallbackLabel')}
+            onReorder={onReorder}
+          >
+            <div className="space-y-4">
+              {education.map((edu, index) => {
+                const endDateErr = dateRangeError(edu.startDate, edu.endDate)
+                return (
+                <SortableRow key={edu.id} id={edu.id}>
+                  {(drag) => (
+                    <DraggableItem
+                      dragHandle={drag}
+                      label={t('itemLabel', { index: index + 1 })}
+                      onRemove={() => onRemove(edu.id)}
+                      onDuplicate={() => onDuplicate(edu.id)}
+                      canMoveUp={index > 0}
+                      canMoveDown={index < education.length - 1}
+                      onMoveUp={() => onReorder(moveItem(education, index, index - 1))}
+                      onMoveDown={() => onReorder(moveItem(education, index, index + 1))}
+                    >
+                      <FieldGroup className="gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <Field>
+                            <FieldLabel>{t('institutionLabel')}</FieldLabel>
+                            <Input
+                              placeholder={t('institutionPlaceholder')}
+                              value={edu.institution}
+                              onChange={(e) => onUpdate(edu.id, 'institution', e.target.value)}
+                            />
+                          </Field>
 
-                  <Field>
-                    <FieldLabel>Título / Grado</FieldLabel>
-                    <Input
-                      placeholder="Ingeniería en Sistemas"
-                      value={edu.degree}
-                      onChange={(e) => onUpdate(edu.id, 'degree', e.target.value)}
-                    />
-                  </Field>
-                </div>
+                          <Field>
+                            <FieldLabel>{t('degreeLabel')}</FieldLabel>
+                            <Input
+                              placeholder={t('degreePlaceholder')}
+                              value={edu.degree}
+                              onChange={(e) => onUpdate(edu.id, 'degree', e.target.value)}
+                            />
+                          </Field>
+                        </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field>
-                    <FieldLabel>Fecha de inicio</FieldLabel>
-                    <Input
-                      type="month"
-                      value={edu.startDate}
-                      onChange={(e) => onUpdate(edu.id, 'startDate', e.target.value)}
-                    />
-                  </Field>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <Field>
+                            <FieldLabel>{t('startDateLabel')}</FieldLabel>
+                            <Input
+                              type="month"
+                              value={edu.startDate}
+                              onChange={(e) => onUpdate(edu.id, 'startDate', e.target.value)}
+                            />
+                          </Field>
 
-                  <Field>
-                    <FieldLabel>Fecha de fin</FieldLabel>
-                    <Input
-                      type="month"
-                      value={edu.endDate}
-                      onChange={(e) => onUpdate(edu.id, 'endDate', e.target.value)}
-                    />
-                  </Field>
-                </div>
+                          <Field>
+                            <FieldLabel>{t('endDateLabel')}</FieldLabel>
+                            <Input
+                              type="month"
+                              value={edu.endDate}
+                              aria-invalid={endDateErr != null}
+                              onChange={(e) => onUpdate(edu.id, 'endDate', e.target.value)}
+                            />
+                            <FieldError>{endDateErr && tValidation(endDateErr)}</FieldError>
+                          </Field>
+                        </div>
 
-                <Field>
-                  <FieldLabel>Descripción (opcional)</FieldLabel>
-                  <Textarea
-                    placeholder="Logros académicos, cursos relevantes..."
-                    rows={2}
-                    value={edu.description}
-                    onChange={(e) => onUpdate(edu.id, 'description', e.target.value)}
-                  />
-                </Field>
-              </FieldGroup>
-            </DraggableItem>
-          ))}
+                        <Field>
+                          <FieldLabel>{t('descriptionLabel')}</FieldLabel>
+                          <Textarea
+                            placeholder={t('descriptionPlaceholder')}
+                            rows={2}
+                            value={edu.description}
+                            onChange={(e) => onUpdate(edu.id, 'description', e.target.value)}
+                          />
+                        </Field>
+                      </FieldGroup>
+                    </DraggableItem>
+                  )}
+                </SortableRow>
+                )
+              })}
+            </div>
+          </SortableList>
 
           <Button type="button" variant="outline" className="w-full" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-2" />
-            Añadir otra formación
+            {t('addAnother')}
           </Button>
         </>
       )}

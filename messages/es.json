@@ -1,0 +1,951 @@
+{
+  "common": {
+    "retry": "Reintentar",
+    "genericErrorTitle": "Algo salió mal",
+    "genericErrorBody": "Se produjo un error inesperado. Tus documentos guardados en este navegador no se ven afectados.",
+    "notFoundTitle": "Página no encontrada",
+    "notFoundBody": "La página que buscas no existe o se ha movido.",
+    "notFoundCta": "Ir al inicio",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "moreOptions": "Más opciones",
+    "toggleTheme": "Cambiar tema",
+    "skipToContent": "Saltar al contenido",
+    "mainNavigation": "Navegación principal",
+    "onThisPage": "En esta página",
+    "offlineNow": "Sin conexión. Puedes seguir trabajando: todo se guarda en este dispositivo.",
+    "backOnline": "De nuevo con conexión.",
+    "close": "Cerrar",
+    "editorSections": "Secciones del editor"
+  },
+  "analysis": {
+    "dialogTitle": "Revisión del CV",
+    "scoreLabel": "Puntaje orientativo",
+    "toFix": "{count} a corregir",
+    "toImprove": "{count} a mejorar",
+    "noObservations": "Sin observaciones",
+    "disclaimer": "Es una revisión automática y orientativa, no una garantía de que un ATS real lea bien tu CV.",
+    "labels": {
+      "email": "Email",
+      "phone": "Teléfono",
+      "location": "Ubicación",
+      "title": "Puesto / cargo",
+      "summary": "Perfil profesional",
+      "experience": "Experiencia",
+      "expRole": "Cargos y empresas",
+      "expDates": "Fechas de experiencia",
+      "expDesc": "Descripciones",
+      "expMetrics": "Resultados cuantificados",
+      "education": "Educación",
+      "skills": "Habilidades",
+      "photoAtsTemplate": "Foto en plantilla ATS",
+      "templateAts": "Plantilla y lectura ATS"
+    },
+    "details": {
+      "emailMissing": "Falta el email de contacto.",
+      "emailInvalid": "El email no parece válido.",
+      "emailExample": "Parece un email de ejemplo, no uno real.",
+      "emailOk": "Email de contacto presente.",
+      "phoneMissing": "Añade un teléfono de contacto.",
+      "phoneOk": "Teléfono presente.",
+      "locationMissing": "Indica al menos la ciudad y el país.",
+      "locationOk": "Ubicación presente.",
+      "titleMissing": "Añade un titular (p. ej. \"Analista de Datos\").",
+      "titleOk": "Tienes un titular profesional.",
+      "summaryMissing": "No tienes un resumen. Ayuda al lector en los primeros 5 segundos.",
+      "summaryTooShort": "El resumen es muy corto; procura que tenga entre 2 y 4 frases.",
+      "summaryTooLong": "El resumen es largo; redúcelo a lo esencial.",
+      "summaryOk": "Resumen con buena extensión.",
+      "expMissing": "No hay experiencia cargada.",
+      "expRoleIssue": "{count} experiencia(s) sin cargo o empresa.",
+      "expRoleOk": "Todas las experiencias tienen cargo y empresa.",
+      "expDatesUndated": "{count} experiencia(s) sin fecha de inicio.",
+      "expDatesBadRange": "{count} experiencia(s) terminan antes de empezar.",
+      "expDatesOk": "Fechas completas y coherentes.",
+      "expDescThin": "{count} experiencia(s) con descripción muy breve o vacía.",
+      "expDescOk": "Todas las experiencias están descritas.",
+      "expMetricsOk": "Al menos una descripción incluye números.",
+      "expMetricsMissing": "Añade métricas (%, importes, volúmenes) a tus logros.",
+      "educationMissing": "Añade tu formación académica.",
+      "educationOk": "Formación cargada.",
+      "skillsMissing": "No hay habilidades; los ATS filtran por palabras clave.",
+      "skillsFew": "Pocas habilidades; procura tener entre 6 y 12 relevantes para el puesto.",
+      "skillsMany": "Demasiadas habilidades; prioriza las más relevantes.",
+      "skillsOk": "{count} habilidades cargadas.",
+      "photoAtsWarning": "Has elegido una plantilla pensada para ATS: muchos sistemas no procesan la foto. Considera quitarla.",
+      "templateAtsRisk": "Esta plantilla usa columnas o gráficos de nivel que algunos sistemas de selección leen en un orden incorrecto. Si vas a aplicar a través de un ATS estricto, prueba una plantilla \"ATS\" o exporta en Word."
+    },
+    "atsTips": {
+      "title": "Consejos para pasar sistemas ATS",
+      "keywords": "Usa las palabras clave exactas de la oferta de empleo en tu resumen y habilidades — muchos sistemas ATS buscan coincidencias literales, no sinónimos.",
+      "wordFormat": "Si el proceso usa un ATS exigente, descarga el CV en Word (.docx) en vez de PDF: se analiza de forma más fiable en sistemas como Workday o Greenhouse.",
+      "noHiddenText": "No ocultes texto ni palabras clave en el documento: los ATS modernos lo detectan como manipulación y puede hacer que tu candidatura se rechace automáticamente.",
+      "atsTemplates": "Las plantillas \"ATS Básico\", \"ATS Plus\" y \"ATS Compacto\" están pensadas para sistemas de selección exigentes: sin columnas, tablas ni iconos."
+    },
+    "tabContent": "Contenido",
+    "tabAts": "Compatibilidad ATS",
+    "ats": {
+      "title": "Compatibilidad con ATS",
+      "subtitle": "Estimación de lo bien que un sistema de selección automático leería la estructura de tu CV.",
+      "levels": {
+        "high": "Alta",
+        "medium": "Media",
+        "low": "Baja"
+      },
+      "useAtsTemplate": "Usar plantilla ATS Básico",
+      "labels": {
+        "layout": "Orden de lectura",
+        "photo": "Foto",
+        "contact": "Datos de contacto",
+        "sections": "Secciones principales",
+        "dates": "Fechas",
+        "headings": "Títulos de sección",
+        "font": "Tipografía",
+        "length": "Extensión"
+      },
+      "factors": {
+        "layout": {
+          "ok": "Plantilla de una columna y texto plano: se lee en el orden correcto.",
+          "warn": "Esta plantilla no está pensada para ATS; suele leerse bien, pero no hay garantía.",
+          "fail": "Usa columnas o gráficos que muchos ATS leen desordenados. Prueba una plantilla ATS."
+        },
+        "photo": {
+          "ok": "Sin foto: nada que estorbe al lector automático.",
+          "warn": "Muchos ATS ignoran la foto o se confunden con ella. Plantéate quitarla.",
+          "fail": ""
+        },
+        "contact": {
+          "ok": "Nombre, email y teléfono presentes como texto.",
+          "warn": "Falta un dato de contacto básico.",
+          "fail": "Faltan varios datos de contacto básicos."
+        },
+        "sections": {
+          "ok": "Tienes experiencia, formación y habilidades.",
+          "warn": "Falta una de las secciones principales.",
+          "fail": "Faltan varias secciones principales."
+        },
+        "dates": {
+          "ok": "Fechas completas y coherentes en toda tu experiencia.",
+          "warn": "Algunas experiencias tienen fechas incompletas o incoherentes.",
+          "fail": "Las fechas de tu experiencia son incompletas o incoherentes."
+        },
+        "headings": {
+          "ok": "Solo títulos de sección estándar.",
+          "warn": "Las secciones personalizadas pueden no ser reconocidas por el ATS.",
+          "fail": ""
+        },
+        "font": {
+          "ok": "Tipografía estándar y legible.",
+          "warn": "Una tipografía decorativa puede leerse mal o sustituirse.",
+          "fail": ""
+        },
+        "length": {
+          "ok": "Extensión adecuada.",
+          "warn": "Mucho texto: algunos sistemas truncan documentos largos.",
+          "fail": ""
+        }
+      }
+    }
+  },
+  "io": {
+    "importedDocumentName": "CV importado",
+    "importSuccess": "\"{name}\" importado",
+    "invalidJson": "El archivo no es un JSON válido.",
+    "notACvifyExport": "El archivo no parece un CV exportado desde CVify.",
+    "incompleteOrDamaged": "El archivo está incompleto o dañado.",
+    "importGenericError": "No se pudo importar el archivo.",
+    "tooLarge": "El archivo es demasiado grande para importarlo."
+  },
+  "forms": {
+    "validation": {
+      "invalidEmail": "Introduce un email válido.",
+      "invalidUrl": "Introduce una URL válida (ej. midominio.com).",
+      "endBeforeStart": "La fecha de fin es anterior a la de inicio."
+    },
+    "personalInfo": {
+      "changePhoto": "Cambiar foto",
+      "uploadPhoto": "Subir foto",
+      "profilePhotoAlt": "Foto de perfil",
+      "reframe": "Reencuadrar",
+      "remove": "Quitar",
+      "invalidImageFile": "El archivo seleccionado no es una imagen.",
+      "imageProcessingError": "No se pudo procesar la imagen. Prueba con otro archivo.",
+      "fullNameLabel": "Nombre completo",
+      "fullNamePlaceholder": "Juan Pérez",
+      "jobTitleLabel": "Puesto / Cargo",
+      "jobTitlePlaceholder": "Desarrollador Frontend",
+      "emailLabel": "Email",
+      "emailPlaceholder": "juan@ejemplo.com",
+      "phoneLabel": "Teléfono",
+      "phonePlaceholder": "+34 612 345 678",
+      "locationLabel": "Ubicación",
+      "locationPlaceholder": "Madrid, España",
+      "websiteLabel": "Sitio web (opcional)",
+      "websitePlaceholder": "https://miportfolio.com",
+      "linkedinLabel": "LinkedIn (opcional)",
+      "linkedinPlaceholder": "linkedin.com/in/usuario"
+    },
+    "summary": {
+      "placeholder": "2-4 frases sobre quién eres profesionalmente, tu experiencia y en qué te especializas. Aparece al principio del CV.",
+      "charCount": "{count} caracteres",
+      "overLimitHint": " — quedaría mejor por debajo de 400"
+    },
+    "experience": {
+      "emptyTitle": "No has añadido experiencia",
+      "addButton": "Añadir experiencia",
+      "addAnother": "Añadir otra experiencia",
+      "fallbackLabel": "Experiencia",
+      "itemLabel": "Experiencia {index}",
+      "companyLabel": "Empresa",
+      "companyPlaceholder": "Nombre de la empresa",
+      "positionLabel": "Cargo",
+      "positionPlaceholder": "Tu puesto",
+      "startDateLabel": "Fecha de inicio",
+      "endDateLabel": "Fecha de fin",
+      "endDatePlaceholder": "Actual",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "Describe tus responsabilidades y logros...\nUsa una línea por logro para que se vean como lista en el CV.",
+      "descriptionHint": "Los saltos de línea se respetan en la vista previa."
+    },
+    "education": {
+      "emptyTitle": "No has añadido formación",
+      "addButton": "Añadir formación",
+      "addAnother": "Añadir otra formación",
+      "fallbackLabel": "Educación",
+      "itemLabel": "Educación {index}",
+      "institutionLabel": "Institución",
+      "institutionPlaceholder": "Universidad o centro educativo",
+      "degreeLabel": "Título / Grado",
+      "degreePlaceholder": "Ingeniería en Sistemas",
+      "startDateLabel": "Fecha de inicio",
+      "endDateLabel": "Fecha de fin",
+      "descriptionLabel": "Descripción (opcional)",
+      "descriptionPlaceholder": "Logros académicos, cursos relevantes..."
+    },
+    "skills": {
+      "placeholder": "Escribe una habilidad...",
+      "emptyHint": "Agrega tus habilidades técnicas y blandas"
+    },
+    "languages": {
+      "emptyTitle": "No has añadido idiomas",
+      "addButton": "Añadir idioma",
+      "addAnother": "Añadir otro idioma",
+      "itemLabel": "Idioma {index}",
+      "nameLabel": "Idioma",
+      "namePlaceholder": "Inglés, Francés, Alemán...",
+      "levelLabel": "Nivel",
+      "levelPlaceholder": "Seleccionar nivel",
+      "levels": {
+        "A1": "A1 - Principiante",
+        "A2": "A2 - Elemental",
+        "B1": "B1 - Intermedio",
+        "B2": "B2 - Intermedio alto",
+        "C1": "C1 - Avanzado",
+        "C2": "C2 - Maestría",
+        "Nativo": "Nativo"
+      },
+      "fallbackLabel": "Idioma"
+    },
+    "certifications": {
+      "emptyTitle": "No has añadido certificaciones",
+      "addButton": "Añadir certificación",
+      "addAnother": "Añadir otra certificación",
+      "itemLabel": "Certificación {index}",
+      "nameLabel": "Nombre del certificado",
+      "namePlaceholder": "AWS Solutions Architect",
+      "issuerLabel": "Emisor",
+      "issuerPlaceholder": "Amazon Web Services",
+      "dateLabel": "Fecha de obtención",
+      "urlLabel": "URL del certificado (opcional)",
+      "urlPlaceholder": "https://credential.net/...",
+      "fallbackLabel": "Certificación"
+    },
+    "projects": {
+      "emptyTitle": "No has añadido proyectos",
+      "addButton": "Añadir proyecto",
+      "addAnother": "Añadir otro proyecto",
+      "itemLabel": "Proyecto {index}",
+      "duplicate": "Duplicar",
+      "remove": "Eliminar",
+      "nameLabel": "Nombre del proyecto",
+      "namePlaceholder": "Mi App Genial",
+      "urlLabel": "URL (opcional)",
+      "urlPlaceholder": "https://github.com/...",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "Describe el proyecto y tu rol...",
+      "technologiesLabel": "Tecnologías",
+      "technologiesPlaceholder": "React, Node.js, Python...",
+      "fallbackLabel": "Proyecto"
+    },
+    "customSections": {
+      "emptyHint": "Voluntariado, premios, publicaciones, referencias, cursos…",
+      "createSection": "Crear sección",
+      "createAnother": "Crear otra sección",
+      "sectionTitlePlaceholder": "Título de la sección (p. ej. Voluntariado)",
+      "moveUp": "Subir sección",
+      "moveDown": "Bajar sección",
+      "deleteSection": "Eliminar sección",
+      "itemLabel": "Ítem {index}",
+      "deleteItem": "Eliminar ítem",
+      "titleLabel": "Título",
+      "titlePlaceholder": "Nombre / cargo / premio",
+      "subtitleLabel": "Subtítulo (opcional)",
+      "subtitlePlaceholder": "Organización, emisor…",
+      "dateLabel": "Fecha (opcional)",
+      "descriptionLabel": "Descripción (opcional)",
+      "descriptionPlaceholder": "Detalle…",
+      "addItem": "Añadir elemento",
+      "fallbackLabel": "Sección",
+      "presetsLabel": "O elige un tipo:"
+    }
+  },
+  "editor": {
+    "sortable": {
+      "screenReaderInstructions": "Para reordenar, presiona la barra espaciadora. Mientras se mueve, usa las flechas arriba y abajo para elegir una posición, luego presiona la barra espaciadora para soltarlo, o Escape para cancelar.",
+      "pickedUp": "Elemento \"{label}\" recogido.",
+      "movedOver": "\"{label}\" se movió a la posición de \"{overLabel}\".",
+      "droppedOver": "\"{label}\" soltado en la posición de \"{overLabel}\".",
+      "dropped": "\"{label}\" soltado.",
+      "cancelled": "Reordenamiento de \"{label}\" cancelado."
+    },
+    "draggableItem": {
+      "dragToReorder": "Arrastrar para reordenar",
+      "moveUp": "Mover arriba",
+      "moveDown": "Mover abajo",
+      "duplicate": "Duplicar",
+      "remove": "Eliminar"
+    },
+    "photoCropDialog": {
+      "title": "Ajustar foto",
+      "zoom": "Zoom",
+      "dragHint": "Arrastra la imagen para reencuadrar.",
+      "cancel": "Cancelar",
+      "confirm": "Usar esta foto",
+      "loadError": "No se pudo cargar la imagen. Prueba con otro archivo."
+    },
+    "sections": {
+      "experience": "Experiencia",
+      "education": "Educación",
+      "skills": "Habilidades",
+      "languages": "Idiomas",
+      "certifications": "Certificaciones",
+      "projects": "Proyectos",
+      "personalData": "Datos personales",
+      "summary": "Perfil profesional",
+      "other": "Otras secciones",
+      "reorderHint": "Secciones — arrastra para reordenar",
+      "dragSection": "Arrastrar para reordenar sección",
+      "moveSectionUp": "Mover sección arriba",
+      "moveSectionDown": "Mover sección abajo"
+    },
+    "settings": {
+      "templateButton": "Plantilla",
+      "colorButton": "Color",
+      "typographyButton": "Tipografía",
+      "font": "Fuente",
+      "fontSize": "Tamaño de texto",
+      "lineSpacing": "Espaciado",
+      "fitOnePage": "Ajustar a una página",
+      "toggleTheme": "Cambiar tema",
+      "generating": "Generando…",
+      "downloadPdf": "Descargar PDF",
+      "popularColors": "Colores populares",
+      "contrastWarning": "Este color es muy claro: sobre fondo blanco puede costar leerlo en varias plantillas.",
+      "templates": {
+        "linkedin": {
+          "name": "LinkedIn",
+          "description": "Estilo ATS/Reclutadores"
+        },
+        "minimal": {
+          "name": "Minimal",
+          "description": "Ultra limpio"
+        },
+        "professional": {
+          "name": "Profesional",
+          "description": "Corporativo serio"
+        },
+        "compact": {
+          "name": "Compacto",
+          "description": "Denso, mucha info"
+        },
+        "modern": {
+          "name": "Moderno",
+          "description": "Con barra lateral"
+        },
+        "elegant": {
+          "name": "Elegante",
+          "description": "Sofisticado con serif"
+        },
+        "timeline": {
+          "name": "Timeline",
+          "description": "Línea temporal visual"
+        },
+        "creative": {
+          "name": "Creativo",
+          "description": "Diseño audaz"
+        },
+        "classic": {
+          "name": "Clásico",
+          "description": "Tradicional centrado"
+        },
+        "executive": {
+          "name": "Ejecutivo",
+          "description": "Formal con columnas"
+        },
+        "editorial": {
+          "name": "Editorial",
+          "description": "Tipografía grande y asimétrica"
+        },
+        "developer": {
+          "name": "Developer",
+          "description": "Estilo terminal, monoespaciado"
+        },
+        "infographic": {
+          "name": "Infográfico",
+          "description": "Barras de nivel e íconos"
+        },
+        "duotone": {
+          "name": "Duotono",
+          "description": "Bloques de color geométricos"
+        },
+        "ats-basic": {
+          "name": "ATS Básico",
+          "description": "Máxima compatibilidad, sin color"
+        },
+        "ats-plus": {
+          "name": "ATS Plus",
+          "description": "Seguro para ATS, con acento de color"
+        },
+        "monochrome": {
+          "name": "Monocromo",
+          "description": "Blanco y negro, muy conservador"
+        },
+        "ats-compact": {
+          "name": "ATS Compacto",
+          "description": "Seguro para ATS, denso a una página"
+        },
+        "swiss": {
+          "name": "Suizo",
+          "description": "Grilla estricta, fechas alineadas"
+        },
+        "dark-sidebar": {
+          "name": "Sidebar Oscuro",
+          "description": "Barra lateral oscura fija"
+        },
+        "photo-banner": {
+          "name": "Banner Fotográfico",
+          "description": "Foto de portada a todo el ancho"
+        },
+        "editorial-columns": {
+          "name": "Columnas Editoriales",
+          "description": "Cuerpo en dos columnas, estilo diario"
+        },
+        "dark-timeline": {
+          "name": "Timeline Oscuro",
+          "description": "Línea temporal en modo oscuro"
+        },
+        "portfolio": {
+          "name": "Portafolio",
+          "description": "Protagonismo para tus proyectos"
+        },
+        "nordic": {
+          "name": "Nórdico",
+          "description": "Ligero y con mucho aire"
+        },
+        "impact": {
+          "name": "Impacto",
+          "description": "Cabecera sólida de color"
+        },
+        "soft-sidebar": {
+          "name": "Barra suave",
+          "description": "Barra lateral clara con acento"
+        },
+        "cards": {
+          "name": "Tarjetas",
+          "description": "Bloques suaves y fáciles de leer"
+        }
+      },
+      "contentLanguage": "Idioma del CV",
+      "contentLanguageEs": "Español",
+      "contentLanguageEn": "Inglés",
+      "download": "Descargar",
+      "downloadWord": "Descargar Word (.docx)",
+      "layoutButton": "Maquetación",
+      "contentSpacing": "Densidad del contenido",
+      "contentSpacingHint": "Reduce o aumenta los espacios entre bloques, márgenes interiores y separaciones.",
+      "pageBreaks": "Empezar en página nueva",
+      "pageBreaksHint": "La sección elegida salta a la siguiente página. Útil para que una sección larga no quede cortada.",
+      "layoutReset": "Restablecer maquetación",
+      "customColorPicker": "Elegir un color",
+      "customColorHex": "Código de color (hex)",
+      "presetColor": "Color {color}",
+      "templatesPopover": "Elegir plantilla",
+      "colorPopover": "Elegir color",
+      "typographyPopover": "Tipografía y tamaño de texto",
+      "layoutPopover": "Densidad y saltos de página"
+    },
+    "builder": {
+      "defaultDocumentName": "Mi CV",
+      "myDocuments": "Mis CVs",
+      "newDocument": "Nuevo CV",
+      "duplicateCurrent": "Duplicar actual",
+      "renameCurrent": "Renombrar actual",
+      "exportCurrent": "Exportar actual (.json)",
+      "importFromFile": "Importar desde archivo",
+      "deleteCurrent": "Eliminar actual",
+      "review": "Revisar",
+      "loadSample": "Cargar ejemplo",
+      "startTitle": "Empieza tu CV",
+      "startBody": "Completa tus datos o carga un ejemplo con datos reales para explorar las plantillas.",
+      "startCta": "Cargar CV de ejemplo",
+      "previewLabel": "Vista previa",
+      "previewLiveHint": "se actualiza mientras escribes",
+      "previewErrorTitle": "No se pudo mostrar esta plantilla",
+      "previewErrorBody": "Ocurrió un error al renderizarla. Tus datos siguen intactos: prueba otra plantilla o reintenta.",
+      "previewErrorRetry": "Reintentar",
+      "previewErrorFallback": "Usar plantilla LinkedIn",
+      "editTab": "Editar",
+      "previewTab": "Vista previa",
+      "sampleConfirmTitle": "Reemplazar los datos actuales",
+      "sampleConfirmBody": "Esto sustituirá el CV que estás editando por datos de ejemplo. No se puede deshacer.",
+      "sampleConfirmCancel": "Cancelar",
+      "sampleConfirmAction": "Cargar ejemplo",
+      "renameDialogTitle": "Renombrar CV",
+      "renameDialogPlaceholder": "Nombre del CV",
+      "renameDialogCancel": "Cancelar",
+      "renameDialogSave": "Guardar",
+      "deleteDialogTitle": "Eliminar \"{name}\"",
+      "deleteDialogBody": "Este CV se eliminará de forma permanente. No se puede deshacer.",
+      "deleteDialogCancel": "Cancelar",
+      "deleteDialogConfirm": "Eliminar",
+      "fitSuccess": "Cabe en una página.",
+      "fitLimitReached": "No se puede comprimir más. Acorta algún texto para que quepa en una página.",
+      "pageIndicator": "Página {current} de {total}",
+      "storageFullTitle": "No se pudieron guardar los cambios",
+      "storageFullDescription": "El almacenamiento del navegador está lleno, probablemente por una foto muy pesada. Quita la foto o exporta el CV para no perder los datos.",
+      "newDocumentName": "CV {index}",
+      "copySuffix": "(copia)",
+      "newCoverLetterName": "Carta {index}",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "shareCurrent": "Compartir"
+    },
+    "commandPalette": {
+      "title": "Paleta de comandos",
+      "description": "Busca una acción y ejecútala",
+      "placeholder": "Escribe un comando o busca un documento...",
+      "empty": "Sin resultados.",
+      "groupDocuments": "Documentos",
+      "groupExport": "Exportar y compartir",
+      "groupEditor": "Editor",
+      "groupNavigation": "Navegación",
+      "switchTo": "Ir a \"{name}\""
+    },
+    "shortcuts": {
+      "title": "Atajos de teclado",
+      "commandPalette": "Abrir paleta de comandos",
+      "downloadPdf": "Descargar PDF",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "showShortcuts": "Mostrar estos atajos"
+    },
+    "saveIndicator": {
+      "saving": "Guardando…",
+      "saved": "Guardado"
+    },
+    "history": {
+      "title": "Historial de versiones",
+      "description": "Puntos de restauración que se crean solos mientras editas (como máximo uno cada 5 minutos).",
+      "empty": "Aún no hay versiones anteriores. Aparecerán según vayas editando.",
+      "restore": "Restaurar",
+      "summaryResume": "{experiences, plural, one {# experiencia} other {# experiencias}} · {skills, plural, one {# habilidad} other {# habilidades}}",
+      "summaryLetter": "{paragraphs, plural, one {# párrafo} other {# párrafos}}",
+      "undoHint": "Restaurar es reversible: puedes deshacerlo con Ctrl/⌘+Z. La foto no se guarda en el historial; se conserva la actual.",
+      "open": "Historial de versiones",
+      "restored": "Versión restaurada"
+    },
+    "jobMatch": {
+      "title": "Adaptar a una oferta",
+      "open": "Adaptar a una oferta",
+      "description": "Pega la oferta de empleo y comprueba qué palabras clave de la oferta ya aparecen en tu CV.",
+      "placeholder": "Pega aquí el texto de la oferta…",
+      "summary": "Tu CV cubre {matched} de {total} términos clave de la oferta.",
+      "missing": "Te faltan",
+      "matched": "Ya los tienes",
+      "addSkill": "Añadir «{term}» a tus habilidades",
+      "honesty": "Añade solo lo que realmente sabes hacer. Pulsa un término para añadirlo a tus habilidades.",
+      "empty": "Pega una oferta para ver el análisis.",
+      "privacy": "El análisis se hace en tu navegador. La oferta se guarda solo aquí, junto a este documento.",
+      "short": "Adaptar",
+      "letterTitle": "Carta de presentación para esta oferta",
+      "companyPlaceholder": "Empresa",
+      "rolePlaceholder": "Puesto",
+      "letterCta": "Crear borrador de carta",
+      "letterHint": "Compone un borrador con datos reales de tu CV y los términos de la oferta que ya cubres. Es un punto de partida: revísalo y personalízalo.",
+      "letterName": "Carta — {company}",
+      "letterNameFallback": "Carta para una oferta",
+      "letterCreated": "Borrador creado. Revísalo y personalízalo."
+    },
+    "importPdf": {
+      "menu": "Importar desde PDF, Word o LinkedIn",
+      "cta": "Importar desde PDF o Word",
+      "reading": "Leyendo el archivo…",
+      "nothingFound": "No hemos podido reconocer datos de CV en ese archivo.",
+      "done": "Importado «{name}»",
+      "summary": "{experiences, plural, one {# experiencia} other {# experiencias}}, {education, plural, one {# estudio} other {# estudios}} y {skills, plural, one {# habilidad} other {# habilidades}}. Revisa los datos antes de usarlo.",
+      "summaryLinkedIn": "Desde LinkedIn: {experiences, plural, one {# experiencia} other {# experiencias}}, {education, plural, one {# estudio} other {# estudios}} y {skills, plural, one {# habilidad} other {# habilidades}}. Revisa los datos antes de usarlo.",
+      "hint": "Acepta PDF y Word (.docx), incluido el «Guardar en PDF» de LinkedIn. También puedes importar un JSON Resume desde «Importar desde archivo». Todo se lee en tu navegador; no se sube a ningún sitio.",
+      "errors": {
+        "tooLarge": "El PDF es demasiado grande (máximo 8 MB).",
+        "unreadable": "No se ha podido leer ese archivo.",
+        "noText": "Ese archivo no tiene texto seleccionable (parece un escaneo). Prueba con otro."
+      }
+    },
+    "completeness": {
+      "percent": "{percent} % completo",
+      "complete": "CV completo",
+      "title": "Completitud del CV",
+      "allDone": "Tienes todo lo esencial. Revisa el resto con «Revisar».",
+      "missing": "Te falta",
+      "items": {
+        "name": "Nombre completo",
+        "title": "Puesto o titular",
+        "email": "Email",
+        "phone": "Teléfono",
+        "location": "Ubicación",
+        "summary": "Perfil profesional",
+        "experience": "Una experiencia con fechas",
+        "education": "Formación",
+        "skills": "Al menos 5 habilidades",
+        "languages": "Idiomas"
+      }
+    }
+  },
+  "coverLetter": {
+    "recipient": {
+      "companyNameLabel": "Empresa",
+      "companyNamePlaceholder": "Nombre de la empresa",
+      "hiringManagerLabel": "Persona / equipo de contacto",
+      "hiringManagerPlaceholder": "Equipo de Selección",
+      "roleLabel": "Puesto al que aplicas",
+      "rolePlaceholder": "Desarrollador/a Frontend",
+      "addressLabel": "Dirección (opcional)",
+      "addressPlaceholder": "Calle Mayor 1, Madrid",
+      "dateLabel": "Fecha",
+      "subjectLabel": "Asunto (opcional)",
+      "subjectPlaceholder": "Solicitud para el puesto de..."
+    },
+    "greeting": {
+      "label": "Saludo",
+      "placeholder": "Estimado equipo de selección,"
+    },
+    "body": {
+      "paragraphLabel": "Párrafo {index}",
+      "placeholder": "Escribe aquí este párrafo de tu carta...",
+      "addButton": "Añadir párrafo",
+      "remove": "Eliminar párrafo"
+    },
+    "closing": {
+      "label": "Despedida",
+      "placeholder": "Atentamente,",
+      "signatureLabel": "Firma (opcional)",
+      "signaturePlaceholder": "Se usa tu nombre si lo dejas vacío"
+    },
+    "pullFromResume": {
+      "button": "Generar borrador desde un CV",
+      "empty": "No tienes ningún CV todavía",
+      "pulled": "Borrador generado desde \"{name}\""
+    },
+    "builder": {
+      "defaultDocumentName": "Mi carta",
+      "myDocuments": "Mis cartas",
+      "newDocument": "Nueva carta",
+      "personalData": "Datos personales",
+      "recipientSection": "Destinatario",
+      "greetingSection": "Saludo",
+      "bodySection": "Cuerpo de la carta",
+      "closingSection": "Despedida y firma",
+      "startTitle": "Empieza tu carta de presentación",
+      "startBody": "Completa el destinatario y el cuerpo de la carta, o carga un ejemplo para ver cómo queda.",
+      "startCta": "Cargar carta de ejemplo",
+      "loadSample": "Cargar ejemplo",
+      "duplicateCurrent": "Duplicar actual",
+      "renameCurrent": "Renombrar actual",
+      "exportCurrent": "Exportar actual (.json)",
+      "importFromFile": "Importar desde archivo",
+      "deleteCurrent": "Eliminar actual",
+      "renameDialogTitle": "Renombrar carta",
+      "renameDialogPlaceholder": "Nombre de la carta",
+      "deleteDialogTitle": "Eliminar \"{name}\"",
+      "deleteDialogBody": "Esta carta se eliminará de forma permanente. No se puede deshacer.",
+      "sampleConfirmTitle": "Reemplazar los datos actuales",
+      "sampleConfirmBody": "Esto sustituirá la carta que estás editando por datos de ejemplo. No se puede deshacer.",
+      "sampleConfirmAction": "Cargar ejemplo",
+      "previewLabel": "Vista previa",
+      "previewErrorTitle": "No se pudo mostrar esta plantilla",
+      "previewErrorBody": "Ocurrió un error al renderizarla. Tus datos siguen intactos: prueba otra plantilla o reintenta.",
+      "previewErrorFallback": "Usar plantilla LinkedIn",
+      "editTab": "Editar",
+      "previewTab": "Vista previa",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "shareCurrent": "Compartir"
+    }
+  },
+  "templateGallery": {
+    "title": "Elige una plantilla",
+    "subtitle": "Empieza tu CV o tu carta de presentación a partir de un diseño ya hecho. Podrás cambiarla más tarde.",
+    "filterAll": "Todas",
+    "filterResumes": "CV",
+    "filterCoverLetters": "Cartas de presentación",
+    "useResumeTemplate": "Usar para CV",
+    "useCoverLetterTemplate": "Usar para carta",
+    "resumeBadge": "CV",
+    "coverLetterBadge": "Carta",
+    "navLink": "Ver plantillas",
+    "navTemplates": "Plantillas",
+    "navDashboard": "Mis documentos",
+    "searchPlaceholder": "Buscar una plantilla...",
+    "noResults": "No se encontraron plantillas con ese nombre.",
+    "resetSearch": "Quitar filtro",
+    "compareToggle": "Añadir a comparar",
+    "compareCount": "{count, plural, one {# plantilla seleccionada} other {# plantillas seleccionadas}}",
+    "compareButton": "Comparar",
+    "compareClear": "Quitar selección",
+    "compareTitle": "Comparar plantillas",
+    "professionFilterAll": "Todas las profesiones",
+    "professions": {
+      "tech": "Tecnología",
+      "design": "Diseño",
+      "business": "Negocios",
+      "marketing": "Marketing",
+      "legal": "Legal",
+      "education": "Educación",
+      "healthcare": "Salud",
+      "sales": "Ventas"
+    },
+    "resultsCount": "{count, plural, one {# plantilla} other {# plantillas}}",
+    "viewSchematic": "Esquema",
+    "viewPreview": "Vista real",
+    "viewPreviewOwn": "Con tus datos"
+  },
+  "dashboard": {
+    "title": "Mis documentos",
+    "subtitle": "Todos tus CVs y cartas de presentación, guardados en este navegador.",
+    "emptyTitle": "Todavía no tienes documentos",
+    "emptyBody": "Elige una plantilla para crear tu primer CV o carta de presentación.",
+    "emptyCta": "Ver plantillas",
+    "newCta": "Nuevo documento",
+    "open": "Abrir",
+    "duplicate": "Duplicar",
+    "rename": "Renombrar",
+    "delete": "Eliminar",
+    "renameDialogTitle": "Renombrar documento",
+    "renameDialogPlaceholder": "Nombre del documento",
+    "deleteDialogTitle": "Eliminar \"{name}\"",
+    "deleteDialogBody": "Este documento se eliminará de forma permanente. No se puede deshacer.",
+    "updatedAt": "Editado {date}",
+    "navLink": "Ver todos los documentos",
+    "searchPlaceholder": "Buscar un documento...",
+    "noResults": "No se encontraron documentos con ese nombre.",
+    "backupReminderTitle": "Haz una copia de seguridad",
+    "backupReminderBody": "{days, plural, one {Llevas # día sin exportar una copia de tus documentos.} other {Llevas # días sin exportar una copia de tus documentos.}} Todo vive solo en este navegador — expórtalos como archivo (.cvify.json) desde el menú de cada documento para no perderlos si se borra la caché.",
+    "backupReminderDismiss": "Entendido",
+    "backup": {
+      "title": "Copia de seguridad",
+      "body": "Tus documentos solo existen en este navegador. Descarga una copia de todos o deja que CVify la mantenga al día en un archivo que elijas (por ejemplo, dentro de tu iCloud, Dropbox o Drive).",
+      "exportAll": "Exportar todo",
+      "import": "Importar copia",
+      "exported": "{count, plural, one {# documento exportado} other {# documentos exportados}}",
+      "imported": "{count, plural, one {# documento importado} other {# documentos importados}}",
+      "autoOff": "Copia automática desactivada",
+      "autoActive": "Copia automática en «{file}»",
+      "autoNeedsPermission": "Hay que reactivar el permiso para «{file}»",
+      "autoEnable": "Activar copia automática",
+      "autoResume": "Reactivar",
+      "autoDisable": "Desactivar",
+      "autoEnabled": "Copia automática activada",
+      "autoResumed": "Copia automática reactivada",
+      "autoDisabled": "Copia automática desactivada",
+      "autoUnsupported": "Tu navegador no permite la copia automática a un archivo (funciona en Chrome, Edge y similares). Usa «Exportar todo» de vez en cuando."
+    }
+  },
+  "landing": {
+    "eyebrow": "CVify",
+    "heroTitle": "Currículums y cartas de presentación que se ven profesionales",
+    "heroSubtitle": "Vista previa en tiempo real, {count} plantillas y exportación a PDF. Sin cuentas ni servidores: todo en tu navegador.",
+    "ctaPrimary": "Crear mi CV gratis",
+    "featuresTitle": "Todo lo que necesitas",
+    "feature1Title": "{count} plantillas, para CV y carta",
+    "feature1Body": "Cada plantilla de CV tiene su carta de presentación a juego, con el mismo estilo y colores.",
+    "feature2Title": "Vista previa en tiempo real",
+    "feature2Body": "Ves el resultado final mientras escribes, con paginación real a tamaño A4.",
+    "feature3Title": "Exportación a PDF",
+    "feature3Body": "Descarga tu documento listo para enviar, sin marcas de agua ni límites.",
+    "feature4Title": "Privado por diseño",
+    "feature4Body": "Tus datos se guardan solo en este navegador. Sin cuentas, sin servidores, sin seguimiento.",
+    "feature6Title": "Revisión automática",
+    "feature6Body": "Un análisis orientativo detecta datos que faltan, fechas inconsistentes o descripciones flojas.",
+    "footerTagline": "Hecho para que tu próxima solicitud llegue lista.",
+    "footerLegal": "Legal",
+    "footerPrivacy": "Privacidad",
+    "footerCookies": "Cookies",
+    "footerTerms": "Términos",
+    "footerRights": "Todos los derechos reservados.",
+    "showcaseTitle": "Algunas de las {count} plantillas",
+    "heroBadge": "Gratis y sin registro",
+    "ctaSecondary": "Cómo funciona",
+    "heroPoints": [
+      "Sin cuentas",
+      "Sin marcas de agua",
+      "Tus datos no salen del navegador"
+    ],
+    "demoNames": [
+      "Marta Ibáñez",
+      "Daniel Ortega",
+      "Lucía Fernández"
+    ],
+    "demoRoles": [
+      "Diseñadora de producto",
+      "Ingeniero de software",
+      "Analista de datos"
+    ],
+    "demoFieldName": "Nombre",
+    "demoFieldRole": "Puesto",
+    "demoLive": "Vista previa en vivo",
+    "demoChipPdf": "PDF listo",
+    "demoChipA4": "A4 real",
+    "statTemplates": "plantillas",
+    "statAccounts": "cuentas necesarias",
+    "statLocal": "local y privado",
+    "stepsTitle": "De cero a CV en tres pasos",
+    "stepsSubtitle": "Sin tutoriales ni formularios eternos.",
+    "step1Title": "Elige una plantilla",
+    "step1Body": "Explora {count} diseños y filtra por profesión. Podrás cambiar de plantilla cuando quieras sin perder nada.",
+    "step2Title": "Escribe y mira el resultado",
+    "step2Body": "Rellena tus datos y ve la vista previa A4 al instante. Reordena las secciones arrastrándolas.",
+    "step3Title": "Descarga y envía",
+    "step3Body": "Exporta a PDF o Word, o comparte un enlace. Tu currículum se queda en tu navegador.",
+    "showcaseSubtitle": "Pasa el ratón por encima o desliza para explorarlas.",
+    "showcaseCta": "Ver todas las plantillas",
+    "ctaBody": "Empieza en menos de un minuto. No necesitas cuenta.",
+    "marqueePause": "Pausar animación",
+    "marqueePlay": "Reanudar animación",
+    "ogSubtitle": "Vista previa en tiempo real, PDF y Word, sin cuentas. Tus datos se quedan en tu navegador.",
+    "productTitle": "Míralo en acción",
+    "productSubtitle": "Capturas reales de la aplicación, con un CV de ejemplo.",
+    "product": {
+      "editor": {
+        "tab": "Editor",
+        "alt": "El editor de CV: formulario a la izquierda y vista previa A4 a la derecha"
+      },
+      "gallery": {
+        "tab": "Plantillas",
+        "alt": "La galería de plantillas, con cada diseño mostrado con datos reales"
+      },
+      "applications": {
+        "tab": "Candidaturas",
+        "alt": "El tablero de candidaturas, con los procesos ordenados por estado"
+      }
+    }
+  },
+  "share": {
+    "dialogTitle": "Compartir enlace",
+    "dialogBody": "Cualquiera con este enlace puede ver una vista de solo lectura. No se sube nada a ningún servidor: los datos van comprimidos en el propio enlace.",
+    "includePhoto": "Incluir foto",
+    "includePhotoHint": "La foto hace el enlace mucho más largo. Se omite por defecto.",
+    "copyLink": "Copiar enlace",
+    "linkCopied": "Enlace copiado",
+    "copyFailed": "No se pudo copiar el enlace",
+    "invalidTitle": "Enlace no válido",
+    "invalidBody": "Este enlace está roto, incompleto o ha caducado su formato.",
+    "viewingLabel": "Estás viendo un documento compartido",
+    "createYourOwnCta": "Crear el mío en CVify",
+    "downloadPdf": "Descargar PDF",
+    "linkLength": "{count} caracteres.",
+    "linkLongHint": "Es largo: algunas apps lo cortan. Prueba a quitar la foto o a acortar textos.",
+    "nativeShare": "Compartir…",
+    "sendByEmail": "Enviar por email",
+    "shortTitle": "Enlace corto cifrado",
+    "shortBody": "Sube una copia cifrada desde tu navegador y obtén un enlace corto. La clave de descifrado va dentro del enlace y nunca llega a nuestro servidor: no podemos leer tu documento.",
+    "shortTtl": "Caduca a los",
+    "shortTtlDays": "{days} días",
+    "shortCreate": "Crear enlace corto",
+    "shortCreating": "Creando…",
+    "shortReady": "Enlace corto creado",
+    "shortExpires": "Caduca el {date}",
+    "shortRevoke": "Revocar",
+    "shortRevoked": "Enlace revocado: ya no se puede abrir.",
+    "shortYourLinks": "Tus enlaces cortos de este documento",
+    "shortErrors": {
+      "tooLarge": "El documento es demasiado grande para un enlace corto. Quita la foto e inténtalo de nuevo.",
+      "rateLimited": "Has creado muchos enlaces seguidos. Espera un rato.",
+      "network": "No se pudo conectar. Revisa tu conexión.",
+      "server": "No se pudo crear el enlace. Inténtalo de nuevo.",
+      "disabled": "Los enlaces cortos no están disponibles ahora mismo."
+    },
+    "expiredTitle": "Este enlace ya no está disponible",
+    "expiredBody": "Ha caducado o quien lo creó lo ha revocado. Pídele que te envíe uno nuevo.",
+    "linkField": "Enlace para compartir"
+  },
+  "applications": {
+    "title": "Candidaturas",
+    "subtitle": "Sigue dónde has aplicado, en qué punto está cada proceso y con qué CV y carta lo enviaste. Todo se guarda en este navegador.",
+    "navLink": "Candidaturas",
+    "add": "Nueva candidatura",
+    "addTitle": "Nueva candidatura",
+    "editTitle": "Editar candidatura",
+    "addIn": "Añadir en {status}",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "deleted": "Candidatura eliminada",
+    "undo": "Deshacer",
+    "moveTo": "Mover a",
+    "moreOptions": "Más opciones",
+    "advanceTo": "Pasar a {status}",
+    "posting": "Oferta",
+    "noCompany": "Sin empresa",
+    "noRole": "Sin puesto",
+    "columnEmpty": "Nada por aquí",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "company": "Empresa",
+    "role": "Puesto",
+    "status": "Estado",
+    "date": "Fecha",
+    "url": "Enlace a la oferta",
+    "resumeUsed": "CV utilizado",
+    "letterUsed": "Carta utilizada",
+    "noDocument": "Ninguno",
+    "notes": "Notas",
+    "notesPlaceholder": "Contacto, siguiente paso, salario, impresiones…",
+    "emptyTitle": "Aún no hay candidaturas",
+    "emptyBody": "Apunta cada solicitud que envíes y verás de un vistazo cuáles siguen abiertas y cuáles han avanzado.",
+    "emptyCta": "Añadir mi primera candidatura",
+    "statuses": {
+      "wishlist": "Por aplicar",
+      "applied": "Enviada",
+      "interview": "Entrevista",
+      "offer": "Oferta",
+      "rejected": "Descartada"
+    },
+    "stats": {
+      "total": "Candidaturas",
+      "active": "En curso",
+      "interviews": "En entrevista",
+      "responseRate": "Han respondido"
+    },
+    "followUpLabel": "Recordarme el seguimiento",
+    "followUpHint": "Opcional. Al marcar una candidatura como enviada se propone a los {days} días.",
+    "followUpDue": "Toca hacer seguimiento",
+    "followUpDone": "Hecho · +{days} días",
+    "followUpClear": "Quitar aviso",
+    "followUpOn": "Seguimiento: {date}",
+    "dueBanner": "{count, plural, one {# candidatura necesita seguimiento.} other {# candidaturas necesitan seguimiento.}}",
+    "dueBadge": "{count, plural, one {# seguimiento pendiente} other {# seguimientos pendientes}}",
+    "trackMenu": "Registrar candidatura",
+    "tracked": "Candidatura registrada",
+    "viewBoard": "Ver candidaturas"
+  }
+}

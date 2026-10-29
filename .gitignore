@@ -16,3 +16,8 @@ node_modules/
 .next/
 .DS_Store
 tsconfig.tsbuildinfo
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/

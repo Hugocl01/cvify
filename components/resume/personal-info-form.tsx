@@ -2,12 +2,17 @@
 
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { useTranslations } from 'next-intl'
 import { User, Camera } from 'lucide-react'
 import { Input } from '@/components/ui/input'
-import { FieldGroup, Field, FieldLabel } from '@/components/ui/field'
+import { FieldGroup, Field, FieldLabel, FieldError } from '@/components/ui/field'
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { fileToResizedDataUrl } from '@/lib/image'
-import { PhotoCropDialog } from './photo-crop-dialog'
+import { emailError, urlError } from '@/lib/validation'
+import dynamic from 'next/dynamic'
 import type { PersonalInfo } from '@/types/resume'
+
+const PhotoCropDialog = dynamic(() => import('./photo-crop-dialog').then((m) => m.PhotoCropDialog), { ssr: false })
 
 interface PersonalInfoFormProps {
   data: PersonalInfo
@@ -15,9 +20,13 @@ interface PersonalInfoFormProps {
 }
 
 export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
+  const t = useTranslations('forms.personalInfo')
+  const tValidation = useTranslations('forms.validation')
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [isProcessing, setIsProcessing] = useState(false)
   const [cropSrc, setCropSrc] = useState<string | null>(null)
+  const emailErr = emailError(data.email)
+  const urlErr = urlError(data.website)
 
   const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -25,7 +34,7 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
-      toast.error('El archivo seleccionado no es una imagen.')
+      toast.error(t('invalidImageFile'))
       return
     }
 
@@ -35,7 +44,7 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
       const dataUrl = await fileToResizedDataUrl(file, 900, 0.9)
       setCropSrc(dataUrl)
     } catch {
-      toast.error('No se pudo procesar la imagen. Prueba con otro archivo.')
+      toast.error(t('imageProcessingError'))
     } finally {
       setIsProcessing(false)
     }
@@ -50,19 +59,20 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
             type="button"
             disabled={isProcessing}
             onClick={() => fileInputRef.current?.click()}
-            aria-label={data.photo ? 'Cambiar foto' : 'Subir foto'}
+            aria-label={data.photo ? t('changePhoto') : t('uploadPhoto')}
             className="group relative w-24 h-24 rounded-full bg-muted border border-border overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
           >
             {isProcessing ? (
               <span className="absolute inset-0 flex items-center justify-center">
                 <span className="w-5 h-5 border-2 border-muted-foreground border-t-transparent rounded-full animate-spin" />
               </span>
-            ) : data.photo ? (
-              <img src={data.photo} alt="Foto de perfil" className="w-full h-full object-cover" />
             ) : (
-              <span className="absolute inset-0 flex items-center justify-center">
-                <User className="w-8 h-8 text-muted-foreground" strokeWidth={1.5} />
-              </span>
+              <Avatar className="w-full h-full rounded-none">
+                <AvatarImage src={data.photo ?? undefined} alt={t('profilePhotoAlt')} className="object-cover" />
+                <AvatarFallback className="rounded-none bg-transparent">
+                  <User className="w-8 h-8 text-muted-foreground" strokeWidth={1.5} />
+                </AvatarFallback>
+              </Avatar>
             )}
             {!isProcessing && (
               <span className="absolute inset-0 flex items-center justify-center bg-foreground/0 group-hover:bg-foreground/20 transition-colors">
@@ -82,11 +92,11 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
           {data.photo && (
             <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
               <button type="button" className="hover:text-foreground transition-colors" onClick={() => setCropSrc(data.photo)}>
-                Reencuadrar
+                {t('reframe')}
               </button>
               <span className="text-border">·</span>
               <button type="button" className="hover:text-destructive transition-colors" onClick={() => onChange('photo', null)}>
-                Quitar
+                {t('remove')}
               </button>
             </div>
           )}
@@ -103,18 +113,18 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
       </Field>
 
       <Field>
-        <FieldLabel>Nombre completo</FieldLabel>
+        <FieldLabel>{t('fullNameLabel')}</FieldLabel>
         <Input
-          placeholder="Juan Pérez"
+          placeholder={t('fullNamePlaceholder')}
           value={data.fullName}
           onChange={(e) => onChange('fullName', e.target.value)}
         />
       </Field>
 
       <Field>
-        <FieldLabel>Puesto / Cargo</FieldLabel>
+        <FieldLabel>{t('jobTitleLabel')}</FieldLabel>
         <Input
-          placeholder="Desarrollador Frontend"
+          placeholder={t('jobTitlePlaceholder')}
           value={data.jobTitle}
           onChange={(e) => onChange('jobTitle', e.target.value)}
         />
@@ -122,20 +132,22 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Field>
-          <FieldLabel>Email</FieldLabel>
+          <FieldLabel>{t('emailLabel')}</FieldLabel>
           <Input
             type="email"
-            placeholder="juan@ejemplo.com"
+            placeholder={t('emailPlaceholder')}
             value={data.email}
+            aria-invalid={emailErr != null}
             onChange={(e) => onChange('email', e.target.value)}
           />
+          <FieldError>{emailErr && tValidation(emailErr)}</FieldError>
         </Field>
 
         <Field>
-          <FieldLabel>Teléfono</FieldLabel>
+          <FieldLabel>{t('phoneLabel')}</FieldLabel>
           <Input
             type="tel"
-            placeholder="+34 612 345 678"
+            placeholder={t('phonePlaceholder')}
             value={data.phone}
             onChange={(e) => onChange('phone', e.target.value)}
           />
@@ -143,9 +155,9 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
       </div>
 
       <Field>
-        <FieldLabel>Ubicación</FieldLabel>
+        <FieldLabel>{t('locationLabel')}</FieldLabel>
         <Input
-          placeholder="Madrid, España"
+          placeholder={t('locationPlaceholder')}
           value={data.location}
           onChange={(e) => onChange('location', e.target.value)}
         />
@@ -153,19 +165,22 @@ export function PersonalInfoForm({ data, onChange }: PersonalInfoFormProps) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Field>
-          <FieldLabel>Sitio web (opcional)</FieldLabel>
+          <FieldLabel>{t('websiteLabel')}</FieldLabel>
           <Input
-            type="url"
-            placeholder="https://miportfolio.com"
+            type="text"
+            inputMode="url"
+            placeholder={t('websitePlaceholder')}
             value={data.website}
+            aria-invalid={urlErr != null}
             onChange={(e) => onChange('website', e.target.value)}
           />
+          <FieldError>{urlErr && tValidation(urlErr)}</FieldError>
         </Field>
 
         <Field>
-          <FieldLabel>LinkedIn (opcional)</FieldLabel>
+          <FieldLabel>{t('linkedinLabel')}</FieldLabel>
           <Input
-            placeholder="linkedin.com/in/usuario"
+            placeholder={t('linkedinPlaceholder')}
             value={data.linkedin}
             onChange={(e) => onChange('linkedin', e.target.value)}
           />

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
@@ -15,8 +16,11 @@ interface PhotoCropDialogProps {
 const VIEWPORT = 260
 const OUTPUT = 400
 
-export function PhotoCropDialog({ src, onCancel, onConfirm }: PhotoCropDialogProps) {
+/** Everything inside the dialog. Keyed by `src` by its parent, so each new photo starts from fresh state instead of resetting it in an effect. */
+function CropContent({ src, onCancel, onConfirm }: { src: string; onCancel: () => void; onConfirm: (croppedDataUrl: string) => void }) {
+  const t = useTranslations('editor.photoCropDialog')
   const [img, setImg] = useState<HTMLImageElement | null>(null)
+  const [loadError, setLoadError] = useState(false)
   const [scale, setScale] = useState(1)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null)
@@ -25,7 +29,6 @@ export function PhotoCropDialog({ src, onCancel, onConfirm }: PhotoCropDialogPro
   const base = img ? VIEWPORT / Math.min(img.naturalWidth, img.naturalHeight) : 1
 
   useEffect(() => {
-    if (!src) return
     let active = true
     const i = new Image()
     i.onload = () => {
@@ -33,6 +36,10 @@ export function PhotoCropDialog({ src, onCancel, onConfirm }: PhotoCropDialogPro
       setImg(i)
       setScale(1)
       setOffset({ x: 0, y: 0 })
+    }
+    i.onerror = () => {
+      if (!active) return
+      setLoadError(true)
     }
     i.src = src
     return () => {
@@ -101,10 +108,9 @@ export function PhotoCropDialog({ src, onCancel, onConfirm }: PhotoCropDialogPro
   const dispH = img ? img.naturalHeight * base * scale : 0
 
   return (
-    <Dialog open={src !== null} onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="max-w-sm">
+    <>
         <DialogHeader>
-          <DialogTitle>Ajustar foto</DialogTitle>
+          <DialogTitle>{t('title')}</DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col items-center gap-4">
@@ -133,17 +139,33 @@ export function PhotoCropDialog({ src, onCancel, onConfirm }: PhotoCropDialogPro
             )}
           </div>
 
-          <div className="w-full">
-            <p className="text-xs text-muted-foreground mb-2">Zoom</p>
-            <Slider value={[scale]} min={1} max={3} step={0.01} onValueChange={handleScale} />
-          </div>
-          <p className="text-xs text-muted-foreground">Arrastra la imagen para reencuadrar.</p>
+          {loadError ? (
+            <p className="text-xs text-destructive text-center">{t('loadError')}</p>
+          ) : (
+            <>
+              <div className="w-full">
+                <p className="text-xs text-muted-foreground mb-2">{t('zoom')}</p>
+                <Slider label={t('zoom')} value={[scale]} min={1} max={3} step={0.01} onValueChange={handleScale} />
+              </div>
+              <p className="text-xs text-muted-foreground">{t('dragHint')}</p>
+            </>
+          )}
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onCancel}>Cancelar</Button>
-          <Button onClick={handleConfirm} disabled={!img}>Usar esta foto</Button>
+          <Button variant="outline" onClick={onCancel}>{t('cancel')}</Button>
+          <Button onClick={handleConfirm} disabled={!img}>{t('confirm')}</Button>
         </DialogFooter>
+    </>
+  )
+}
+
+export function PhotoCropDialog({ src, onCancel, onConfirm }: PhotoCropDialogProps) {
+  return (
+    <Dialog open={src !== null} onOpenChange={(open) => !open && onCancel()}>
+      {/* sm: prefix needed to actually override DialogContent's own sm:max-w-lg default — see template-compare-dialog.tsx for why. */}
+      <DialogContent className="sm:max-w-sm">
+        {src && <CropContent key={src} src={src} onCancel={onCancel} onConfirm={onConfirm} />}
       </DialogContent>
     </Dialog>
   )

@@ -1,4 +1,5 @@
 import type { ResumeData, Language } from '@/types/resume'
+import { stripDiacritics } from '@/lib/document-io'
 
 type Gender = 'f' | 'm'
 type ByGender = { f: string; m: string }
@@ -64,7 +65,7 @@ function pick<T>(list: T[]): T {
   return list[Math.floor(Math.random() * list.length)]
 }
 
-const NAMES: NamedPerson[] = [
+const NAMES_ES: NamedPerson[] = [
   { fullName: 'Camila Rodriguez', gender: 'f' },
   { fullName: 'Diego Fernandez', gender: 'm' },
   { fullName: 'Valentina Torres', gender: 'f' },
@@ -79,7 +80,7 @@ const NAMES: NamedPerson[] = [
   { fullName: 'Facundo Molina', gender: 'm' },
 ]
 
-const LOCATIONS: LocationOption[] = [
+const LOCATIONS_ES: LocationOption[] = [
   { label: 'Buenos Aires, Argentina', phone: () => `+54 9 11 ${randDigits(4)} ${randDigits(4)}` },
   { label: 'Cordoba, Argentina', phone: () => `+54 9 351 ${randDigits(3)} ${randDigits(4)}` },
   { label: 'Ciudad de Mexico, Mexico', phone: () => `+52 55 ${randDigits(4)} ${randDigits(4)}` },
@@ -90,7 +91,33 @@ const LOCATIONS: LocationOption[] = [
   { label: 'Montevideo, Uruguay', phone: () => `+598 9${randDigits(2)} ${randDigits(3)} ${randDigits(2)}` },
 ]
 
-const PROFESSION_PROFILES: ProfessionProfile[] = [
+const NAMES_EN: NamedPerson[] = [
+  { fullName: 'Emma Bennett', gender: 'f' },
+  { fullName: 'Jack Dawson', gender: 'm' },
+  { fullName: 'Olivia Turner', gender: 'f' },
+  { fullName: 'Ethan Walsh', gender: 'm' },
+  { fullName: 'Sophie Hayes', gender: 'f' },
+  { fullName: 'Liam Carter', gender: 'm' },
+  { fullName: 'Grace Coleman', gender: 'f' },
+  { fullName: 'Noah Sullivan', gender: 'm' },
+  { fullName: 'Charlotte Reed', gender: 'f' },
+  { fullName: 'Oliver Grant', gender: 'm' },
+  { fullName: 'Amelia Foster', gender: 'f' },
+  { fullName: 'Henry Mitchell', gender: 'm' },
+]
+
+const LOCATIONS_EN: LocationOption[] = [
+  { label: 'Austin, United States', phone: () => `+1 512 ${randDigits(3)} ${randDigits(4)}` },
+  { label: 'Seattle, United States', phone: () => `+1 206 ${randDigits(3)} ${randDigits(4)}` },
+  { label: 'Chicago, United States', phone: () => `+1 312 ${randDigits(3)} ${randDigits(4)}` },
+  { label: 'London, United Kingdom', phone: () => `+44 7${randDigits(3)} ${randDigits(3)} ${randDigits(3)}` },
+  { label: 'Manchester, United Kingdom', phone: () => `+44 7${randDigits(3)} ${randDigits(3)} ${randDigits(3)}` },
+  { label: 'Toronto, Canada', phone: () => `+1 416 ${randDigits(3)} ${randDigits(4)}` },
+  { label: 'Sydney, Australia', phone: () => `+61 4${randDigits(2)} ${randDigits(3)} ${randDigits(3)}` },
+  { label: 'Dublin, Ireland', phone: () => `+353 8${randDigits(1)} ${randDigits(3)} ${randDigits(4)}` },
+]
+
+const PROFESSION_PROFILES_ES: ProfessionProfile[] = [
   // Software
   {
     jobTitle: { f: 'Ingeniera de Software Senior', m: 'Ingeniero de Software Senior' },
@@ -469,25 +496,402 @@ const PROFESSION_PROFILES: ProfessionProfile[] = [
   },
 ]
 
+const PROFESSION_PROFILES_EN: ProfessionProfile[] = [
+  // Software
+  {
+    jobTitle: { f: 'Senior Software Engineer', m: 'Senior Software Engineer' },
+    hasWebsite: true,
+    summary:
+      'Software engineer with over 8 years building high-traffic platforms. I specialize in backend performance and payment systems, with a focus on reducing latency and production failures.',
+    experiences: [
+      {
+        company: 'Nimbus Data',
+        position: { f: 'Senior Software Engineer', m: 'Senior Software Engineer' },
+        startDate: '2022-03',
+        endDate: '',
+        description:
+          'Lead the payments platform team, reducing p95 checkout latency from 820ms to 240ms. Designed the retry system that cut transaction failures by 63%.',
+      },
+      {
+        company: 'Quantia Labs',
+        position: { f: 'Full Stack Developer', m: 'Full Stack Developer' },
+        startDate: '2019-06',
+        endDate: '2022-02',
+        description:
+          'Built the internal billing system used by 40,000 merchants. Migrated the backend from Express to Fastify, cutting average response time by 35%.',
+      },
+    ],
+    education: [
+      { institution: 'University of Texas at Austin', degree: 'B.S. in Computer Science', startDate: '2013-03', endDate: '2018-12' },
+    ],
+    skills: ['TypeScript', 'React', 'Node.js', 'PostgreSQL', 'AWS', 'Docker', 'GraphQL'],
+    languages: [
+      { name: 'English', level: 'Nativo' },
+      { name: 'Spanish', level: 'C1' },
+      { name: 'Portuguese', level: 'B1' },
+    ],
+    certifications: [{ name: 'AWS Certified Solutions Architect', issuer: 'Amazon Web Services', date: '2023-05' }],
+    projects: [
+      {
+        name: 'OpenLedger',
+        description: 'Open source double-entry accounting engine, used by 3 fintech companies in the region.',
+        url: 'https://github.com/example/openledger',
+        technologies: ['Rust', 'Postgres'],
+      },
+    ],
+  },
+  // Marketing
+  {
+    jobTitle: { f: 'Digital Marketing Specialist', m: 'Digital Marketing Specialist' },
+    hasWebsite: true,
+    summary:
+      'Digital marketing specialist with 6 years of experience in retail and consumer goods. I combine content strategy, paid media, and analytics to grow audiences and sales in a measurable way.',
+    experiences: [
+      {
+        company: 'Bloom Retail',
+        position: { f: 'Digital Marketing Coordinator', m: 'Digital Marketing Coordinator' },
+        startDate: '2021-04',
+        endDate: '',
+        description:
+          'Designed the social media content strategy that increased engagement by 74% in eight months. Manage a monthly budget of USD 18,000 across Meta Ads and Google Ads.',
+      },
+      {
+        company: 'Ferra Cosmetics',
+        position: { f: 'Marketing Analyst', m: 'Marketing Analyst' },
+        startDate: '2019-02',
+        endDate: '2021-03',
+        description:
+          'Ran email marketing campaigns with an average open rate of 32%, above the industry benchmark (21%).',
+      },
+    ],
+    education: [
+      { institution: 'University of Oregon', degree: 'B.A. in Marketing', startDate: '2014-03', endDate: '2018-12' },
+    ],
+    skills: ['SEO', 'Google Analytics', 'Meta Ads', 'Email Marketing', 'Copywriting', 'HubSpot'],
+    languages: [
+      { name: 'English', level: 'Nativo' },
+      { name: 'Spanish', level: 'B2' },
+    ],
+    certifications: [{ name: 'Google Ads Certification', issuer: 'Google', date: '2022-08' }],
+    projects: [
+      {
+        name: "'Brand Notes' Newsletter",
+        description: 'Biweekly newsletter about marketing for small businesses, with more than 3,400 subscribers.',
+        url: '',
+        technologies: ['Substack', 'Canva'],
+      },
+    ],
+  },
+  // UX/UI Design
+  {
+    jobTitle: { f: 'Senior UX/UI Designer', m: 'Senior UX/UI Designer' },
+    hasWebsite: true,
+    summary:
+      'Product designer with 7 years of experience leading research, prototyping, and design systems. I focus on reducing friction and improving activation and retention metrics.',
+    experiences: [
+      {
+        company: 'Solva App',
+        position: { f: 'Senior UX/UI Designer', m: 'Senior UX/UI Designer' },
+        startDate: '2022-01',
+        endDate: '',
+        description:
+          'Led the redesign of the app onboarding flow, reducing first-use drop-off from 41% to 19%.',
+      },
+      {
+        company: 'Runway Studio',
+        position: { f: 'Product Designer', m: 'Product Designer' },
+        startDate: '2019-03',
+        endDate: '2021-12',
+        description:
+          'Created the design system used by 4 product teams, documenting more than 120 components in Figma.',
+      },
+    ],
+    education: [
+      { institution: 'Savannah College of Art and Design', degree: 'B.F.A. in Graphic Design', startDate: '2014-03', endDate: '2018-12' },
+    ],
+    skills: ['Figma', 'Design Systems', 'User Research', 'Prototyping', 'Adobe Illustrator', 'Web Accessibility'],
+    languages: [
+      { name: 'English', level: 'Nativo' },
+      { name: 'Spanish', level: 'C1' },
+    ],
+    certifications: [{ name: 'Google UX Design Certificate', issuer: 'Google', date: '2021-11' }],
+    projects: [
+      {
+        name: 'Banking App Redesign (portfolio)',
+        description: 'Case study on redesigning the transfer flow of a digital wallet.',
+        url: '',
+        technologies: ['Figma', 'Maze'],
+      },
+    ],
+  },
+  // Nursing
+  {
+    jobTitle: { f: 'Registered Nurse', m: 'Registered Nurse' },
+    hasWebsite: false,
+    summary:
+      'Registered nurse with 7 years of experience in intensive care and ward nursing. Strong in critical care, patient safety, and coordinating with medical teams under pressure.',
+    experiences: [
+      {
+        company: 'Aliviar Hospital',
+        position: { f: 'ICU Nurse', m: 'ICU Nurse' },
+        startDate: '2020-06',
+        endDate: '',
+        description:
+          'Care for an average of 6 critical patients per shift, coordinating sedation and mechanical ventilation protocols with the medical team.',
+      },
+      {
+        company: 'Del Valle Clinic',
+        position: { f: 'Ward Nurse', m: 'Ward Nurse' },
+        startDate: '2017-02',
+        endDate: '2020-05',
+        description:
+          'Reduced medication errors in my unit by 28% after implementing a double-check verification system.',
+      },
+    ],
+    education: [
+      { institution: 'University of Michigan', degree: 'B.S. in Nursing', startDate: '2012-03', endDate: '2016-12' },
+    ],
+    skills: ['Critical Care', 'Advanced CPR', 'Pharmacology', 'Electronic Health Records', 'Teamwork'],
+    languages: [
+      { name: 'English', level: 'Nativo' },
+      { name: 'Spanish', level: 'B1' },
+    ],
+    certifications: [{ name: 'Advanced Cardiac Life Support (ACLS)', issuer: 'American Heart Association', date: '2023-02' }],
+    projects: [],
+  },
+  // Accounting
+  {
+    jobTitle: { f: 'Certified Public Accountant', m: 'Certified Public Accountant' },
+    hasWebsite: false,
+    summary:
+      'Certified public accountant with 6 years auditing financial statements for retail and manufacturing companies. Experience in IFRS, tax planning, and closing process automation.',
+    experiences: [
+      {
+        company: 'Vertice Auditors',
+        position: { f: 'Senior Accountant', m: 'Senior Accountant' },
+        startDate: '2021-05',
+        endDate: '',
+        description:
+          'Oversee the audit of financial statements for 14 retail and manufacturing clients, with portfolios of up to USD 40 million.',
+      },
+      {
+        company: 'Falk & Associates',
+        position: { f: 'Junior Accountant', m: 'Junior Accountant' },
+        startDate: '2018-01',
+        endDate: '2021-04',
+        description:
+          'Automated the monthly bank reconciliation, reducing the accounting close time from 5 to 2 business days.',
+      },
+    ],
+    education: [
+      { institution: 'University of Illinois', degree: 'B.S. in Accounting', startDate: '2012-03', endDate: '2017-12' },
+    ],
+    skills: ['IFRS', 'Auditing', 'SAP', 'Advanced Excel', 'Tax Planning'],
+    languages: [
+      { name: 'English', level: 'Nativo' },
+      { name: 'Spanish', level: 'B2' },
+    ],
+    certifications: [{ name: 'CPA License', issuer: 'State Board of Accountancy', date: '2017-12' }],
+    projects: [],
+  },
+  // Law
+  {
+    jobTitle: { f: 'Employment Lawyer', m: 'Employment Lawyer' },
+    hasWebsite: false,
+    summary:
+      'Employment lawyer with 8 years representing mid-sized companies in litigation and collective bargaining. High rate of favorable outcomes and a focus on conflict prevention.',
+    experiences: [
+      {
+        company: 'Whitfield & Cross Law',
+        position: { f: 'Senior Attorney', m: 'Senior Attorney' },
+        startDate: '2020-03',
+        endDate: '',
+        description:
+          'Represent mid-sized companies in more than 60 employment cases, with an 82% favorable resolution rate.',
+      },
+      {
+        company: 'Ashford Legal Group',
+        position: { f: 'Junior Attorney', m: 'Junior Attorney' },
+        startDate: '2017-02',
+        endDate: '2020-02',
+        description: 'Drafted contracts and legal opinions for 30 corporate clients per year.',
+      },
+    ],
+    education: [
+      { institution: 'University of Virginia', degree: 'J.D.', startDate: '2010-03', endDate: '2016-12' },
+    ],
+    skills: ['Employment Law', 'Negotiation', 'Contract Drafting', 'Litigation', 'Mediation'],
+    languages: [
+      { name: 'English', level: 'Nativo' },
+      { name: 'Spanish', level: 'C1' },
+      { name: 'French', level: 'A2' },
+    ],
+    certifications: [],
+    projects: [],
+  },
+  // Teaching
+  {
+    jobTitle: { f: 'Math Teacher', m: 'Math Teacher' },
+    hasWebsite: false,
+    summary:
+      'High school math teacher with 8 years of experience. I design digital learning materials and olympiad programs, with sustained results in exam pass rates.',
+    experiences: [
+      {
+        company: 'Lincoln High School',
+        position: { f: 'Math Teacher', m: 'Math Teacher' },
+        startDate: '2019-03',
+        endDate: '',
+        description:
+          'Teach 6 sections of high school students, with an average final exam pass rate of 91%.',
+      },
+      {
+        company: 'Fairview Academy',
+        position: { f: 'Substitute Teacher', m: 'Substitute Teacher' },
+        startDate: '2016-03',
+        endDate: '2019-02',
+        description: 'Designed digital learning materials used by 3 colleagues in the math department.',
+      },
+    ],
+    education: [
+      { institution: 'State College of Education', degree: 'B.A. in Mathematics Education', startDate: '2011-03', endDate: '2015-12' },
+    ],
+    skills: ['Lesson Planning', 'Google Classroom', 'Formative Assessment', 'GeoGebra'],
+    languages: [
+      { name: 'English', level: 'Nativo' },
+      { name: 'Spanish', level: 'B1' },
+    ],
+    certifications: [],
+    projects: [
+      {
+        name: 'Math Olympiad Workshop',
+        description: 'Extracurricular program that prepared 15 students; 3 of them qualified for the national round.',
+        url: '',
+        technologies: [],
+      },
+    ],
+  },
+  // Mechanical Engineering
+  {
+    jobTitle: { f: 'Mechanical Engineer', m: 'Mechanical Engineer' },
+    hasWebsite: false,
+    summary:
+      'Mechanical engineer with 6 years in industrial maintenance and process improvement. Experience in predictive maintenance, Six Sigma, and component redesign to cut costs.',
+    experiences: [
+      {
+        company: 'Ironclad Industrial',
+        position: { f: 'Maintenance Engineer', m: 'Maintenance Engineer' },
+        startDate: '2021-06',
+        endDate: '',
+        description:
+          'Reduced unplanned downtime on the production line by 23% by implementing predictive maintenance.',
+      },
+      {
+        company: 'Southgate Forge',
+        position: { f: 'Junior Plant Engineer', m: 'Junior Plant Engineer' },
+        startDate: '2018-03',
+        endDate: '2021-05',
+        description: 'Redesigned 4 critical components that cut manufacturing cost by 15%.',
+      },
+    ],
+    education: [
+      { institution: 'Georgia Institute of Technology', degree: 'B.S. in Mechanical Engineering', startDate: '2012-03', endDate: '2017-12' },
+    ],
+    skills: ['SolidWorks', 'Predictive Maintenance', 'Six Sigma', 'AutoCAD', 'Project Management'],
+    languages: [
+      { name: 'English', level: 'Nativo' },
+      { name: 'Spanish', level: 'B2' },
+    ],
+    certifications: [{ name: 'Six Sigma Green Belt', issuer: 'ASQ', date: '2022-04' }],
+    projects: [],
+  },
+  // Culinary
+  {
+    jobTitle: { f: 'Executive Chef', m: 'Executive Chef' },
+    hasWebsite: false,
+    summary:
+      'Chef with 8 years of experience in signature cuisine and team management. Experience designing seasonal menus, cost control, and running high-volume services.',
+    experiences: [
+      {
+        company: 'The Birchwood Restaurant',
+        position: { f: 'Executive Chef', m: 'Executive Chef' },
+        startDate: '2020-09',
+        endDate: '',
+        description:
+          'Run a kitchen of 9 people and redesigned the seasonal menu, increasing the average check by 18%.',
+      },
+      {
+        company: 'Olive House Bistro',
+        position: { f: 'Sous Chef', m: 'Sous Chef' },
+        startDate: '2017-04',
+        endDate: '2020-08',
+        description: 'Oversaw the hot line during services of up to 120 covers per night.',
+      },
+    ],
+    education: [
+      { institution: 'Culinary Institute of America', degree: 'Culinary Arts Diploma', startDate: '2014-03', endDate: '2016-12' },
+    ],
+    skills: ['Kitchen Management', 'Menu Costing', 'Signature Cuisine', 'Food Safety', 'Team Leadership'],
+    languages: [
+      { name: 'English', level: 'Nativo' },
+      { name: 'Spanish', level: 'B1' },
+      { name: 'Italian', level: 'B1' },
+    ],
+    certifications: [],
+    projects: [],
+  },
+  // Sales
+  {
+    jobTitle: { f: 'B2B Sales Executive', m: 'B2B Sales Executive' },
+    hasWebsite: false,
+    summary:
+      'B2B sales executive with 6 years selling software to enterprise accounts. Track record of exceeding annual targets through prospecting, negotiation, and pipeline management.',
+    experiences: [
+      {
+        company: 'Traxion Software',
+        position: { f: 'Senior Account Executive', m: 'Senior Account Executive' },
+        startDate: '2021-02',
+        endDate: '',
+        description:
+          'Closed USD 620,000 in annual contracts last fiscal year, exceeding target by 34%.',
+      },
+      {
+        company: 'Delta Supply Co.',
+        position: { f: 'Account Executive', m: 'Account Executive' },
+        startDate: '2018-04',
+        endDate: '2021-01',
+        description: 'Built a portfolio of 45 new clients over three years through cold outreach.',
+      },
+    ],
+    education: [
+      { institution: 'Indiana University', degree: 'B.S. in Marketing', startDate: '2013-03', endDate: '2017-12' },
+    ],
+    skills: ['Negotiation', 'CRM (Salesforce)', 'Prospecting', 'Deal Closing', 'Forecasting'],
+    languages: [
+      { name: 'English', level: 'Nativo' },
+      { name: 'Spanish', level: 'B2' },
+    ],
+    certifications: [],
+    projects: [],
+  },
+]
+
 function slugify(fullName: string): string {
-  return fullName
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '')
+  return stripDiacritics(fullName).replace(/[^a-z0-9]+/g, '')
 }
 
-export function generateSampleResume(): ResumeData {
-  const person = pick(NAMES)
-  const profile = pick(PROFESSION_PROFILES)
-  const location = pick(LOCATIONS)
+export function generateSampleResume(locale: 'es' | 'en' = 'es'): ResumeData {
+  const isEn = locale === 'en'
+  const person = pick(isEn ? NAMES_EN : NAMES_ES)
+  const profile = pick(isEn ? PROFESSION_PROFILES_EN : PROFESSION_PROFILES_ES)
+  const location = pick(isEn ? LOCATIONS_EN : LOCATIONS_ES)
   const handle = slugify(person.fullName)
+  const emailDomain = isEn ? 'example.com' : 'ejemplo.com'
 
   return {
     personalInfo: {
       fullName: person.fullName,
       jobTitle: profile.jobTitle[person.gender],
-      email: `${handle}@ejemplo.com`,
+      email: `${handle}@${emailDomain}`,
       phone: location.phone(),
       location: location.label,
       website: profile.hasWebsite ? `https://${handle}.dev` : '',

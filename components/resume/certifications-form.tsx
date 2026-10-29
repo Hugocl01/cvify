@@ -1,9 +1,14 @@
 'use client'
 
-import { Plus, Trash2, Award } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { Plus, Award } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { FieldGroup, Field, FieldLabel } from '@/components/ui/field'
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyContent } from '@/components/ui/empty'
+import { DraggableItem } from './draggable-item'
+import { SortableList, SortableRow } from './sortable-list'
+import { moveItem } from '@/lib/utils'
 import type { Certification } from '@/types/resume'
 
 interface CertificationsFormProps {
@@ -11,90 +16,101 @@ interface CertificationsFormProps {
   onAdd: () => void
   onUpdate: (id: string, field: keyof Certification, value: string) => void
   onRemove: (id: string) => void
+  onReorder: (certifications: Certification[]) => void
 }
 
-export function CertificationsForm({ certifications, onAdd, onUpdate, onRemove }: CertificationsFormProps) {
+export function CertificationsForm({ certifications, onAdd, onUpdate, onRemove, onReorder }: CertificationsFormProps) {
+  const t = useTranslations('forms.certifications')
   return (
     <div className="space-y-4">
       {certifications.length === 0 ? (
-        <div className="text-center py-6 border border-dashed rounded-lg bg-muted/30">
-          <Award className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
-          <p className="text-sm text-muted-foreground mb-3">No has añadido certificaciones</p>
-          <Button type="button" variant="outline" size="sm" onClick={onAdd}>
-            <Plus className="w-4 h-4 mr-1" />
-            Añadir certificación
-          </Button>
-        </div>
+        <Empty className="border bg-muted/30 gap-3 md:p-8">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Award />
+            </EmptyMedia>
+            <EmptyTitle className="text-sm font-normal text-muted-foreground">{t('emptyTitle')}</EmptyTitle>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button type="button" variant="outline" size="sm" onClick={onAdd}>
+              <Plus className="w-4 h-4 mr-1" />
+              {t('addButton')}
+            </Button>
+          </EmptyContent>
+        </Empty>
       ) : (
         <>
-          {certifications.map((cert, index) => (
-            <div
-              key={cert.id}
-              className="item-enter p-4 border rounded-lg bg-card space-y-4 relative"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-muted-foreground">
-                  Certificacion {index + 1}
-                </span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                  onClick={() => onRemove(cert.id)}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </div>
+          <SortableList
+            items={certifications}
+            getId={(cert) => cert.id}
+            getLabel={(cert) => cert.name || t('fallbackLabel')}
+            onReorder={onReorder}
+          >
+            <div className="space-y-4">
+              {certifications.map((cert, index) => (
+                <SortableRow key={cert.id} id={cert.id}>
+                  {(drag) => (
+                    <DraggableItem
+                      dragHandle={drag}
+                      label={t('itemLabel', { index: index + 1 })}
+                      onRemove={() => onRemove(cert.id)}
+                      canMoveUp={index > 0}
+                      canMoveDown={index < certifications.length - 1}
+                      onMoveUp={() => onReorder(moveItem(certifications, index, index - 1))}
+                      onMoveDown={() => onReorder(moveItem(certifications, index, index + 1))}
+                    >
+                      <FieldGroup className="gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <Field>
+                            <FieldLabel>{t('nameLabel')}</FieldLabel>
+                            <Input
+                              placeholder={t('namePlaceholder')}
+                              value={cert.name}
+                              onChange={(e) => onUpdate(cert.id, 'name', e.target.value)}
+                            />
+                          </Field>
 
-              <FieldGroup className="gap-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field>
-                    <FieldLabel>Nombre del certificado</FieldLabel>
-                    <Input
-                      placeholder="AWS Solutions Architect"
-                      value={cert.name}
-                      onChange={(e) => onUpdate(cert.id, 'name', e.target.value)}
-                    />
-                  </Field>
+                          <Field>
+                            <FieldLabel>{t('issuerLabel')}</FieldLabel>
+                            <Input
+                              placeholder={t('issuerPlaceholder')}
+                              value={cert.issuer}
+                              onChange={(e) => onUpdate(cert.id, 'issuer', e.target.value)}
+                            />
+                          </Field>
+                        </div>
 
-                  <Field>
-                    <FieldLabel>Emisor</FieldLabel>
-                    <Input
-                      placeholder="Amazon Web Services"
-                      value={cert.issuer}
-                      onChange={(e) => onUpdate(cert.id, 'issuer', e.target.value)}
-                    />
-                  </Field>
-                </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <Field>
+                            <FieldLabel>{t('dateLabel')}</FieldLabel>
+                            <Input
+                              type="month"
+                              value={cert.date}
+                              onChange={(e) => onUpdate(cert.id, 'date', e.target.value)}
+                            />
+                          </Field>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field>
-                    <FieldLabel>Fecha de obtencion</FieldLabel>
-                    <Input
-                      type="month"
-                      value={cert.date}
-                      onChange={(e) => onUpdate(cert.id, 'date', e.target.value)}
-                    />
-                  </Field>
-
-                  <Field>
-                    <FieldLabel>URL del certificado (opcional)</FieldLabel>
-                    <Input
-                      type="url"
-                      placeholder="https://credential.net/..."
-                      value={cert.url}
-                      onChange={(e) => onUpdate(cert.id, 'url', e.target.value)}
-                    />
-                  </Field>
-                </div>
-              </FieldGroup>
+                          <Field>
+                            <FieldLabel>{t('urlLabel')}</FieldLabel>
+                            <Input
+                              type="url"
+                              placeholder={t('urlPlaceholder')}
+                              value={cert.url}
+                              onChange={(e) => onUpdate(cert.id, 'url', e.target.value)}
+                            />
+                          </Field>
+                        </div>
+                      </FieldGroup>
+                    </DraggableItem>
+                  )}
+                </SortableRow>
+              ))}
             </div>
-          ))}
+          </SortableList>
 
           <Button type="button" variant="outline" className="w-full" onClick={onAdd}>
             <Plus className="w-4 h-4 mr-2" />
-            Añadir otra certificación
+            {t('addAnother')}
           </Button>
         </>
       )}

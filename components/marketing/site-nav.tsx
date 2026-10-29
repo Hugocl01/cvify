@@ -1,0 +1,94 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { m, useScroll, useSpring } from 'motion/react'
+import { Briefcase, FileText, LayoutGrid } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { Link, usePathname } from '@/i18n/routing'
+import { useApplications } from '@/hooks/use-applications'
+import { dueFollowUps } from '@/lib/applications'
+import { LogoMark } from './logo'
+import { ThemeToggle } from './theme-toggle'
+import { cn } from '@/lib/utils'
+
+/** Shared top nav for pages outside the editor (landing, gallery, dashboard, legal). */
+export function SiteNav({ wide = false }: { wide?: boolean }) {
+  const t = useTranslations('templateGallery')
+  const tApplications = useTranslations('applications')
+  const tCommon = useTranslations('common')
+  const pathname = usePathname()
+  const { applications } = useApplications()
+  const due = applications ? dueFollowUps(applications).length : 0
+  const [scrolled, setScrolled] = useState(false)
+  const { scrollYProgress } = useScroll()
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, restDelta: 0.001 })
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const links = [
+    { href: '/templates', label: t('navTemplates'), Icon: LayoutGrid },
+    { href: '/dashboard', label: t('navDashboard'), Icon: FileText },
+    { href: '/applications', label: tApplications('navLink'), Icon: Briefcase },
+  ]
+
+  return (
+    <header
+      className={cn(
+        'sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-300',
+        scrolled ? 'border-b border-border/70 bg-background/75 backdrop-blur-xl' : 'border-b border-transparent',
+      )}
+    >
+      <div className={cn('mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:gap-6 sm:px-6', wide ? 'max-w-6xl' : 'max-w-5xl')}>
+        <Link href="/" aria-label="CVify" className="group flex shrink-0 items-center gap-2.5">
+          <LogoMark className="size-6 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:rotate-[-8deg] group-hover:scale-110" />
+          <span className="font-editorial hidden text-[17px] tracking-tight sm:inline">CVify</span>
+        </Link>
+        <nav aria-label={tCommon('mainNavigation')} className="flex items-center gap-0.5 text-[13px] sm:gap-1">
+          {links.map((link) => {
+            const active = pathname === link.href
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'relative rounded-full px-2.5 py-1.5 transition-colors sm:px-3.5',
+                  active ? 'text-foreground' : 'text-foreground/70 hover:text-foreground',
+                )}
+              >
+                {active && (
+                  <m.span
+                    layoutId="nav-pill"
+                    className="absolute inset-0 rounded-full bg-accent"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                  />
+                )}
+                {/* Below ~380px the three labels don't fit next to the logo and theme toggle: show icons, keep the names for screen readers. */}
+                <link.Icon className="relative size-4 min-[380px]:hidden" aria-hidden />
+                <span className="relative max-[379px]:sr-only">{link.label}</span>
+                {link.href === '/applications' && due > 0 && (
+                  <span className="relative ml-1.5 inline-grid h-4 min-w-4 place-items-center rounded-full bg-amber-700 px-1 text-[10px] font-semibold leading-none text-white tabular-nums" aria-hidden>
+                    {due}
+                  </span>
+                )}
+                {link.href === '/applications' && due > 0 && <span className="sr-only">{tApplications('dueBadge', { count: due })}</span>}
+              </Link>
+            )
+          })}
+          <span className="mx-1 hidden h-4 w-px bg-border sm:block" aria-hidden />
+          <ThemeToggle />
+        </nav>
+      </div>
+      <m.div
+        aria-hidden
+        className="absolute inset-x-0 bottom-[-1px] h-[2px] origin-left bg-brand"
+        style={{ scaleX: progress }}
+      />
+    </header>
+  )
+}
