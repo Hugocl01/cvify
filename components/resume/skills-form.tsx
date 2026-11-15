@@ -36,6 +36,7 @@ export function SkillsForm({ skills, onAdd, onRemove }: SkillsFormProps) {
     <div className="space-y-5">
       <div className="flex gap-2">
         <Input
+          aria-label={t('inputLabel')}
           placeholder={t('placeholder')}
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}

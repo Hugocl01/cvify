@@ -7,6 +7,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { SkipLink } from '@/components/a11y/skip-link'
+import { DocumentStoreProvider } from '@/components/document/document-store-provider'
 import { MotionProvider } from '@/components/motion/motion-provider'
 import { RegisterServiceWorker } from '@/components/pwa/register-service-worker'
 import { routing } from '@/i18n/routing'
@@ -86,7 +87,9 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <SkipLink label={tCommon('skipToContent')} />
-            <MotionProvider>{children}</MotionProvider>
+            <MotionProvider>
+              <DocumentStoreProvider>{children}</DocumentStoreProvider>
+            </MotionProvider>
             <Toaster />
             <Analytics />
             <RegisterServiceWorker />

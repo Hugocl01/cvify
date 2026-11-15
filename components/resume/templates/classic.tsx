@@ -1,5 +1,6 @@
 import type { ResumePreviewProps, SectionType } from './shared'
-import { formatDate, getTypographyStyles, heading, renderLanguages, renderCertifications, renderProjects, renderCustomSections, renderOrderedSections, renderSummary, fieldFallback} from './shared'
+import { formatDate, getTypographyStyles, heading, renderLanguages, renderCertifications, renderProjects, renderCustomSections, renderOrderedSections, renderSummary, fieldFallback } from './shared'
+import { ClassicHeader } from './headers/classic'
 
 export function ClassicTemplate({ data, settings }: ResumePreviewProps) {
   const { personalInfo, summary, customSections, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
@@ -85,15 +86,7 @@ export function ClassicTemplate({ data, settings }: ResumePreviewProps) {
 
   return (
     <div className="p-8 bg-white h-full" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
-      <div className="text-center mb-6 pb-4 border-b-2" style={{ borderColor: primaryColor }}>
-        <h1 className="text-2xl font-bold text-gray-900">{personalInfo.fullName || fieldFallback(settings.contentLanguage, 'fullName')}</h1>
-        <p className="text-sm text-gray-600 mt-1">{personalInfo.jobTitle || fieldFallback(settings.contentLanguage, 'jobTitle')}</p>
-        <div className="flex justify-center flex-wrap gap-4 mt-2 text-xs text-gray-500">
-          {personalInfo.email && <span>{personalInfo.email}</span>}
-          {personalInfo.phone && <span>{personalInfo.phone}</span>}
-          {personalInfo.location && <span>{personalInfo.location}</span>}
-        </div>
-      </div>
+      <ClassicHeader personalInfo={personalInfo} settings={settings} />
       {renderSummary(summary, { center: true })}
       {renderOrderedSections(sectionOrder, renderSection, () => renderCustomSections(customSections, { center: true, contentLanguage: settings.contentLanguage }))}
     </div>

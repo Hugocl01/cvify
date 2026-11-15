@@ -21,7 +21,7 @@ import { Stagger, StaggerItem } from '@/components/motion/reveal'
 import { useApplications } from '@/hooks/use-applications'
 import { trackEvent } from '@/lib/analytics'
 import { safeHref } from '@/lib/sanitize'
-import { useDocumentStore } from '@/hooks/use-document-store'
+import { useSharedDocumentStore } from '@/components/document/document-store-provider'
 import { useRouter } from '@/i18n/routing'
 import { FOLLOW_UP_DAYS, addDays, dueFollowUps, groupByStatus, isFollowUpDue, nextStatus, statusChange, summarize, todayIso } from '@/lib/applications'
 import { APPLICATION_STATUSES, type ApplicationStatus, type JobApplication } from '@/types/application'
@@ -41,7 +41,7 @@ export function ApplicationsBoard() {
   const locale = useLocale()
   const router = useRouter()
   const { applications, isLoaded, add, update, remove, merge } = useApplications()
-  const store = useDocumentStore()
+  const store = useSharedDocumentStore()
   const [dialog, setDialog] = useState<{ id: string | null; draft: ApplicationDraft } | null>(null)
   // The column a card was just moved into, so it can flash once to show where the card went.
   const [landed, setLanded] = useState<{ status: ApplicationStatus; n: number } | null>(null)
@@ -138,7 +138,7 @@ export function ApplicationsBoard() {
       </Stagger>
 
       {dueCount > 0 && (
-        <div role="status" className="mb-4 flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-[13px] text-amber-800 dark:text-amber-300">
+        <div role="status" className="mb-4 flex items-center gap-2.5 rounded-xl border border-warning/30 bg-warning/10 px-4 py-2.5 text-[13px] text-warning">
           <BellRing className="size-4 shrink-0" />
           {t('dueBanner', { count: dueCount })}
         </div>
@@ -242,7 +242,7 @@ export function ApplicationsBoard() {
                           </p>
 
                           {isFollowUpDue(app) ? (
-                            <div className="mt-2 rounded-lg bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-800 dark:text-amber-300">
+                            <div className="mt-2 rounded-lg bg-warning/10 px-2 py-1.5 text-[11px] text-warning">
                               <p className="flex items-center gap-1 font-medium">
                                 <BellRing className="size-3" />
                                 {t('followUpDue')}
@@ -251,7 +251,7 @@ export function ApplicationsBoard() {
                                 <button
                                   type="button"
                                   onClick={() => update(app.id, { followUpDate: addDays(todayIso(), FOLLOW_UP_DAYS) })}
-                                  className="inline-flex items-center gap-1 rounded-md bg-amber-500/20 px-1.5 py-0.5 transition-colors hover:bg-amber-500/30"
+                                  className="inline-flex items-center gap-1 rounded-md bg-warning/20 px-1.5 py-0.5 transition-colors hover:bg-warning/30"
                                 >
                                   <Check className="size-3" />
                                   {t('followUpDone', { days: FOLLOW_UP_DAYS })}

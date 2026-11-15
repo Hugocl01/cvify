@@ -1,5 +1,6 @@
 import type { ResumePreviewProps, SectionType } from './shared'
 import { formatDate, getTypographyStyles, renderCertifications, renderProjects, renderCustomSections, renderOrderedSections, renderSummary } from './shared'
+import { DeveloperContacts } from './headers/developer-contacts'
 
 // Terminal-command-flavored labels, kept in this file since they're a stylistic
 // flourish specific to this template rather than a generic section heading.
@@ -120,11 +121,7 @@ export function DeveloperTemplate({ data, settings }: ResumePreviewProps) {
           {personalInfo.fullName || cmd.name}
         </h1>
         <p className="mt-1" style={{ color: primaryColor, fontSize: typo.fontSize.subheading }}>{personalInfo.jobTitle || cmd.title}</p>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-gray-500">
-          {personalInfo.email && <span>{personalInfo.email}</span>}
-          {personalInfo.phone && <span>{personalInfo.phone}</span>}
-          {personalInfo.location && <span>{personalInfo.location}</span>}
-        </div>
+        <DeveloperContacts personalInfo={personalInfo} settings={settings} />
       </div>
       {renderSummary(summary)}
       {renderOrderedSections(sectionOrder, renderSection, () => renderCustomSections(customSections, { contentLanguage: settings.contentLanguage }))}

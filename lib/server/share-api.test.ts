@@ -66,6 +66,21 @@ describe('createShare', () => {
     expect((await createShare(post({ ct: 'abc', iv: IV }, { 'x-forwarded-for': '198.51.100.1' }), store)).status).toBe(201)
   })
 
+  it("can't be dodged by writing a fake address into x-forwarded-for", async () => {
+    // A client controls the start of the list; the proxy appends the real address at the end.
+    const send = (fake: number) =>
+      createShare(post({ ct: 'abc', iv: IV }, { 'x-forwarded-for': `10.0.0.${fake}, 203.0.113.9` }), store)
+    for (let i = 0; i < RATE_LIMIT.max; i++) expect((await send(i)).status).toBe(201)
+    expect((await send(99)).status).toBe(429)
+  })
+
+  it('prefers the address the platform sets over forwarded headers', async () => {
+    const send = (forwarded: string) =>
+      createShare(post({ ct: 'abc', iv: IV }, { 'x-vercel-forwarded-for': '203.0.113.9', 'x-forwarded-for': forwarded }), store)
+    for (let i = 0; i < RATE_LIMIT.max; i++) expect((await send(`10.0.0.${i}`)).status).toBe(201)
+    expect((await send('10.9.9.9')).status).toBe(429)
+  })
+
   it('is a 404 when short links are not configured', async () => {
     expect((await createShare(post({ ct: 'abc', iv: IV }), null)).status).toBe(404)
   })

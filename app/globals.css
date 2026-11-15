@@ -36,6 +36,13 @@
   --chart-5: oklch(0.769 0.188 70.08);
   --brand: oklch(0.52 0.19 259);          /* the one accent: focus, highlights, glows. 0.52 keeps text-brand at >=4.5:1 on white, the grey canvas and brand-soft */
   --brand-soft: oklch(0.52 0.19 259 / 0.12);
+  /* Status colours (not accents): both clear 4.5:1 as text on white and on their own /10 tint.
+     Tailwind's amber-600, used before for warning text, measured ~3.2:1 on white. */
+  --success: oklch(0.52 0.11 160);
+  --warning: oklch(0.54 0.14 55);
+  --warning-foreground: oklch(0.99 0 0);
+  /* Modal backdrop: the canvas hue, not pure black */
+  --scrim: oklch(0.2 0.01 275 / 0.45);
   --radius: 0.75rem;
   --sidebar: oklch(0.966 0.0015 275);
   --sidebar-foreground: oklch(0.22 0.004 275);
@@ -74,6 +81,10 @@
   --chart-5: oklch(0.645 0.246 16.439);
   --brand: oklch(0.7 0.16 259);
   --brand-soft: oklch(0.7 0.16 259 / 0.16);
+  --success: oklch(0.76 0.14 160);
+  --warning: oklch(0.8 0.14 75);
+  --warning-foreground: oklch(0.18 0.003 275);
+  --scrim: oklch(0.08 0.005 275 / 0.6);
   --sidebar: oklch(0.18 0.003 275);
   --sidebar-foreground: oklch(0.965 0.002 275);
   --sidebar-primary: oklch(0.965 0.002 275);
@@ -108,6 +119,10 @@
   --color-ring: var(--ring);
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-scrim: var(--scrim);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -163,6 +178,21 @@
   .font-editorial {
     font-weight: 600;
     letter-spacing: -0.021em;
+  }
+  /* Secondary controls that only appear on hover — but only where hover exists.
+     On touch screens they stay visible; with a keyboard they appear as soon as
+     focus enters the row (put `group` on the row). */
+  @media (hover: hover) and (pointer: fine) {
+    .hover-reveal {
+      opacity: 0;
+      transition: opacity 200ms;
+    }
+    .group:hover .hover-reveal,
+    .group:focus-within .hover-reveal,
+    .hover-reveal:focus-visible,
+    .hover-reveal:focus-within {
+      opacity: 1;
+    }
   }
 }
 

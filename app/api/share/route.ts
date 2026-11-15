@@ -1,3 +1,4 @@
+import { guarded } from '@/lib/server/log'
 import { createShare, status } from '@/lib/server/share-api'
 import { getShareStore } from '@/lib/server/share-store'
 
@@ -5,9 +6,9 @@ import { getShareStore } from '@/lib/server/share-store'
 export const dynamic = 'force-dynamic'
 
 export function GET() {
-  return status(getShareStore())
+  return guarded('share.status', () => status(getShareStore()))
 }
 
 export function POST(request: Request) {
-  return createShare(request, getShareStore())
+  return guarded('share.create', () => createShare(request, getShareStore()))
 }

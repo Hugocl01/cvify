@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { normalizeDocument, createBlankDocument, normalizeResumeData, normalizeSectionOrder, defaultResumeData } from './document-normalize'
+import { normalizeDocument, createBlankDocument, isUntouchedDocument, normalizeResumeData, normalizeSectionOrder, defaultResumeData } from './document-normalize'
 
 describe('normalizeDocument', () => {
   it('treats a document with no `kind` field as a resume (the pre-cover-letter shape)', () => {
@@ -149,5 +149,59 @@ describe('section order', () => {
     expect(normalizeSectionOrder(['experience', 'experience', 'banana', 'custom', 'custom'])).toEqual(['experience', 'custom'])
     expect(normalizeSectionOrder(undefined)).toEqual(defaultResumeData.sectionOrder)
     expect(normalizeSectionOrder([])).toEqual(defaultResumeData.sectionOrder)
+  })
+})
+
+describe('normalizeResumeData keeps the list sections well-formed', () => {
+  it('replaces anything that is not a list with an empty one', () => {
+    const data = normalizeResumeData({ experiences: 'roto', education: { 0: 'x' }, skills: 7, languages: null, certifications: 'x', projects: true, customSections: 'x' })
+    expect(data.experiences).toEqual([])
+    expect(data.education).toEqual([])
+    expect(data.skills).toEqual([])
+    expect(data.languages).toEqual([])
+    expect(data.certifications).toEqual([])
+    expect(data.projects).toEqual([])
+    expect(data.customSections).toEqual([])
+  })
+
+  it('drops entries a template could not read fields from', () => {
+    const experience = { id: 'e1', company: 'Acme', position: 'Dev', startDate: '', endDate: '', description: '' }
+    const data = normalizeResumeData({ experiences: [null, 5, 'x', [experience], experience], skills: ['TS', 3, null, 'React'] })
+    expect(data.experiences).toEqual([experience])
+    expect(data.skills).toEqual(['TS', 'React'])
+  })
+
+  it('falls back to an empty summary when it is not text', () => {
+    expect(normalizeResumeData({ summary: { evil: true } }).summary).toBe('')
+    expect(normalizeResumeData({ summary: 'Hola' }).summary).toBe('Hola')
+  })
+
+  it('leaves well-formed data untouched', () => {
+    const experience = { id: 'e1', company: 'Acme', position: 'Dev', startDate: '2020-01', endDate: '', description: 'x' }
+    const data = normalizeResumeData({ summary: 'Resumen', experiences: [experience], skills: ['TS'] })
+    expect(data.experiences).toEqual([experience])
+    expect(data.skills).toEqual(['TS'])
+    expect(data.summary).toBe('Resumen')
+  })
+})
+
+describe('isUntouchedDocument', () => {
+  it('is true for a new document of either kind, also after a round trip through storage', () => {
+    for (const kind of ['resume', 'cover-letter'] as const) {
+      const blank = createBlankDocument(kind, 'Nuevo')
+      expect(isUntouchedDocument(blank)).toBe(true)
+      expect(isUntouchedDocument(normalizeDocument(JSON.parse(JSON.stringify(blank)))!)).toBe(true)
+    }
+  })
+
+  it('is false as soon as something is written', () => {
+    const resume = createBlankDocument('resume', 'CV')
+    if (resume.kind !== 'resume') throw new Error()
+    expect(isUntouchedDocument({ ...resume, data: { ...resume.data, personalInfo: { ...resume.data.personalInfo, fullName: 'Ana' } } })).toBe(false)
+    expect(isUntouchedDocument({ ...resume, data: { ...resume.data, skills: ['TS'] } })).toBe(false)
+
+    const letter = createBlankDocument('cover-letter', 'Carta')
+    if (letter.kind !== 'cover-letter') throw new Error()
+    expect(isUntouchedDocument({ ...letter, data: { ...letter.data, recipient: { ...letter.data.recipient, companyName: 'Acme' } } })).toBe(false)
   })
 })

@@ -1,5 +1,6 @@
 import type { ResumePreviewProps } from './shared'
-import { formatDate, getTypographyStyles, heading, renderLanguages, renderCertifications, renderProjects, renderCustomSections, renderSummary, fieldFallback} from './shared'
+import { formatDate, getTypographyStyles, heading, renderLanguages, renderCertifications, renderProjects, renderCustomSections, renderSummary, fieldFallback } from './shared'
+import { TimelineHeader } from './headers/timeline'
 
 export function TimelineTemplate({ data, settings }: ResumePreviewProps) {
   const { personalInfo, summary, customSections, experiences, education, skills, languages, certifications, projects } = data
@@ -8,16 +9,7 @@ export function TimelineTemplate({ data, settings }: ResumePreviewProps) {
 
   return (
     <div className="p-8 bg-white h-full" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
-      <div className="mb-6">
-        <h1 className="text-xl font-bold text-gray-900">{personalInfo.fullName || fieldFallback(settings.contentLanguage, 'fullName')}</h1>
-        <p className="text-sm" style={{ color: primaryColor }}>{personalInfo.jobTitle || fieldFallback(settings.contentLanguage, 'jobTitle')}</p>
-        <div className="flex flex-wrap gap-3 mt-2 text-xs text-gray-500">
-          {personalInfo.email && <span>{personalInfo.email}</span>}
-          {personalInfo.phone && <span>{personalInfo.phone}</span>}
-          {personalInfo.location && <span>{personalInfo.location}</span>}
-        </div>
-      </div>
-
+      <TimelineHeader personalInfo={personalInfo} settings={settings} />
       {renderSummary(summary)}
       <div className="relative">
         {/* Timeline line */}

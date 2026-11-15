@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test.describe('public pages', () => {
   test('landing renders its hero, nav and calls to action', async ({ page }) => {

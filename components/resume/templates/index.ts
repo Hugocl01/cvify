@@ -1,4 +1,7 @@
+import type { ComponentType } from 'react'
 import dynamic from 'next/dynamic'
+import type { TemplateType } from '@/types/resume'
+import type { ResumePreviewProps } from './shared'
 
 // Code-split per template: the editor only ever renders the one template the
 // active document uses, but a static import of all 24 would still put every
@@ -34,4 +37,4 @@ export const templateComponents = {
   impact: dynamic(() => import('./impact').then((m) => m.ImpactTemplate)),
   'soft-sidebar': dynamic(() => import('./soft-sidebar').then((m) => m.SoftSidebarTemplate)),
   cards: dynamic(() => import('./cards').then((m) => m.CardsTemplate)),
-}
+} satisfies Record<TemplateType, ComponentType<ResumePreviewProps>>

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { AnimatePresence, m } from 'motion/react'
 import { Search, X, FileText, Mail, MoreVertical, Copy, Pencil, Trash2, Plus, LayoutGrid, TriangleAlert } from 'lucide-react'
-import { useDocumentStore } from '@/hooks/use-document-store'
+import { useSharedDocumentStore } from '@/components/document/document-store-provider'
 import { Link, useRouter } from '@/i18n/routing'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { getBackupReminderDays } from '@/lib/backup-tracker'
 import { BackupCard } from './backup-card'
+import { SyncCard } from './sync-card'
 import { TemplateThumb } from '@/components/template-gallery/template-thumb'
 import { FilterChips } from '@/components/ui/filter-chips'
 import { Spotlight } from '@/components/motion/spotlight'
@@ -57,7 +58,7 @@ export function DashboardGrid() {
   const tGallery = useTranslations('templateGallery')
   const locale = useLocale()
   const router = useRouter()
-  const store = useDocumentStore()
+  const store = useSharedDocumentStore()
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
   const [renameTarget, setRenameTarget] = useState<CvifyDocument | null>(null)
@@ -69,11 +70,12 @@ export function DashboardGrid() {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="rounded-xl border bg-card p-4 flex flex-col gap-3">
-            <Skeleton className="h-28 w-full rounded-xl" />
+          // Same box as a loaded card (rounded-2xl, p-5, h-32 thumb, title, badge row, button) so nothing jumps when the store loads.
+          <div key={i} className="flex flex-col rounded-2xl border bg-card p-5 shadow-[var(--shadow-lift)]">
+            <Skeleton className="mb-4 h-32 w-full rounded-xl" />
             <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-3 w-1/3" />
-            <Skeleton className="h-8 w-full" />
+            <Skeleton className="mb-4 mt-2 h-3.5 w-1/2" />
+            <Skeleton className="h-8 w-full rounded-lg" />
           </div>
         ))}
       </div>
@@ -108,7 +110,7 @@ export function DashboardGrid() {
         <EmptyContent>
           <Button asChild>
             <Link href="/templates">
-              <LayoutGrid className="w-4 h-4 mr-2" />
+              <LayoutGrid className="w-4 h-4" />
               {t('emptyCta')}
             </Link>
           </Button>
@@ -157,6 +159,7 @@ export function DashboardGrid() {
           <InputGroupInput
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label={t('searchLabel')}
             placeholder={t('searchPlaceholder')}
           />
           {query && (
@@ -172,7 +175,7 @@ export function DashboardGrid() {
 
         <Button asChild variant="outline" className="sm:ml-auto">
           <Link href="/templates">
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus className="w-4 h-4" />
             {t('newCta')}
           </Link>
         </Button>
@@ -210,7 +213,7 @@ export function DashboardGrid() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => store.duplicateDocument(doc.id)}>
-                      <Copy className="w-4 h-4 mr-2" />
+                      <Copy className="w-4 h-4" />
                       {t('duplicate')}
                     </DropdownMenuItem>
                     <DropdownMenuItem
@@ -219,14 +222,14 @@ export function DashboardGrid() {
                         setRenameTarget(doc)
                       }}
                     >
-                      <Pencil className="w-4 h-4 mr-2" />
+                      <Pencil className="w-4 h-4" />
                       {t('rename')}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => setDeleteTarget(doc)}
                       className="text-destructive focus:text-destructive"
                     >
-                      <Trash2 className="w-4 h-4 mr-2" />
+                      <Trash2 className="w-4 h-4" />
                       {t('delete')}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -267,6 +270,7 @@ export function DashboardGrid() {
 
       <Reveal y={28}>
         <BackupCard store={store} />
+        <SyncCard store={store} />
       </Reveal>
 
       <Dialog open={renameTarget !== null} onOpenChange={(open) => !open && setRenameTarget(null)}>
@@ -302,7 +306,7 @@ export function DashboardGrid() {
                 if (deleteTarget) store.deleteDocument(deleteTarget.id)
                 setDeleteTarget(null)
               }}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {tCommon('delete')}
             </AlertDialogAction>

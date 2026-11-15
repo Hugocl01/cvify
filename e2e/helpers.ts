@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 // Playwright runs from the repo root.
@@ -31,4 +32,23 @@ export async function storedDocumentNames(page: Page): Promise<string[]> {
         }
       }),
   )
+}
+
+/** The text and link annotations of a PDF file on disk — what a text extractor or an ATS would see. */
+export async function readPdf(file: string): Promise<{ text: string; links: string[]; pages: number; images: number }> {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await readFile(file)), useSystemFonts: true }).promise
+  let text = ''
+  let images = 0
+  const links: string[] = []
+  for (let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n)
+    const content = await page.getTextContent()
+    text += content.items.map((item) => ('str' in item ? item.str + (item.hasEOL ? '\n' : ' ') : '')).join('') + '\n'
+    for (const annotation of await page.getAnnotations()) if (annotation.url) links.push(annotation.url)
+    // Pictures drawn on the page: none in a vector PDF, one per page in a screenshot one.
+    const { fnArray } = await page.getOperatorList()
+    images += fnArray.filter((op) => op === pdfjs.OPS.paintImageXObject || op === pdfjs.OPS.paintInlineImageXObject).length
+  }
+  return { text, links, pages: doc.numPages, images }
 }

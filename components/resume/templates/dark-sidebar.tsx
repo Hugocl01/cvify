@@ -1,5 +1,6 @@
 import type { ResumePreviewProps } from './shared'
-import { formatDate, getTypographyStyles, heading, renderProjects, renderCustomSections, renderSummary, fieldFallback} from './shared'
+import { formatDate, getTypographyStyles, heading, renderProjects, renderCustomSections, renderSummary, fieldFallback } from './shared'
+import { DarkSidebarPhoto } from './headers/dark-sidebar-photo'
 
 export function DarkSidebarTemplate({ data, settings }: ResumePreviewProps) {
   const { personalInfo, summary, customSections, experiences, education, skills, languages, certifications, projects } = data
@@ -9,11 +10,7 @@ export function DarkSidebarTemplate({ data, settings }: ResumePreviewProps) {
   return (
     <div className="h-full flex bg-white" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
       <div className="w-1/3 bg-gray-900 text-white p-5">
-        {personalInfo.photo && (
-          <div className="w-20 h-20 rounded-full overflow-hidden mx-auto mb-4 border-2" style={{ borderColor: primaryColor }}>
-            <img src={personalInfo.photo} alt="" className="w-full h-full object-cover" />
-          </div>
-        )}
+        <DarkSidebarPhoto personalInfo={personalInfo} settings={settings} />
         <div className="space-y-4 text-xs">
           <div>
             <h3 className="font-bold uppercase tracking-wider mb-2" style={{ color: primaryColor }}>{heading(settings.contentLanguage, 'contact')}</h3>

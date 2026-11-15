@@ -1,4 +1,7 @@
+import type { ComponentType } from 'react'
 import dynamic from 'next/dynamic'
+import type { TemplateType } from '@/types/resume'
+import type { CoverLetterPreviewProps } from './shared'
 
 // Code-split per template — see components/resume/templates/index.ts for why.
 export const coverLetterTemplateComponents = {
@@ -30,4 +33,4 @@ export const coverLetterTemplateComponents = {
   impact: dynamic(() => import('./impact').then((m) => m.ImpactCoverLetterTemplate)),
   'soft-sidebar': dynamic(() => import('./soft-sidebar').then((m) => m.SoftSidebarCoverLetterTemplate)),
   cards: dynamic(() => import('./cards').then((m) => m.CardsCoverLetterTemplate)),
-}
+} satisfies Record<TemplateType, ComponentType<CoverLetterPreviewProps>>

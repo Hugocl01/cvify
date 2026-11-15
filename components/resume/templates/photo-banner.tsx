@@ -1,5 +1,6 @@
 import type { ResumePreviewProps, SectionType } from './shared'
-import { formatDate, getTypographyStyles, heading, renderLanguages, renderCertifications, renderProjects, renderCustomSections, renderOrderedSections, renderSummary, fieldFallback} from './shared'
+import { formatDate, getTypographyStyles, heading, renderLanguages, renderCertifications, renderProjects, renderCustomSections, renderOrderedSections, renderSummary, fieldFallback } from './shared'
+import { PhotoBannerHeader } from './headers/photo-banner'
 
 export function PhotoBannerTemplate({ data, settings }: ResumePreviewProps) {
   const { personalInfo, summary, customSections, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
@@ -88,16 +89,7 @@ export function PhotoBannerTemplate({ data, settings }: ResumePreviewProps) {
 
   return (
     <div className="bg-white h-full" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
-      <div className="relative h-40 overflow-hidden" style={{ backgroundColor: primaryColor }}>
-        {personalInfo.photo && (
-          <img src={personalInfo.photo} alt="" className="w-full h-full object-cover" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-        <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-          <h1 className="text-2xl font-bold">{personalInfo.fullName || fieldFallback(settings.contentLanguage, 'fullName')}</h1>
-          <p className="opacity-90" style={{ fontSize: typo.fontSize.subheading }}>{personalInfo.jobTitle || fieldFallback(settings.contentLanguage, 'jobTitle')}</p>
-        </div>
-      </div>
+      <PhotoBannerHeader personalInfo={personalInfo} settings={settings} />
       <div className="p-6">
         <div className="flex flex-wrap gap-3 mb-5 text-xs text-gray-500">
           {personalInfo.email && <span>{personalInfo.email}</span>}

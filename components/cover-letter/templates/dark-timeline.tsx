@@ -1,5 +1,6 @@
 import type { CoverLetterPreviewProps } from './shared'
-import { getTypographyStyles, fieldFallback, renderLetterBody } from './shared'
+import { getTypographyStyles, renderLetterBody } from './shared'
+import { DarkTimelineHeader } from '@/components/resume/templates/headers/dark-timeline'
 
 export function DarkTimelineCoverLetterTemplate({ data, settings }: CoverLetterPreviewProps) {
   const { personalInfo } = data
@@ -8,16 +9,7 @@ export function DarkTimelineCoverLetterTemplate({ data, settings }: CoverLetterP
 
   return (
     <div className="p-8 bg-gray-950 h-full text-gray-300" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
-      <div className="mb-6">
-        <h1 className="text-xl font-bold text-white">{personalInfo.fullName || fieldFallback(settings.contentLanguage, 'fullName')}</h1>
-        <p style={{ color: primaryColor }}>{personalInfo.jobTitle || fieldFallback(settings.contentLanguage, 'jobTitle')}</p>
-        <div className="flex flex-wrap gap-3 mt-2 text-xs text-gray-500">
-          {personalInfo.email && <span>{personalInfo.email}</span>}
-          {personalInfo.phone && <span>{personalInfo.phone}</span>}
-          {personalInfo.location && <span>{personalInfo.location}</span>}
-        </div>
-      </div>
-
+      <DarkTimelineHeader personalInfo={personalInfo} settings={settings} />
       {/* No dated entries exist for a letter, so the timeline rail is kept as a single
           node marking the letter's date, leading into the body — a decorative echo of
           the CV template's dotted-rail motif rather than a literal port of it. */}

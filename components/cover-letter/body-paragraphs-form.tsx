@@ -42,6 +42,7 @@ export function BodyParagraphsForm({ paragraphs, onAdd, onUpdate, onRemove, onRe
                   onMoveDown={() => onReorder(moveItem(paragraphs, index, index + 1))}
                 >
                   <Textarea
+                    aria-label={t('paragraphLabel', { index: index + 1 })}
                     placeholder={t('placeholder')}
                     rows={4}
                     value={paragraph.text}
@@ -55,7 +56,7 @@ export function BodyParagraphsForm({ paragraphs, onAdd, onUpdate, onRemove, onRe
       </SortableList>
 
       <Button type="button" variant="outline" className="w-full" onClick={onAdd}>
-        <Plus className="w-4 h-4 mr-2" />
+        <Plus className="w-4 h-4" />
         {t('addButton')}
       </Button>
     </div>

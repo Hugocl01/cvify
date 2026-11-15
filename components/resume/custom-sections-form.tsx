@@ -70,7 +70,7 @@ export function CustomSectionsForm({
           </EmptyHeader>
           <EmptyContent>
             <Button type="button" variant="outline" size="sm" onClick={() => onAddSection()}>
-              <Plus className="w-4 h-4 mr-1" />
+              <Plus className="w-4 h-4" />
               {t('createSection')}
             </Button>
             <PresetChips contentLanguage={contentLanguage} onPick={onAddSection} />
@@ -187,7 +187,7 @@ export function CustomSectionsForm({
 
                       <Button type="button" variant="outline" size="sm" className="w-full"
                         onClick={() => onAddItem(section.id)}>
-                        <Plus className="w-4 h-4 mr-1" />
+                        <Plus className="w-4 h-4" />
                         {t('addItem')}
                       </Button>
                     </div>
@@ -198,7 +198,7 @@ export function CustomSectionsForm({
           </SortableList>
 
           <Button type="button" variant="outline" className="w-full" onClick={() => onAddSection()}>
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus className="w-4 h-4" />
             {t('createAnother')}
           </Button>
           <PresetChips contentLanguage={contentLanguage} onPick={onAddSection} />

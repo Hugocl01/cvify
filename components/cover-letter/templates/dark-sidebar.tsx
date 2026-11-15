@@ -1,5 +1,6 @@
 import type { CoverLetterPreviewProps } from './shared'
 import { getTypographyStyles, fieldFallback, renderLetterBody } from './shared'
+import { DarkSidebarPhoto } from '@/components/resume/templates/headers/dark-sidebar-photo'
 
 export function DarkSidebarCoverLetterTemplate({ data, settings }: CoverLetterPreviewProps) {
   const { personalInfo } = data
@@ -10,11 +11,7 @@ export function DarkSidebarCoverLetterTemplate({ data, settings }: CoverLetterPr
     <div className="h-full flex bg-white" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
       {/* Sidebar — mirrors the CV template's contact block; skills/languages/certifications don't apply to a letter */}
       <div className="w-1/3 bg-gray-900 text-white p-5">
-        {personalInfo.photo && (
-          <div className="w-20 h-20 rounded-full overflow-hidden mx-auto mb-4 border-2" style={{ borderColor: primaryColor }}>
-            <img src={personalInfo.photo} alt="" className="w-full h-full object-cover" />
-          </div>
-        )}
+        <DarkSidebarPhoto personalInfo={personalInfo} settings={settings} />
         <div className="space-y-1 text-xs text-gray-300">
           {personalInfo.email && <p>{personalInfo.email}</p>}
           {personalInfo.phone && <p>{personalInfo.phone}</p>}

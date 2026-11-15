@@ -17,7 +17,7 @@ export default async function ApplicationsPage({ params }: { params: Promise<{ l
   const t = await getTranslations({ locale, namespace: 'applications' })
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SiteNav />
       <main id="main" tabIndex={-1} className="max-w-5xl mx-auto px-6 py-12 md:py-16 outline-none">
         <PageHeader title={t('title')} subtitle={t('subtitle')} />

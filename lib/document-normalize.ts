@@ -74,12 +74,26 @@ function normalizePersonalInfo(raw: any): ResumeData['personalInfo'] {
   return { ...merged, photo: sanitizePhoto(merged.photo) }
 }
 
+/** The entries of a list section, keeping only real objects: a template reads fields off every one of them. */
+function entries<T>(raw: unknown): T[] {
+  return (Array.isArray(raw) ? raw.filter((item) => item !== null && typeof item === 'object' && !Array.isArray(item)) : []) as T[]
+}
+
 export function normalizeResumeData(parsed: any): ResumeData {
+  // Hand-edited files and links from strangers can put anything under these keys, and the templates call
+  // `.map` / `.length` on them: keep only the shapes the app itself writes.
   return {
     ...defaultResumeData,
     ...parsed,
     personalInfo: normalizePersonalInfo(parsed?.personalInfo),
-    customSections: Array.isArray(parsed?.customSections) ? parsed.customSections : [],
+    summary: typeof parsed?.summary === 'string' ? parsed.summary : defaultResumeData.summary,
+    experiences: entries(parsed?.experiences),
+    education: entries(parsed?.education),
+    skills: Array.isArray(parsed?.skills) ? parsed.skills.filter((skill: unknown): skill is string => typeof skill === 'string') : [],
+    languages: entries(parsed?.languages),
+    certifications: entries(parsed?.certifications),
+    projects: entries(parsed?.projects),
+    customSections: entries(parsed?.customSections),
     sectionOrder: normalizeSectionOrder(parsed?.sectionOrder),
   }
 }
@@ -144,4 +158,18 @@ export function createBlankDocument(kind: DocumentKind, name: string): CvifyDocu
     return { ...base, kind, data: defaultCoverLetterData, settings: defaultCoverLetterSettings }
   }
   return { ...base, kind, data: defaultResumeData, settings: defaultResumeSettings }
+}
+
+/** JSON with sorted keys, leaving out the fields that differ between two blank documents (ids, today's date). */
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (key, item) => {
+    if (key === 'id' || key === 'date') return undefined
+    if (item && typeof item === 'object' && !Array.isArray(item)) return Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b)))
+    return item
+  })
+}
+
+/** A document nobody has typed anything into yet (what a brand-new browser starts with). */
+export function isUntouchedDocument(doc: CvifyDocument): boolean {
+  return canonical(doc.data) === canonical(createBlankDocument(doc.kind, '').data)
 }

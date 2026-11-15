@@ -1,5 +1,6 @@
 import type { CoverLetterPreviewProps } from './shared'
 import { getTypographyStyles, fieldFallback, renderLetterBody } from './shared'
+import { EditorialHeader } from '@/components/resume/templates/headers/editorial'
 
 export function EditorialCoverLetterTemplate({ data, settings }: CoverLetterPreviewProps) {
   const { personalInfo } = data
@@ -9,13 +10,7 @@ export function EditorialCoverLetterTemplate({ data, settings }: CoverLetterPrev
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_2.4fr] gap-10 p-10 bg-white h-full" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
       <div className="pt-2">
-        <div className="text-xs text-gray-500 space-y-1.5">
-          {personalInfo.email && <p>{personalInfo.email}</p>}
-          {personalInfo.phone && <p>{personalInfo.phone}</p>}
-          {personalInfo.location && <p>{personalInfo.location}</p>}
-          {personalInfo.website && <p>{personalInfo.website.replace(/^https?:\/\//, '')}</p>}
-          {personalInfo.linkedin && <p>{personalInfo.linkedin.replace(/^https?:\/\//, '')}</p>}
-        </div>
+        <EditorialHeader personalInfo={personalInfo} settings={settings} />
       </div>
 
       <div>

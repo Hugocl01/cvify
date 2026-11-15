@@ -69,7 +69,7 @@ export function ShareScreen({ shortId }: { shortId?: string } = {}) {
 
   if (status === 'invalid' || !doc) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-dvh bg-background flex flex-col">
         <SiteNav />
         <main id="main" tabIndex={-1} className="flex-1 flex items-center justify-center px-6 py-16 outline-none">
           <Empty className="border rounded-xl max-w-md md:p-10">
@@ -93,7 +93,7 @@ export function ShareScreen({ shortId }: { shortId?: string } = {}) {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-dvh bg-background flex flex-col">
       <SiteNav />
       <main id="main" tabIndex={-1} className="flex-1 px-6 py-10 outline-none">
         <div className="max-w-3xl mx-auto mb-6 flex items-center justify-between gap-4">

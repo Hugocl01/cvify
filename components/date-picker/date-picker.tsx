@@ -74,7 +74,7 @@ export function DatePicker({ value, onChange, mode = 'day', placeholder, invalid
           className={cn(
             'h-9 w-full justify-start gap-2 bg-card px-3 text-left text-base font-normal md:text-sm',
             'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
-            !selected && 'text-muted-foreground/70',
+            !selected && 'text-muted-foreground',
             className,
           )}
         >

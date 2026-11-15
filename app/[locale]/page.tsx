@@ -31,7 +31,7 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
   setRequestLocale(locale)
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-dvh bg-background flex flex-col">
       <SiteNav />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Hero>

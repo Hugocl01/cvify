@@ -38,7 +38,7 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onDuplicat
           </EmptyHeader>
           <EmptyContent>
             <Button type="button" variant="outline" size="sm" onClick={onAdd}>
-              <Plus className="w-4 h-4 mr-1" />
+              <Plus className="w-4 h-4" />
               {t('addButton')}
             </Button>
           </EmptyContent>
@@ -125,7 +125,7 @@ export function EducationForm({ education, onAdd, onUpdate, onRemove, onDuplicat
           </SortableList>
 
           <Button type="button" variant="outline" className="w-full" onClick={onAdd}>
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus className="w-4 h-4" />
             {t('addAnother')}
           </Button>
         </>

@@ -1,5 +1,6 @@
 import type { ResumePreviewProps } from './shared'
-import { formatDate, getTypographyStyles, heading, renderProjects, renderCustomSections, renderSummary, fieldFallback} from './shared'
+import { formatDate, getTypographyStyles, heading, renderProjects, renderCustomSections, renderSummary, fieldFallback } from './shared'
+import { ModernPhoto } from './headers/modern-photo'
 
 export function ModernTemplate({ data, settings }: ResumePreviewProps) {
   const { personalInfo, summary, customSections, experiences, education, skills, languages, certifications, projects } = data
@@ -10,11 +11,7 @@ export function ModernTemplate({ data, settings }: ResumePreviewProps) {
     <div className="h-full flex bg-white" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
       {/* Sidebar */}
       <div className="w-1/3 text-white p-5" style={{ backgroundColor: primaryColor }}>
-        {personalInfo.photo && (
-          <div className="w-20 h-20 rounded-full overflow-hidden mx-auto mb-4 border-2 border-white/30">
-            <img src={personalInfo.photo} alt="" className="w-full h-full object-cover" />
-          </div>
-        )}
+        <ModernPhoto personalInfo={personalInfo} settings={settings} />
         
         <div className="space-y-4 text-xs">
           <div>

@@ -96,8 +96,8 @@ export function HeroDemo() {
           <span className="size-2.5 rounded-full bg-foreground/15" />
           <span className="ml-3 flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <span className="relative flex size-1.5">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-              <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-success" />
             </span>
             {t('demoLive')}
           </span>
@@ -174,7 +174,7 @@ export function HeroDemo() {
           transition={{ opacity: { delay: 1, duration: 0.5 }, scale: { delay: 1, type: 'spring' }, y: { duration: 5, repeat: Infinity, ease: 'easeInOut' } }}
           className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-[11px] font-medium shadow-[var(--shadow-lift)]"
         >
-          <FileCheck2 className="size-3.5 text-emerald-600" />
+          <FileCheck2 className="size-3.5 text-success" />
           {t('demoChipPdf')}
         </m.div>
       </m.div>

@@ -23,13 +23,13 @@ export function SaveIndicator({ status }: { status: SaveStatus }) {
         >
           {saving ? (
             <>
-              <span className="size-1.5 animate-pulse rounded-full bg-amber-500" />
+              <span className="size-1.5 animate-pulse rounded-full bg-warning" />
               {t('saving')}
             </>
           ) : (
             <>
               <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 18 }}>
-                <Check className="size-3.5 text-emerald-600" strokeWidth={2.5} />
+                <Check className="size-3.5 text-success" strokeWidth={2.5} />
               </m.span>
               {t('saved')}
             </>

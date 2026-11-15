@@ -1,5 +1,6 @@
 import type { ResumePreviewProps } from './shared'
-import { formatDate, getTypographyStyles, heading, renderCustomSections, renderSummary, fieldFallback} from './shared'
+import { formatDate, getTypographyStyles, heading, renderCustomSections, renderSummary, fieldFallback } from './shared'
+import { DarkTimelineHeader } from './headers/dark-timeline'
 
 export function DarkTimelineTemplate({ data, settings }: ResumePreviewProps) {
   const { personalInfo, summary, customSections, experiences, education, skills, languages, certifications, projects } = data
@@ -8,16 +9,7 @@ export function DarkTimelineTemplate({ data, settings }: ResumePreviewProps) {
 
   return (
     <div className="p-8 bg-gray-950 h-full text-gray-300" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
-      <div className="mb-6">
-        <h1 className="text-xl font-bold text-white">{personalInfo.fullName || fieldFallback(settings.contentLanguage, 'fullName')}</h1>
-        <p style={{ color: primaryColor }}>{personalInfo.jobTitle || fieldFallback(settings.contentLanguage, 'jobTitle')}</p>
-        <div className="flex flex-wrap gap-3 mt-2 text-xs text-gray-500">
-          {personalInfo.email && <span>{personalInfo.email}</span>}
-          {personalInfo.phone && <span>{personalInfo.phone}</span>}
-          {personalInfo.location && <span>{personalInfo.location}</span>}
-        </div>
-      </div>
-
+      <DarkTimelineHeader personalInfo={personalInfo} settings={settings} />
       {renderSummary(summary, { dark: true })}
       <div className="relative">
         <div className="absolute left-2 top-0 bottom-0 w-0.5" style={{ backgroundColor: primaryColor + '40' }} />

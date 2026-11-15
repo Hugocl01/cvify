@@ -78,7 +78,7 @@ export function SiteNav() {
                 <link.Icon className="relative size-4 min-[420px]:hidden" aria-hidden />
                 <span className="relative max-[419px]:sr-only">{link.label}</span>
                 {link.href === '/applications' && due > 0 && (
-                  <span className="absolute -right-0.5 -top-1 inline-grid h-4 min-w-4 place-items-center rounded-full bg-amber-700 px-1 text-[10px] font-semibold leading-none text-white tabular-nums" aria-hidden>
+                  <span className="absolute -right-0.5 -top-1 inline-grid h-4 min-w-4 place-items-center rounded-full bg-warning px-1 text-[10px] font-semibold leading-none text-warning-foreground tabular-nums" aria-hidden>
                     {due}
                   </span>
                 )}

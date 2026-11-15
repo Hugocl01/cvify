@@ -95,14 +95,14 @@ export function BackupCard({ store }: { store: ReturnType<typeof useDocumentStor
             <div className="flex items-center gap-2.5 text-[13px]">
               <span className="relative grid size-2 place-items-center">
                 {/* Active: a soft ring keeps pinging so it reads as "running". Any change of state pops the dot. */}
-                {state.status === 'active' && <span aria-hidden className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/60 motion-reduce:hidden" />}
+                {state.status === 'active' && <span aria-hidden className="absolute inline-flex size-full animate-ping rounded-full bg-success/60 motion-reduce:hidden" />}
                 <m.span
                   key={state.status}
                   initial={{ scale: 0.3 }}
                   animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 500, damping: 20 }}
                   className={`relative size-2 rounded-full ${
-                    state.status === 'active' ? 'bg-emerald-500' : state.status === 'needs-permission' ? 'bg-amber-500' : 'bg-muted-foreground/40'
+                    state.status === 'active' ? 'bg-success' : state.status === 'needs-permission' ? 'bg-warning' : 'bg-muted-foreground/40'
                   }`}
                 />
               </span>

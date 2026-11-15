@@ -14,7 +14,7 @@ export function LegalPage({ content }: { content: LegalContent }) {
   const sections = content.sections.map((section, i) => ({ ...section, slug: `section-${i}` }))
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <SiteNav />
       <main id="main" tabIndex={-1} className="max-w-5xl mx-auto px-6 py-12 md:py-16 outline-none">
         <Reveal>

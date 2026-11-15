@@ -62,8 +62,9 @@ export function createMemoryStore(now: () => number = Date.now): ShareStore {
 
 // ---- Upstash / Vercel KV (REST) ----
 
-export function createRestStore(url: string, token: string, fetchImpl: typeof fetch = fetch): ShareStore {
-  const call = async (command: (string | number)[]): Promise<unknown> => {
+/** Sends one Redis command over the REST API and returns its result. */
+export function restCommand(url: string, token: string, fetchImpl: typeof fetch = fetch) {
+  return async (command: (string | number)[]): Promise<unknown> => {
     const response = await fetchImpl(url, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -75,6 +76,22 @@ export function createRestStore(url: string, token: string, fetchImpl: typeof fe
     if (body.error) throw new Error(body.error)
     return body.result
   }
+}
+
+/** The Upstash / Vercel KV credentials in the environment, if any. */
+export function restCredentials(env: NodeJS.ProcessEnv = process.env): { url: string; token: string } | null {
+  const url = env.UPSTASH_REDIS_REST_URL ?? env.KV_REST_API_URL
+  const token = env.UPSTASH_REDIS_REST_TOKEN ?? env.KV_REST_API_TOKEN
+  return url && token ? { url, token } : null
+}
+
+/** Whether the in-memory stores are allowed: local development and tests, never a production server by default. */
+export function memoryStoreAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.SHARE_STORE === 'memory' || env.NODE_ENV !== 'production'
+}
+
+export function createRestStore(url: string, token: string, fetchImpl: typeof fetch = fetch): ShareStore {
+  const call = restCommand(url, token, fetchImpl)
   return {
     async put(id, value, ttl) {
       await call(['SET', PREFIX + id, JSON.stringify(value), 'EX', ttl])
@@ -105,11 +122,10 @@ let cached: { store: ShareStore | null } | undefined
 
 export function getShareStore(env: NodeJS.ProcessEnv = process.env): ShareStore | null {
   if (env === process.env && cached) return cached.store
-  const url = env.UPSTASH_REDIS_REST_URL ?? env.KV_REST_API_URL
-  const token = env.UPSTASH_REDIS_REST_TOKEN ?? env.KV_REST_API_TOKEN
+  const credentials = restCredentials(env)
   let store: ShareStore | null = null
-  if (url && token) store = createRestStore(url, token)
-  else if (env.SHARE_STORE === 'memory' || env.NODE_ENV !== 'production') store = createMemoryStore()
+  if (credentials) store = createRestStore(credentials.url, credentials.token)
+  else if (memoryStoreAllowed(env)) store = createMemoryStore()
   if (env === process.env) cached = { store }
   return store
 }

@@ -1,9 +1,9 @@
 import type { ResumePreviewProps, SectionType } from './shared'
 import { formatDate, getTypographyStyles, heading, renderCustomSections, renderOrderedSections, renderSummary, fieldFallback} from './shared'
+import { AtsPlusHeader } from './headers/ats-plus'
 
 export function ATSPlusTemplate({ data, settings }: ResumePreviewProps) {
   const { personalInfo, summary, customSections, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
-  const primaryColor = settings.primaryColor
   const typo = getTypographyStyles(settings)
 
   const sectionHeader = (title: string) => (
@@ -98,17 +98,7 @@ export function ATSPlusTemplate({ data, settings }: ResumePreviewProps) {
       className="p-8 bg-white h-full"
       style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight, fontSize: typo.fontSize.base }}
     >
-      <div className="mb-4 pb-3" style={{ borderBottom: `2px solid ${primaryColor}` }}>
-        <h1 className="font-bold" style={{ fontSize: typo.fontSize.heading, color: primaryColor }}>
-          {personalInfo.fullName || fieldFallback(settings.contentLanguage, 'fullName')}
-        </h1>
-        <p className="text-gray-700" style={{ fontSize: typo.fontSize.subheading }}>{personalInfo.jobTitle || fieldFallback(settings.contentLanguage, 'jobTitle')}</p>
-        <p className="text-gray-500 mt-1">
-          {[personalInfo.email, personalInfo.phone, personalInfo.location, personalInfo.linkedin]
-            .filter(Boolean)
-            .join(' | ')}
-        </p>
-      </div>
+      <AtsPlusHeader personalInfo={personalInfo} settings={settings} />
       {renderSummary(summary)}
       {renderOrderedSections(sectionOrder, renderSection, () => renderCustomSections(customSections, { contentLanguage: settings.contentLanguage }))}
     </div>

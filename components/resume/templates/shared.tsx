@@ -3,7 +3,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { Globe } from 'lucide-react'
 import { safeHref } from '@/lib/sanitize'
-import type { ContentLanguage, ResumeData, ResumeSettings, SectionOrderItem, SectionType } from '@/types/resume'
+import type { ContentLanguage, PersonalInfo, ResumeData, ResumeSettings, SectionOrderItem, SectionType } from '@/types/resume'
 
 export type { SectionType }
 
@@ -78,6 +78,15 @@ export interface ResumePreviewProps {
   /** Bumped by the parent to request an auto-fit-to-one-page pass */
   fitNonce?: number
   onFit?: (settings: Partial<ResumeSettings>) => void
+}
+
+/**
+ * What a template's masthead (name, title, contact line, photo…) needs. A template defines its masthead once,
+ * under ./headers, and both its CV and its cover letter render it — so the two documents of a template can't drift apart.
+ */
+export interface TemplateHeaderProps {
+  personalInfo: PersonalInfo
+  settings: ResumeSettings
 }
 
 export const PAGE_WIDTH_PX = 794

@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 3100
 const CI = !!process.env.CI
@@ -12,7 +12,13 @@ const CI = !!process.env.CI
  *
  * Locally this uses your installed Google Chrome (no browser download). CI installs Playwright's
  * Chromium. Override with PW_CHANNEL=chromium to use the bundled one locally.
+ *
+ * WebKit (Safari's engine) runs the specs that lean on browser APIs where engines differ — rendering the
+ * PDF through an SVG foreignObject, IndexedDB, downloads, WebCrypto (sync). The rest (axe, CSP
+ * headers, phone layouts) doesn't depend on the engine and stays Chromium-only to keep CI quick.
+ * Needs `pnpm exec playwright install webkit`.
  */
+const WEBKIT_SPECS = ['smoke', 'editor', 'import-export', 'share', 'storage', 'sync', 'tabs'].map((name) => new RegExp(`(^|/)${name}\\.spec\\.ts$`))
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -31,6 +37,11 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { channel: process.env.PW_CHANNEL ?? (CI ? undefined : 'chrome'), viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: 'webkit',
+      testMatch: WEBKIT_SPECS,
+      use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } },
     },
   ],
   webServer: {

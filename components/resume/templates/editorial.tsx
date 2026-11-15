@@ -1,5 +1,6 @@
 import type { ResumePreviewProps, SectionType } from './shared'
-import { formatDate, getTypographyStyles, heading, renderLanguages, renderCertifications, renderProjects, renderCustomSections, renderOrderedSections, renderSummary, fieldFallback} from './shared'
+import { formatDate, getTypographyStyles, heading, renderLanguages, renderCertifications, renderProjects, renderCustomSections, renderOrderedSections, renderSummary, fieldFallback } from './shared'
+import { EditorialHeader } from './headers/editorial'
 
 export function EditorialTemplate({ data, settings }: ResumePreviewProps) {
   const { personalInfo, summary, customSections, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
@@ -63,13 +64,7 @@ export function EditorialTemplate({ data, settings }: ResumePreviewProps) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_2.4fr] gap-10 p-10 bg-white h-full" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
       <div className="pt-2">
-        <div className="text-xs text-gray-500 space-y-1.5">
-          {personalInfo.email && <p>{personalInfo.email}</p>}
-          {personalInfo.phone && <p>{personalInfo.phone}</p>}
-          {personalInfo.location && <p>{personalInfo.location}</p>}
-          {personalInfo.website && <p>{personalInfo.website.replace(/^https?:\/\//, '')}</p>}
-          {personalInfo.linkedin && <p>{personalInfo.linkedin.replace(/^https?:\/\//, '')}</p>}
-        </div>
+        <EditorialHeader personalInfo={personalInfo} settings={settings} />
 
         {skills.length > 0 && (
           <div className="mt-8">

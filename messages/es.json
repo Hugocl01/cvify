@@ -196,7 +196,8 @@
     "summary": {
       "placeholder": "2-4 frases sobre quién eres profesionalmente, tu experiencia y en qué te especializas. Aparece al principio del CV.",
       "charCount": "{count} caracteres",
-      "overLimitHint": " — quedaría mejor por debajo de 400"
+      "overLimitHint": " — quedaría mejor por debajo de 400",
+      "label": "Perfil profesional"
     },
     "experience": {
       "emptyTitle": "No has añadido experiencia",
@@ -232,7 +233,8 @@
     },
     "skills": {
       "placeholder": "Escribe una habilidad...",
-      "emptyHint": "Agrega tus habilidades técnicas y blandas"
+      "emptyHint": "Agrega tus habilidades técnicas y blandas",
+      "inputLabel": "Añadir una habilidad"
     },
     "languages": {
       "emptyTitle": "No has añadido idiomas",
@@ -644,7 +646,7 @@
       "subjectPlaceholder": "Solicitud para el puesto de..."
     },
     "greeting": {
-      "label": "Saludo",
+      "label": "Saludo de la carta",
       "placeholder": "Estimado equipo de selección,"
     },
     "body": {
@@ -778,7 +780,59 @@
       "autoResumed": "Copia automática reactivada",
       "autoDisabled": "Copia automática desactivada",
       "autoUnsupported": "Tu navegador no permite la copia automática a un archivo (funciona en Chrome, Edge y similares). Usa «Exportar todo» de vez en cuando."
-    }
+    },
+    "sync": {
+      "title": "Sincronizar entre dispositivos",
+      "body": "Enlaza tu móvil y tu ordenador con un código, sin cuenta ni correo. Tus CVs, cartas y candidaturas se cifran en este dispositivo antes de subirse: el servidor solo guarda datos que no puede leer.",
+      "enable": "Activar sincronización",
+      "haveCode": "Ya tengo un código",
+      "joinLabel": "Código de sincronización",
+      "joinPlaceholder": "ABCD-EFGH-IJKL-MNOP-QRST-UVWX-YZ23-4567",
+      "joinHint": "Lo encuentras en el dispositivo que ya sincroniza, en esta misma tarjeta (Ver código).",
+      "joinSubmit": "Enlazar",
+      "cancel": "Cancelar",
+      "statusSyncing": "Sincronizando…",
+      "statusSynced": "Sincronizado {when}",
+      "statusIdle": "Sincronización activa",
+      "statusError": "No se pudo sincronizar: {reason}",
+      "justNow": "ahora mismo",
+      "syncNow": "Sincronizar ahora",
+      "showCode": "Ver código",
+      "hideCode": "Ocultar código",
+      "codeTitle": "Tu código de sincronización",
+      "codeCopy": "Copiar código",
+      "codeCopied": "Código copiado",
+      "codeWarning": "Quien tenga este código puede leer y modificar tus documentos. Guárdalo como una contraseña. En el otro dispositivo, abre Mis documentos y elige «Ya tengo un código».",
+      "disable": "Desactivar",
+      "disableTitle": "¿Desactivar la sincronización?",
+      "disableBody": "Este dispositivo dejará de sincronizarse y conservará sus documentos. Puedes borrar también la copia cifrada del servidor; los demás dispositivos dejarán de poder usar este código.",
+      "disableKeep": "Solo desactivar",
+      "disableDelete": "Desactivar y borrar del servidor",
+      "enabledToast": "Sincronización activada. Guarda tu código para enlazar otros dispositivos.",
+      "joinedToast": "Dispositivo enlazado",
+      "disabledToast": "Sincronización desactivada",
+      "errors": {
+        "invalidCode": "ese código no es válido",
+        "notFound": "no hay ninguna sincronización con ese código; revisa que lo hayas copiado entero",
+        "disabled": "la sincronización no está disponible ahora mismo",
+        "tooLarge": "tus documentos pesan demasiado; prueba a quitar fotos grandes",
+        "rateLimited": "demasiadas sincronizaciones seguidas; se reintentará más tarde",
+        "forbidden": "el código no coincide con los datos guardados",
+        "conflict": "otro dispositivo está sincronizando a la vez; reintenta en unos segundos",
+        "unreadable": "los datos guardados no se pueden leer (¿otra versión de CVify?)",
+        "network": "sin conexión; se reintentará al volver",
+        "server": "error del servidor"
+      },
+      "copyLink": "Copiar enlace",
+      "linkCopied": "Enlace copiado",
+      "qrLabel": "Código QR para enlazar otro dispositivo",
+      "qrHint": "Escanéalo con la cámara del otro dispositivo: abrirá CVify con el código ya puesto y solo tendrás que confirmar.",
+      "usageWarning": "Tus documentos ocupan el {percent} % del espacio de sincronización. Lo que más pesa son las fotos grandes: reduce o quita alguna antes de que deje de caber.",
+      "skewAhead": "El reloj de este dispositivo va {minutes, plural, one {# minuto} other {# minutos}} adelantado respecto al servidor. Si dos dispositivos editan a la vez gana el cambio con la hora más reciente, así que conviene ajustarlo.",
+      "skewBehind": "El reloj de este dispositivo va {minutes, plural, one {# minuto} other {# minutos}} atrasado respecto al servidor. Si dos dispositivos editan a la vez gana el cambio con la hora más reciente, así que conviene ajustarlo.",
+      "joinFromLink": "Has abierto un enlace de sincronización. Confirma para enlazar este dispositivo."
+    },
+    "searchLabel": "Buscar documentos"
   },
   "landing": {
     "eyebrow": "CVify",

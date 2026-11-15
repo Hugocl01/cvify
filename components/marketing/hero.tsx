@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl'
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowRight, Check, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, Gift } from 'lucide-react'
 import { Link } from '@/i18n/routing'
 import { Button } from '@/components/ui/button'
 import { WordReveal } from '@/components/motion/word-reveal'
@@ -20,7 +20,7 @@ export function Hero({ children }: { children?: ReactNode }) {
       {/* Ambient background: drifting colour blobs, a fading dot grid and film grain. Dissolves over the last 6rem so it never ends in a hard line. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,#000_calc(100%-6rem),transparent)]">
         <div className="blob-a absolute -left-24 -top-24 size-[28rem] rounded-full bg-brand/20 blur-3xl" />
-        <div className="blob-b absolute -right-16 top-24 size-[24rem] rounded-full bg-emerald-400/15 blur-3xl dark:bg-emerald-500/10" />
+        <div className="blob-b absolute -right-16 top-24 size-[24rem] rounded-full bg-brand/10 blur-3xl dark:bg-brand/[0.07]" />
         <div className="bg-dots absolute inset-0" />
         <div className="grain absolute inset-0" />
       </div>
@@ -32,7 +32,7 @@ export function Hero({ children }: { children?: ReactNode }) {
               className="chrome-in mb-6 inline-flex items-center gap-2 rounded-full border bg-card/70 py-1 pl-2 pr-3.5 text-[12px] font-medium shadow-sm backdrop-blur"
             >
               <span className="grid size-5 place-items-center rounded-full bg-brand-soft text-brand">
-                <Sparkles className="size-3" />
+                <Gift className="size-3" />
               </span>
               {t('heroBadge')}
             </div>

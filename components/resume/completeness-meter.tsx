@@ -20,7 +20,7 @@ export function CompletenessMeter({ data, onJump }: { data: ResumeData; onJump: 
   const { percent, items } = useMemo(() => resumeCompleteness(data), [data])
   const missing = items.filter((item) => !item.done)
   const complete = missing.length === 0
-  const tone = complete ? 'stroke-emerald-500' : percent >= 60 ? 'stroke-brand' : 'stroke-amber-500'
+  const tone = complete ? 'stroke-success' : percent >= 60 ? 'stroke-brand' : 'stroke-warning'
 
   return (
     <Popover>
@@ -51,7 +51,7 @@ export function CompletenessMeter({ data, onJump }: { data: ResumeData; onJump: 
       <PopoverContent aria-label={t('title')} align="start" className="w-72 p-3">
         <p className="mb-2 text-[13px] font-medium">{t('title')}</p>
         {complete ? (
-          <p className="flex items-center gap-1.5 text-[13px] text-emerald-700 dark:text-emerald-500">
+          <p className="flex items-center gap-1.5 text-[13px] text-success">
             <Check className="size-4" strokeWidth={2.5} />
             {t('allDone')}
           </p>

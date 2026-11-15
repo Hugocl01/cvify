@@ -34,8 +34,8 @@ function readPosting(docId: string): string {
 }
 
 function scoreTone(score: number) {
-  if (score >= 70) return { text: 'text-emerald-700 dark:text-emerald-500', stroke: 'stroke-emerald-500' }
-  if (score >= 40) return { text: 'text-amber-600 dark:text-amber-500', stroke: 'stroke-amber-500' }
+  if (score >= 70) return { text: 'text-success', stroke: 'stroke-success' }
+  if (score >= 40) return { text: 'text-warning', stroke: 'stroke-warning' }
   return { text: 'text-destructive', stroke: 'stroke-destructive' }
 }
 
@@ -133,7 +133,7 @@ export function JobMatchDialog({ open, onOpenChange, docId, data, onAddSkill, on
                 <p className="eyebrow mb-2">{t('matched')}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {result.matched.map((kw) => (
-                    <span key={kw.term} className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-800 dark:text-emerald-400">
+                    <span key={kw.term} className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-1 text-xs text-success">
                       <Check className="size-3" strokeWidth={2.5} />
                       {kw.term}
                     </span>

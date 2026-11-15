@@ -1,5 +1,6 @@
 import type { ResumePreviewProps, SectionType } from './shared'
-import { formatDate, getTypographyStyles, heading, renderCertifications, renderProjects, renderContactLinks, renderCustomSections, renderOrderedSections, renderSummary, fieldFallback} from './shared'
+import { formatDate, getTypographyStyles, heading, renderCertifications, renderProjects, renderCustomSections, renderOrderedSections, renderSummary, fieldFallback } from './shared'
+import { MinimalHeader } from './headers/minimal'
 
 export function MinimalTemplate({ data, settings }: ResumePreviewProps) {
   const { personalInfo, summary, customSections, experiences, education, skills, languages, certifications, projects, sectionOrder } = data
@@ -84,16 +85,7 @@ export function MinimalTemplate({ data, settings }: ResumePreviewProps) {
 
   return (
     <div className="p-10 bg-white h-full" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
-      <div className="mb-8">
-        <h1 className="text-2xl font-light tracking-wide text-gray-900 mb-1">{personalInfo.fullName || fieldFallback(settings.contentLanguage, 'fullName')}</h1>
-        <p className="text-sm tracking-wider uppercase" style={{ color: primaryColor }}>{personalInfo.jobTitle || fieldFallback(settings.contentLanguage, 'jobTitle')}</p>
-        <div className="flex flex-wrap gap-4 mt-3 text-xs text-gray-500">
-          {personalInfo.email && <span>{personalInfo.email}</span>}
-          {personalInfo.phone && <span>{personalInfo.phone}</span>}
-          {personalInfo.location && <span>{personalInfo.location}</span>}
-          {renderContactLinks(personalInfo)}
-        </div>
-      </div>
+      <MinimalHeader personalInfo={personalInfo} settings={settings} />
       {renderSummary(summary)}
       {renderOrderedSections(sectionOrder, renderSection, () => renderCustomSections(customSections, { contentLanguage: settings.contentLanguage }))}
     </div>

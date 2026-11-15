@@ -18,7 +18,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         <title>Algo salió mal - CVify</title>
       </head>
       <body style={{ background: '#f5f5f7', color: '#1d1d1f', fontFamily: 'system-ui, sans-serif' }}>
-        <main id="main" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+        <main id="main" style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
           <div style={{ maxWidth: 360, textAlign: 'center' }}>
             <h1 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>Algo salió mal</h1>
             <p style={{ fontSize: 14, color: '#58585d', marginTop: 8, marginBottom: 24, lineHeight: 1.5 }}>

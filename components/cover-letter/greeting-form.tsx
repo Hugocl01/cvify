@@ -13,7 +13,7 @@ export function GreetingForm({ value, onChange }: GreetingFormProps) {
   const t = useTranslations('coverLetter.greeting')
   return (
     <Field>
-      <Input placeholder={t('placeholder')} value={value} onChange={(e) => onChange(e.target.value)} />
+      <Input aria-label={t('label')} placeholder={t('placeholder')} value={value} onChange={(e) => onChange(e.target.value)} />
     </Field>
   )
 }

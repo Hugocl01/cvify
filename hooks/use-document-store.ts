@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef, type SetStateAction } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, type SetStateAction } from 'react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import type { ResumeData, ResumeSettings, TemplateType } from '@/types/resume'
@@ -14,10 +14,18 @@ import {
   normalizeCoverLetterData,
   normalizeCoverLetterSettings,
   createBlankDocument,
+  isUntouchedDocument,
 } from '@/lib/document-normalize'
 import { recordFirstSeen } from '@/lib/backup-tracker'
 import { clearPendingDocument, loadDocuments, saveDocuments, savePendingDocument, takePendingDocument } from '@/lib/document-storage'
 import { clearSnapshots, maybeSnapshot } from '@/lib/version-history'
+import { applicationActions, getApplications } from '@/lib/applications-store'
+import { addTombstone, readApplicationTombstones, readTombstones, writeApplicationTombstones, writeTombstones } from '@/lib/sync-storage'
+import type { SyncState } from '@/lib/sync-merge'
+import { mergeSyncStates } from '@/lib/sync-merge'
+import { openTabChannel, type TabChannel } from '@/lib/tab-channel'
+import { useApplications } from './use-applications'
+import { useSync } from './use-sync'
 
 const ACTIVE_ID_KEY = 'cvify-active-id'
 // Pre-multi-CV storage keys, kept only to migrate existing users' single resume
@@ -58,7 +66,7 @@ function mergeActive(
  * (see hooks/use-resume-editor.ts) build on top of `activeData`/`activeSettings`
  * without this layer knowing or caring about their shape.
  */
-export function useDocumentStore() {
+export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {}) {
   const t = useTranslations('editor.builder')
   const [documents, setDocuments] = useState<CvifyDocument[]>([])
   const [activeId, setActiveId] = useState<string>('')
@@ -140,6 +148,7 @@ export function useDocumentStore() {
   // across the whole document is more useful than the browser's native
   // per-field undo, which only ever reverts raw typed characters in isolation.
   useEffect(() => {
+    if (!enabled) return
     const handler = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' && e.key.toLowerCase() !== 'y') return
       if (e.key.toLowerCase() === 'y') {
@@ -153,11 +162,12 @@ export function useDocumentStore() {
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [undo, redo])
+  }, [enabled, undo, redo])
 
   // Load documents on mount (IndexedDB, migrating from localStorage and from the old single-resume keys if needed).
   // Async on purpose: state is only set once the data has arrived.
   useEffect(() => {
+    if (!enabled) return
     let cancelled = false
 
     const load = async () => {
@@ -214,10 +224,10 @@ export function useDocumentStore() {
     return () => {
       cancelled = true
     }
-    // Intentionally mount-only: re-running on every locale change (which changes `t`'s
+    // Runs once, when the store is switched on: re-running on every locale change (which changes `t`'s
     // reference) would reset the active document selection.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [enabled])
 
   // Save the active document's data/settings, debounced so fast typing doesn't write on every keystroke
   const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -234,6 +244,7 @@ export function useDocumentStore() {
 
   // Persist whenever the document list changes (debounced a touch so a burst of changes becomes one write).
   // The translator lives in a ref so a language switch doesn't count as a change worth saving.
+  const channelRef = useRef<TabChannel | null>(null)
   const tRef = useRef(t)
   useEffect(() => {
     tRef.current = t
@@ -247,6 +258,7 @@ export function useDocumentStore() {
           storageWarningShown = false
           setSaveStatus('saved')
           setLastSavedAt(Date.now())
+          channelRef.current?.notify()
         })
         .catch((e) => {
           // Most likely a quota error (disk full / blocked storage). Warn once so the user knows edits aren't saving.
@@ -392,27 +404,118 @@ export function useDocumentStore() {
 
   const renameDocument = useCallback((id: string, name: string) => {
     setDocuments((prev) => {
-      return prev.map((doc) => (doc.id === id ? { ...doc, name } : doc))
+      // Counts as an edit, so another device picks the new name up when it syncs.
+      return prev.map((doc) => (doc.id === id ? { ...doc, name, updatedAt: Date.now() } : doc))
     })
   }, [])
 
   const deleteDocument = useCallback((id: string) => {
     clearSnapshots(id)
-    setDocuments((prev) => {
-      const remaining = prev.filter((doc) => doc.id !== id)
-      const next = remaining.length > 0 ? remaining : [createBlankDocument('resume', t('defaultDocumentName'))]
-      if (id === activeId) {
-        const nextActive = next[0]
-        setActiveId(nextActive.id)
-        localStorage.setItem(ACTIVE_ID_KEY, nextActive.id)
-        setActiveData(nextActive.data)
-        setActiveSettings(nextActive.settings)
-      }
-      return next
-    })
-  }, [activeId, t])
+    addTombstone(id) // remembered so that syncing doesn't bring the document back from another device
+    const live = liveRef.current
+    const remaining = live.documents.filter((doc) => doc.id !== id)
+    const next = remaining.length > 0 ? remaining : [createBlankDocument('resume', t('defaultDocumentName'))]
+    setDocuments(next)
+    if (id === live.activeId) {
+      const nextActive = next[0]
+      setActiveId(nextActive.id)
+      localStorage.setItem(ACTIVE_ID_KEY, nextActive.id)
+      setActiveData(nextActive.data)
+      setActiveSettings(nextActive.settings)
+      resetHistory()
+    }
+  }, [t, resetHistory])
+
+  /** The documents as they are right now: the open one with its unsaved edits, without touching version history the way a save does. */
+  const liveState = (options: { leaveOutStarter: boolean; withApplications: boolean }) => {
+    const live = liveRef.current
+    const docs = live.documents.map((doc) =>
+      doc.id === live.activeId && (doc.data !== live.activeData || doc.settings !== live.activeSettings)
+        ? ({ ...doc, data: live.activeData, settings: live.activeSettings, updatedAt: Date.now() } as CvifyDocument)
+        : doc,
+    )
+    // A browser's one untouched starter document isn't worth syncing: it would just appear, empty, on every other device.
+    const starter = options.leaveOutStarter && docs.length === 1 && isUntouchedDocument(docs[0]) ? docs[0].id : null
+    const shared = starter ? [] : docs
+    const state: SyncState = { documents: shared, tombstones: readTombstones() }
+    if (options.withApplications) {
+      state.applications = getApplications()
+      state.applicationTombstones = readApplicationTombstones()
+    }
+    return { state, local: { data: live.activeData, activeId: live.activeId, starter } }
+  }
+
+  type LiveLocal = ReturnType<typeof liveState>['local']
+
+  /** Puts documents that arrived from another device or tab in place, keeping what the user is typing. */
+  const applyMerged = (merged: SyncState, local: LiveLocal) => {
+    writeTombstones(merged.tombstones)
+    if (merged.applications) {
+      writeApplicationTombstones(merged.applicationTombstones ?? {})
+      applicationActions.replace(merged.applications)
+    }
+    // Other documents arrived: the untouched starter makes way for them.
+    const arrived = merged.documents.length > 0 ? merged.documents : local.starter ? liveRef.current.documents : []
+    const next = arrived.length > 0 ? arrived : [createBlankDocument('resume', tRef.current('defaultDocumentName'))]
+    const active = next.find((doc) => doc.id === local.activeId)
+    if (!active) {
+      // The open document was deleted elsewhere.
+      setActiveId(next[0].id)
+      localStorage.setItem(ACTIVE_ID_KEY, next[0].id)
+      setActiveData(next[0].data)
+      setActiveSettings(next[0].settings)
+      resetHistory()
+    } else if (active.data !== local.data && activeDataRef.current === local.data) {
+      // It was edited last elsewhere and nothing was typed here in the meantime. (If something was, the
+      // newer local edit stands and the next round carries it out.)
+      setActiveData(active.data)
+      setActiveSettings(active.settings)
+      resetHistory()
+    }
+    setDocuments(next)
+  }
+
+  // Multi-device sync (does nothing until the user turns it on from the dashboard).
+  const { applications } = useApplications()
+  const syncToken = useMemo(() => ({ documents, applications }), [documents, applications])
+  const sync = useSync(isLoaded, syncToken, {
+    getLocal: () => liveState({ leaveOutStarter: true, withApplications: true }),
+    apply: applyMerged,
+  })
+
+  // Other tabs of this browser: when one saves, fold what it wrote into this tab's list, so that this tab
+  // never works from — and later writes back — a list that is missing the other's documents.
+  const reconcile = async () => {
+    if (!liveRef.current.isLoaded) return
+    let stored: CvifyDocument[]
+    try {
+      stored = await loadDocuments()
+    } catch {
+      return
+    }
+    const { state, local } = liveState({ leaveOutStarter: false, withApplications: false })
+    const { state: merged, changesLocal } = mergeSyncStates(state, { documents: stored, tombstones: state.tombstones })
+    if (changesLocal) applyMerged(merged, local)
+  }
+  const reconcileRef = useRef(reconcile)
+  useEffect(() => {
+    reconcileRef.current = reconcile
+  })
+  useEffect(() => {
+    if (!isLoaded) return
+    const channel = openTabChannel(() => void reconcileRef.current())
+    channelRef.current = channel
+    const onVisible = () => document.visibilityState === 'visible' && void reconcileRef.current()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      channel.close()
+      channelRef.current = null
+    }
+  }, [isLoaded])
 
   return {
+    sync,
     documents,
     activeId,
     activeDocument: documents.find((d) => d.id === activeId),

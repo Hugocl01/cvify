@@ -27,8 +27,8 @@ const ICON: Record<CheckStatus, typeof CheckCircle2> = {
   fail: XCircle,
 }
 const COLOR: Record<CheckStatus, string> = {
-  ok: 'text-emerald-700 dark:text-emerald-500',
-  warn: 'text-amber-600 dark:text-amber-500',
+  ok: 'text-success',
+  warn: 'text-warning',
   fail: 'text-destructive',
 }
 
@@ -39,8 +39,8 @@ const EMPTY_ANALYSIS: ResumeAnalysis = { score: 0, checks: [] }
 const EMPTY_ATS: AtsReport = { score: 0, factors: [] }
 
 function scoreColor(score: number): string {
-  if (score >= 85) return 'text-emerald-700 dark:text-emerald-500'
-  if (score >= 60) return 'text-amber-600 dark:text-amber-500'
+  if (score >= 85) return 'text-success'
+  if (score >= 60) return 'text-warning'
   return 'text-destructive'
 }
 
@@ -60,7 +60,7 @@ function AtsPanel({ report, onApplyTemplate, t }: { report: AtsReport; onApplyTe
               cx="40"
               cy="40"
               r={r}
-              className={`fill-none ${level === 'high' ? 'stroke-emerald-500' : level === 'medium' ? 'stroke-amber-500' : 'stroke-destructive'}`}
+              className={`fill-none ${level === 'high' ? 'stroke-success' : level === 'medium' ? 'stroke-warning' : 'stroke-destructive'}`}
               strokeWidth="7"
               strokeLinecap="round"
               strokeDasharray={c}
@@ -161,7 +161,7 @@ export function ResumeAnalysisDialog({ open, onOpenChange, data, settings, onApp
 
           <div className="border-t pt-3 space-y-2">
             <p className="flex items-center gap-1.5 text-[13px] font-medium">
-              <Lightbulb className="w-3.5 h-3.5 text-amber-600 dark:text-amber-500" strokeWidth={1.75} />
+              <Lightbulb className="w-3.5 h-3.5 text-warning" strokeWidth={1.75} />
               {t('atsTips.title')}
             </p>
             <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-4">

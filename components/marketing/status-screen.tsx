@@ -20,7 +20,7 @@ export function StatusScreen({
   const ease = [0.16, 1, 0.3, 1] as const
 
   return (
-    <div className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-background px-6">
+    <div className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden bg-background px-6">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="blob-a absolute left-1/2 top-1/3 size-96 -translate-x-1/2 rounded-full bg-brand/15 blur-3xl" />
         <div className="bg-dots absolute inset-0" />

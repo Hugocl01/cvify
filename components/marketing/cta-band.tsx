@@ -20,7 +20,7 @@ export function CtaBand() {
       >
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
           <div className="blob-a absolute -left-20 -top-32 size-96 rounded-full bg-brand/50 blur-3xl" />
-          <div className="blob-b absolute -bottom-32 -right-20 size-96 rounded-full bg-emerald-400/30 blur-3xl" />
+          <div className="blob-b absolute -bottom-32 -right-20 size-96 rounded-full bg-brand/25 blur-3xl" />
           <div className="grain absolute inset-0" />
         </div>
 
@@ -31,7 +31,7 @@ export function CtaBand() {
         <m.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} className="inline-block">
           <Link
             href="/templates"
-            className="group sheen relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-full bg-background px-7 text-[14px] font-medium text-foreground shadow-xl"
+            className="group sheen relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-full bg-background px-7 text-[14px] font-medium text-foreground shadow-[var(--shadow-lift)]"
           >
             {t('ctaPrimary')}
             <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />

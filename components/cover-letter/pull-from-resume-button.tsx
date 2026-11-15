@@ -23,7 +23,7 @@ export function PullFromResumeButton({ resumes, onPull }: PullFromResumeButtonPr
   if (resumes.length === 0) {
     return (
       <Button type="button" variant="outline" size="sm" disabled title={t('empty')}>
-        <Wand2 className="w-4 h-4 mr-1.5" />
+        <Wand2 className="w-4 h-4" />
         {t('button')}
       </Button>
     )
@@ -33,7 +33,7 @@ export function PullFromResumeButton({ resumes, onPull }: PullFromResumeButtonPr
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="outline" size="sm">
-          <Wand2 className="w-4 h-4 mr-1.5" />
+          <Wand2 className="w-4 h-4" />
           {t('button')}
         </Button>
       </DropdownMenuTrigger>

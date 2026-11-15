@@ -1,4 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { logEvent } from './log'
+import { rateLimitKey, sameOrigin } from './request'
 import type { ShareStore, StoredShare } from './share-store'
 
 /**
@@ -27,21 +29,6 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
 
-function sameOrigin(request: Request): boolean {
-  const origin = request.headers.get('origin')
-  if (!origin) return true // non-browser clients (and same-origin GETs) send none
-  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host')
-  try {
-    return new URL(origin).host === host
-  } catch {
-    return false
-  }
-}
-
-function clientIp(request: Request): string {
-  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown'
-}
-
 export function status(store: ShareStore | null): Response {
   return json({ enabled: store !== null, ttlDays: TTL_DAYS, defaultTtlDays: DEFAULT_TTL_DAYS, maxCiphertextChars: MAX_CIPHERTEXT_CHARS })
 }
@@ -65,8 +52,11 @@ export async function createShare(request: Request, store: ShareStore | null): P
   if (!TTL_DAYS.includes(ttlDays as (typeof TTL_DAYS)[number])) return json({ error: 'invalid_ttl' }, 400)
 
   const bucket = Math.floor(Date.now() / (RATE_LIMIT.windowSeconds * 1000))
-  const hits = await store.hit(`${clientIp(request)}:${bucket}`, RATE_LIMIT.windowSeconds)
-  if (hits > RATE_LIMIT.max) return json({ error: 'rate_limited' }, 429, { 'Retry-After': String(RATE_LIMIT.windowSeconds) })
+  const hits = await store.hit(`${rateLimitKey(request)}:${bucket}`, RATE_LIMIT.windowSeconds)
+  if (hits > RATE_LIMIT.max) {
+    logEvent('warn', 'share_rate_limited')
+    return json({ error: 'rate_limited' }, 429, { 'Retry-After': String(RATE_LIMIT.windowSeconds) })
+  }
 
   const id = randomBytes(8).toString('base64url') // 11 chars, 64 bits
   const deleteToken = randomBytes(24).toString('base64url')

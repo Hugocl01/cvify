@@ -1,6 +1,7 @@
 import type { ResumePreviewProps } from './shared'
-import { formatDate, getTypographyStyles, heading, renderLanguages, renderCertifications, renderCustomSections, renderSummary, fieldFallback} from './shared'
+import { formatDate, getTypographyStyles, heading, renderLanguages, renderCertifications, renderCustomSections, renderSummary, fieldFallback } from './shared'
 import { Globe } from 'lucide-react'
+import { PortfolioHeader } from './headers/portfolio'
 
 export function PortfolioTemplate({ data, settings }: ResumePreviewProps) {
   const { personalInfo, summary, customSections, experiences, education, skills, languages, certifications, projects } = data
@@ -9,16 +10,7 @@ export function PortfolioTemplate({ data, settings }: ResumePreviewProps) {
 
   return (
     <div className="p-8 bg-white h-full" style={{ fontFamily: typo.fontFamily, lineHeight: typo.lineHeight }}>
-      <div className="mb-6">
-        <h1 className="font-bold text-gray-900" style={{ fontSize: typo.fontSize.heading }}>{personalInfo.fullName || fieldFallback(settings.contentLanguage, 'fullName')}</h1>
-        <p style={{ color: primaryColor, fontSize: typo.fontSize.subheading }}>{personalInfo.jobTitle || fieldFallback(settings.contentLanguage, 'jobTitle')}</p>
-        <div className="flex flex-wrap gap-3 mt-2 text-xs text-gray-500">
-          {personalInfo.email && <span>{personalInfo.email}</span>}
-          {personalInfo.website && <span>{personalInfo.website.replace(/^https?:\/\//, '')}</span>}
-          {personalInfo.location && <span>{personalInfo.location}</span>}
-        </div>
-      </div>
-
+      <PortfolioHeader personalInfo={personalInfo} settings={settings} />
       {renderSummary(summary)}
       {projects.length > 0 && (
         <div className="mb-6">

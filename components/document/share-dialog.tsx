@@ -167,7 +167,7 @@ export function ShareDialog({ open, onOpenChange, kind, data, settings, hasPhoto
           </Button>
         </div>
 
-        <p className={`text-xs ${isLong ? 'text-amber-600 dark:text-amber-500' : 'text-muted-foreground'}`}>
+        <p className={`text-xs ${isLong ? 'text-warning' : 'text-muted-foreground'}`}>
           {t('linkLength', { count: url.length })} {isLong && t('linkLongHint')}
         </p>
 

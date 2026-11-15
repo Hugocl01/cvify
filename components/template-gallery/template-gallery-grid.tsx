@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { AnimatePresence, m } from 'motion/react'
 import { toast } from 'sonner'
 import { Search, X, FileText, Mail, LayoutGrid, Scale, Check } from 'lucide-react'
-import { useDocumentStore } from '@/hooks/use-document-store'
+import { useSharedDocumentStore } from '@/components/document/document-store-provider'
 import { useRouter } from '@/i18n/routing'
 import { TEMPLATE_IDS, TEMPLATE_PROFESSIONS, PROFESSION_CATEGORIES, type ProfessionCategory } from '@/lib/template-registry'
 import { Empty, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
@@ -48,7 +48,7 @@ export function TemplateGalleryGrid() {
   const t = useTranslations('templateGallery')
   const tSettings = useTranslations('editor.settings')
   const tCommon = useTranslations('common')
-  const store = useDocumentStore()
+  const store = useSharedDocumentStore()
   const locale = useLocale() as 'es' | 'en'
   const router = useRouter()
   const [filter, setFilter] = useState<Filter>('all')
@@ -217,10 +217,10 @@ export function TemplateGalleryGrid() {
                       onClick={() => toggleCompare(item.id)}
                       aria-pressed={selected}
                       title={t('compareToggle')}
-                      className={`absolute top-3 right-3 z-10 w-7 h-7 rounded-full border flex items-center justify-center transition-all active:scale-90 ${
+                      className={`absolute top-3 right-3 z-10 w-7 h-7 rounded-full border flex items-center justify-center transition-[transform,opacity,background-color,border-color] duration-200 active:scale-90 ${
                         selected
                           ? 'bg-brand text-white border-brand'
-                          : 'bg-card/90 text-muted-foreground border-border opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:border-foreground/40'
+                          : 'hover-reveal bg-card/90 text-muted-foreground border-border hover:border-foreground/40'
                       }`}
                     >
                       <AnimatePresence mode="wait" initial={false}>

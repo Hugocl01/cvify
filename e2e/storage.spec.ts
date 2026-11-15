@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { inputValues, storedDocumentNames } from './helpers'
 
 test('documents saved by the old localStorage version migrate to IndexedDB', async ({ page }) => {
@@ -13,10 +13,11 @@ test('documents saved by the old localStorage version migrate to IndexedDB', asy
   await page.goto('/editor')
   await expect.poll(() => inputValues(page)).toContain('Persona Antigua')
   expect(await page.evaluate(() => localStorage.getItem('cvify-documents'))).toBeNull()
-  expect(await storedDocumentNames(page)).toEqual(['CV antiguo'])
+  await expect.poll(() => storedDocumentNames(page)).toEqual(['CV antiguo']) // the write to IndexedDB lands a moment after the page shows it
 })
 
 test('a document far beyond localStorage’s 5 MB still saves', async ({ page }) => {
+  test.slow() // 6 MB through the file chooser and IndexedDB: long enough to time out when the whole suite runs at once
   // An embedded photo is how a CV really gets that big. Import one (~6 MB of base64) and check it persists.
   const huge = { app: 'cvify', kind: 'resume', name: 'Foto enorme', data: { personalInfo: { fullName: 'Persona Con Foto', photo: `data:image/png;base64,${'A'.repeat(6 * 1024 * 1024)}` }, experiences: [] }, settings: {} }
   await page.goto('/editor')

@@ -228,7 +228,7 @@ export const SettingsPanel = forwardRef<SettingsPanelHandle, SettingsPanelProps>
               </div>
               
               {!FULLY_DARK_TEMPLATES.has(settings.template) && contrastWithWhite(settings.primaryColor) < 3 && (
-                <p className="text-xs text-amber-600 dark:text-amber-500">
+                <p className="text-xs text-warning">
                   {t('contrastWarning')}
                 </p>
               )}
@@ -464,11 +464,11 @@ export const SettingsPanel = forwardRef<SettingsPanelHandle, SettingsPanelProps>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={handleDownloadPDF}>
-              <FileDown className="w-4 h-4 mr-2" />
+              <FileDown className="w-4 h-4" />
               {t('downloadPdf')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleDownloadWord}>
-              <FileText className="w-4 h-4 mr-2" />
+              <FileText className="w-4 h-4" />
               {t('downloadWord')}
             </DropdownMenuItem>
           </DropdownMenuContent>

@@ -18,12 +18,13 @@ export function SummaryForm({ value, onChange }: SummaryFormProps) {
   return (
     <Field>
       <Textarea
+        aria-label={t('label')}
         placeholder={t('placeholder')}
         rows={4}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
-      <FieldDescription className={overLimit ? 'text-amber-600 dark:text-amber-500' : undefined}>
+      <FieldDescription className={overLimit ? 'text-warning' : undefined}>
         {t('charCount', { count })}{overLimit ? t('overLimitHint') : ''}
       </FieldDescription>
     </Field>
