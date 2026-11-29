@@ -1,30 +1,25 @@
 import type { CvifyDocument } from '@/types/document'
-import type { JobApplication } from '@/types/application'
 
 /**
- * Merging the data of two devices. Each item (a document, an application) is decided on its own: the version
- * edited last wins (`updatedAt`), and a deletion is remembered as a "tombstone" so something deleted on one
- * device doesn't come back from another that still has it. An item edited *after* it was deleted elsewhere is
- * kept: editing wins.
+ * Merging the documents of two tabs of this browser. Each document is decided on its own: the version edited last
+ * wins (`updatedAt`), and a deletion is remembered as a "tombstone" so something deleted in one tab doesn't come
+ * back from another that still has it. A document edited *after* it was deleted elsewhere is kept: editing wins.
  */
 
-export interface SyncState {
+export interface TabState {
   documents: CvifyDocument[]
   /** Document id → when it was deleted. */
   tombstones: Record<string, number>
-  /** Left out when the caller only syncs documents (tabs of one browser share applications already). */
-  applications?: JobApplication[]
-  applicationTombstones?: Record<string, number>
 }
 
-/** Tombstones only have to outlive the devices' next sync; after this they are forgotten. */
+/** Tombstones only have to outlive the other tabs' next reconcile; after this they are forgotten. */
 export const TOMBSTONE_TTL_MS = 90 * 24 * 60 * 60 * 1000
 
 export interface MergeResult {
-  state: SyncState
+  state: TabState
   /** The merged result differs from the local state: this device has something to apply. */
   changesLocal: boolean
-  /** The merged result differs from the remote state: the server has something to receive. */
+  /** The merged result differs from the other state: the other side has something to receive. */
   changesRemote: boolean
 }
 
@@ -69,21 +64,10 @@ function mergeById<T extends Versioned>(local: T[], remote: T[], localTombstones
   return { items, tombstones }
 }
 
-export function mergeSyncStates(local: SyncState, remote: SyncState, now: number = Date.now()): MergeResult {
+export function mergeTabStates(local: TabState, remote: TabState, now: number = Date.now()): MergeResult {
   const documents = mergeById(local.documents, remote.documents, local.tombstones, remote.tombstones, now)
-  const state: SyncState = { documents: documents.items, tombstones: documents.tombstones }
+  const state: TabState = { documents: documents.items, tombstones: documents.tombstones }
 
-  const withApplications = local.applications !== undefined || remote.applications !== undefined
-  if (withApplications) {
-    const applications = mergeById(local.applications ?? [], remote.applications ?? [], local.applicationTombstones ?? {}, remote.applicationTombstones ?? {}, now)
-    state.applications = applications.items
-    state.applicationTombstones = applications.tombstones
-  }
-
-  const same = (other: SyncState) =>
-    sameItems(state.documents, other.documents) &&
-    sameTombstones(state.tombstones, other.tombstones) &&
-    (!withApplications ||
-      (sameItems(state.applications ?? [], other.applications ?? []) && sameTombstones(state.applicationTombstones ?? {}, other.applicationTombstones ?? {})))
+  const same = (other: TabState) => sameItems(state.documents, other.documents) && sameTombstones(state.tombstones, other.tombstones)
   return { state, changesLocal: !same(local), changesRemote: !same(remote) }
 }

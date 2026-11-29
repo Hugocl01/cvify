@@ -15,7 +15,6 @@ import { Badge } from '@/components/ui/badge'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { getBackupReminderDays } from '@/lib/backup-tracker'
 import { BackupCard } from './backup-card'
-import { SyncCard } from './sync-card'
 import { TemplateThumb } from '@/components/template-gallery/template-thumb'
 import { FilterChips } from '@/components/ui/filter-chips'
 import { Spotlight } from '@/components/motion/spotlight'
@@ -270,7 +269,6 @@ export function DashboardGrid() {
 
       <Reveal y={28}>
         <BackupCard store={store} />
-        <SyncCard store={store} />
       </Reveal>
 
       <Dialog open={renameTarget !== null} onOpenChange={(open) => !open && setRenameTarget(null)}>

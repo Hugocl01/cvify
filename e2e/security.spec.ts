@@ -27,7 +27,7 @@ const hostileResume = (overrides: object = {}) => ({
 
 test.describe('response headers', () => {
   test('every page carries the hardening headers, and no framework banner', async ({ request }) => {
-    for (const path of ['/', '/editor', '/templates', '/api/share']) {
+    for (const path of ['/', '/editor', '/templates', '/share']) {
       const res = await request.get(path)
       const h = res.headers()
       expect(h['x-content-type-options'], path).toBe('nosniff')
@@ -43,16 +43,6 @@ test.describe('response headers', () => {
       expect(csp, path).not.toContain('unsafe-eval')
       expect(csp, path).not.toMatch(/https?:\/\//) // nothing is allowed from another origin
     }
-  })
-
-  test('API responses are never cached or indexed', async ({ request }) => {
-    const res = await request.get('/api/share')
-    expect(res.headers()['cache-control']).toContain('no-store')
-    expect(res.headers()['x-robots-tag']).toContain('noindex')
-  })
-
-  test('a short link page sends no referrer', async ({ request }) => {
-    expect((await request.get('/s/aaaaaaaaaaa')).headers()['referrer-policy']).toBe('no-referrer')
   })
 })
 
@@ -92,13 +82,12 @@ test.describe('the policy does not break any feature', () => {
     expect(await violations()).toEqual([])
   })
 
-  test('encrypted short links, the service worker and offline work under the policy', async ({ page, context }) => {
+  test('share links, the service worker and offline work under the policy', async ({ page, context }) => {
     const violations = await watchCsp(page)
     await openEditorWithSample(page)
     await page.getByRole('button', { name: 'Mi CV' }).click()
     await page.getByRole('menuitem', { name: 'Compartir' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Crear enlace corto' }).click()
-    await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Enlace corto creado' })).toBeVisible()
+    await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Enlace para compartir' })).toHaveValue(/\/share#/)
     await page.keyboard.press('Escape')
 
     await expect(page.locator('html')).toHaveAttribute('data-offline-ready', 'true', { timeout: 60_000 })

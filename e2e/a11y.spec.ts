@@ -22,7 +22,6 @@ for (const scheme of ['light', 'dark'] as const) {
       ['dashboard', '/dashboard'],
       ['applications', '/applications'],
       ['privacy policy', '/legal/privacy'],
-      ['expired short link', '/s/aaaaaaaaaaa'],
       ['invalid share link', '/share#no-es-valido'],
     ] as const) {
       test(name, async ({ page }) => {

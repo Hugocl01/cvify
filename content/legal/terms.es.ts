@@ -27,8 +27,7 @@ export const termsEs = {
     {
       heading: '4. Uso permitido',
       body: [
-        'Puedes usar CVify para crear tus propios documentos personales o profesionales. No debes usar el servicio para actividades ilegales, para suplantar a otras personas, para difundir contenido ilícito u ofensivo a través de los enlaces cortos, ni para dañar, sobrecargar, automatizar masivamente o eludir las limitaciones técnicas del servicio.',
-        'Podemos retirar enlaces cortos o limitar el acceso si detectamos un uso abusivo o ilícito.',
+        'Puedes usar CVify para crear tus propios documentos personales o profesionales. No debes usar el servicio para actividades ilegales, para suplantar a otras personas, para difundir contenido ilícito u ofensivo a través de los enlaces para compartir, ni para dañar, sobrecargar, automatizar masivamente o eludir las limitaciones técnicas del servicio.',
       ],
     },
     {

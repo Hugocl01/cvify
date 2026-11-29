@@ -103,7 +103,7 @@ export function DocumentOverlays({ namespace, kind, ui, store, data, settings, o
       </AlertDialog>
 
       {children}
-      <ShareDialog open={ui.shareOpen} onOpenChange={ui.setShareOpen} kind={kind} data={data} settings={settings} hasPhoto={data.personalInfo.photo != null} documentId={activeId} />
+      <ShareDialog open={ui.shareOpen} onOpenChange={ui.setShareOpen} kind={kind} data={data} settings={settings} hasPhoto={data.personalInfo.photo != null} />
       <HistoryDialog
         open={ui.historyOpen}
         onOpenChange={ui.setHistoryOpen}

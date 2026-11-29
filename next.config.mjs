@@ -17,7 +17,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:", // inline photos, and the SVG→PNG step of the PDF export
   "font-src 'self' data:",
-  "connect-src 'self'", // the encrypted short-link API and analytics beacons are same-origin
+  "connect-src 'self'", // analytics beacons are same-origin; documents never leave the browser
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",
@@ -61,11 +61,6 @@ const nextConfig = {
               ]
             : []),
         ],
-      },
-      {
-        // A short link's page: never reveal where the visitor came from or which link they opened.
-        source: '/s/:path*',
-        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
       },
       {
         // The browser must always re-check this file for updates — a cached,

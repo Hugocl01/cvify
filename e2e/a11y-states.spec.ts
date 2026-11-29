@@ -155,11 +155,10 @@ for (const scheme of ['light', 'dark'] as const) {
         await expectNoViolations(page, 'history comparison')
       })
 
-      test('share dialog with a short link', async ({ page }) => {
+      test('share dialog', async ({ page }) => {
         await page.getByRole('button', { name: 'Mi CV' }).click()
         await page.getByRole('menuitem', { name: 'Compartir' }).click()
-        await page.getByRole('dialog').getByRole('button', { name: 'Crear enlace corto' }).click()
-        await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Enlace corto creado' })).toBeVisible()
+        await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue(/\/share#/)
         await expectNoViolations(page, 'share dialog')
       })
 

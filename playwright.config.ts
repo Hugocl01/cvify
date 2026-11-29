@@ -49,7 +49,5 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !CI,
     timeout: 120_000,
-    // A production build has no short-link storage unless configured; use the in-memory one for tests.
-    env: { SHARE_STORE: 'memory' },
   },
 })
