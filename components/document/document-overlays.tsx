@@ -109,6 +109,7 @@ export function DocumentOverlays({ namespace, kind, ui, store, data, settings, o
         onOpenChange={ui.setHistoryOpen}
         docId={activeId}
         currentData={data}
+        otherDocuments={ui.historyOpen ? store.documents.filter((doc) => doc.kind === kind && doc.id !== activeId) : undefined}
         onRestore={(restored) => {
           store.setActiveData(() => restored)
           toast.success(tHistory('restored'))

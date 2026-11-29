@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { fixture, inputValues, openEditorWithSample } from './helpers'
+import { fixture, inputValues, openEditorWithSample, waitForSnapshot } from './helpers'
 
 test.describe('editor', () => {
   test('autosaves and keeps the CV across a reload', async ({ page }) => {
@@ -79,6 +79,24 @@ test.describe('editor', () => {
     await expect(page.getByRole('menuitem', { name: 'Importar desde PDF, Word o LinkedIn' })).toBeVisible()
     await page.getByRole('menuitem', { name: 'Historial de versiones' }).click()
     await expect(page.getByRole('dialog')).toContainText('Historial de versiones')
+  })
+
+  test('compares a previous version with the current CV', async ({ page }) => {
+    await openEditorWithSample(page)
+    await page.getByPlaceholder('Juan Pérez').fill('Persona de Prueba')
+    await waitForSnapshot(page)
+
+    await page.getByRole('button', { name: 'Mi CV' }).click()
+    await page.getByRole('menuitem', { name: 'Historial de versiones' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: /Ver cambios/ }).first().click()
+
+    await expect(dialog.getByRole('heading', { name: 'Comparar versiones' })).toBeVisible()
+    await expect(dialog.getByRole('heading', { name: 'Datos personales' })).toBeVisible()
+    await expect(dialog.locator('ins').filter({ hasText: 'Persona de Prueba' })).toBeVisible()
+
+    await dialog.getByRole('button', { name: 'Volver al historial' }).click()
+    await expect(dialog.getByRole('heading', { name: 'Historial de versiones' })).toBeVisible()
   })
 
   test('changing template crossfades without errors', async ({ page }) => {

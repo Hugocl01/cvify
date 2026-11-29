@@ -39,7 +39,14 @@ const LEGACY_SETTINGS_KEY = 'resume-builder-settings'
 const MAX_HISTORY = 50
 const HISTORY_COALESCE_MS = 800
 
-export type SaveStatus = 'idle' | 'saving' | 'saved'
+/** One undo step: the document's content and design as they were. */
+interface HistoryEntry {
+  data: ResumeData | CoverLetterData
+  settings: ResumeSettings | CoverLetterSettings
+}
+
+/** `error`: the last write failed (most likely storage full); the next successful one clears it. */
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 let storageWarningShown = false
 
@@ -56,7 +63,7 @@ function mergeActive(
 ): CvifyDocument[] {
   const before = docs.find((doc) => doc.id === activeId)
   if (!before || (before.data === data && before.settings === settings)) return docs
-  maybeSnapshot(activeId, before.data, data)
+  void maybeSnapshot(activeId, before.data, data) // in the background: the save itself never waits on the history
   return docs.map((doc) => (doc.id === activeId ? ({ ...doc, data, settings, updatedAt: Date.now() } as CvifyDocument) : doc))
 }
 
@@ -76,25 +83,48 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null)
 
-  // Undo/redo history for the active document's data. The stacks themselves
-  // live in refs (pushing to them shouldn't itself trigger a render), but
-  // `canUndo`/`canRedo` are real state — render must never read a ref, so
-  // these are the only thing consumers (and the return value below) see.
+  // Undo/redo history for the active document: its content *and* its design (template, colour, fonts…), so
+  // trying a template and pressing Ctrl+Z goes back like any other edit. The stacks themselves live in refs
+  // (pushing to them shouldn't itself trigger a render), but `canUndo`/`canRedo` are real state — render must
+  // never read a ref, so these are the only thing consumers (and the return value below) see.
   const activeDataRef = useRef(activeData)
   useEffect(() => {
     activeDataRef.current = activeData
   }, [activeData])
-  const undoStackRef = useRef<(ResumeData | CoverLetterData)[]>([])
-  const redoStackRef = useRef<(ResumeData | CoverLetterData)[]>([])
+  const activeSettingsRef = useRef(activeSettings)
+  useEffect(() => {
+    activeSettingsRef.current = activeSettings
+  }, [activeSettings])
+  const undoStackRef = useRef<HistoryEntry[]>([])
+  const redoStackRef = useRef<HistoryEntry[]>([])
   const lastSnapshotAt = useRef(0)
   const [canUndo, setCanUndo] = useState(false)
   const [canRedo, setCanRedo] = useState(false)
 
-  // Settings edits (template, colour, fonts…) are saved by the same debounced effect as data.
-  const setActiveSettingsMarked = useCallback((value: SetStateAction<ResumeSettings | CoverLetterSettings>) => {
+  const currentEntry = (): HistoryEntry => ({ data: activeDataRef.current, settings: activeSettingsRef.current })
+
+  /**
+   * Opens a new undo step unless the previous edit was moments ago. Coalescing by time alone (not by what kind of
+   * edit it was) keeps a burst of typing — or a slider being dragged — as one step, and keeps actions that change
+   * content and design together ("load the sample") as one step too.
+   */
+  const recordHistory = useCallback(() => {
+    const now = Date.now()
+    if (now - lastSnapshotAt.current > HISTORY_COALESCE_MS) {
+      undoStackRef.current = [...undoStackRef.current, currentEntry()].slice(-MAX_HISTORY)
+      redoStackRef.current = []
+      setCanUndo(true)
+      setCanRedo(false)
+    }
+    lastSnapshotAt.current = now
     setSaveStatus('saving')
-    setActiveSettings(value)
   }, [])
+
+  // Settings edits are saved by the same debounced effect as data, and undone with it.
+  const setActiveSettingsWithHistory = useCallback((value: SetStateAction<ResumeSettings | CoverLetterSettings>) => {
+    recordHistory()
+    setActiveSettings(value)
+  }, [recordHistory])
 
   const resetHistory = useCallback(() => {
     undoStackRef.current = []
@@ -107,62 +137,42 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
   // Wraps setActiveData so structural edits (add/remove/duplicate/reorder)
   // and coalesced bursts of typing each become one undo step.
   const setActiveDataWithHistory = useCallback((updater: (prev: ResumeData | CoverLetterData) => ResumeData | CoverLetterData) => {
-    const now = Date.now()
-    if (now - lastSnapshotAt.current > HISTORY_COALESCE_MS) {
-      undoStackRef.current = [...undoStackRef.current, activeDataRef.current].slice(-MAX_HISTORY)
-      redoStackRef.current = []
-      setCanUndo(true)
-      setCanRedo(false)
-    }
-    lastSnapshotAt.current = now
-    setSaveStatus('saving')
+    recordHistory()
     setActiveData(updater)
-  }, [])
+  }, [recordHistory])
 
-  const undo = useCallback(() => {
-    if (undoStackRef.current.length === 0) return
-    const snapshot = undoStackRef.current[undoStackRef.current.length - 1]
-    undoStackRef.current = undoStackRef.current.slice(0, -1)
-    redoStackRef.current = [...redoStackRef.current, activeDataRef.current]
+  /** Puts a history entry in place. The refs move with it, so a second press before the next render steps further back. */
+  const applyEntry = (entry: HistoryEntry) => {
+    activeDataRef.current = entry.data
+    activeSettingsRef.current = entry.settings
     lastSnapshotAt.current = 0
     setSaveStatus('saving')
-    setActiveData(snapshot)
+    setActiveData(entry.data)
+    setActiveSettings(entry.settings)
+  }
+
+  const undo = useCallback(() => {
+    const entry = undoStackRef.current.at(-1)
+    if (!entry) return
+    undoStackRef.current = undoStackRef.current.slice(0, -1)
+    redoStackRef.current = [...redoStackRef.current, currentEntry()]
+    applyEntry(entry)
     setCanUndo(undoStackRef.current.length > 0)
     setCanRedo(true)
   }, [])
 
   const redo = useCallback(() => {
-    if (redoStackRef.current.length === 0) return
-    const snapshot = redoStackRef.current[redoStackRef.current.length - 1]
+    const entry = redoStackRef.current.at(-1)
+    if (!entry) return
     redoStackRef.current = redoStackRef.current.slice(0, -1)
-    undoStackRef.current = [...undoStackRef.current, activeDataRef.current]
-    lastSnapshotAt.current = 0
-    setSaveStatus('saving')
-    setActiveData(snapshot)
+    undoStackRef.current = [...undoStackRef.current, currentEntry()]
+    applyEntry(entry)
     setCanRedo(redoStackRef.current.length > 0)
     setCanUndo(true)
   }, [])
 
-  // Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z (or Ctrl+Y) — active regardless of focus,
-  // including inside a focused input: in a form this dense, an app-level undo
-  // across the whole document is more useful than the browser's native
-  // per-field undo, which only ever reverts raw typed characters in isolation.
-  useEffect(() => {
-    if (!enabled) return
-    const handler = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' && e.key.toLowerCase() !== 'y') return
-      if (e.key.toLowerCase() === 'y') {
-        e.preventDefault()
-        redo()
-        return
-      }
-      e.preventDefault()
-      if (e.shiftKey) redo()
-      else undo()
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [enabled, undo, redo])
+  // The Ctrl/Cmd+Z shortcuts are wired up by the editor (hooks/use-undo-shortcuts.ts), not here: this store
+  // stays alive on every page that lists documents, where Ctrl+Z belongs to whatever field is being typed in.
 
   // Load documents on mount (IndexedDB, migrating from localStorage and from the old single-resume keys if needed).
   // Async on purpose: state is only set once the data has arrived.
@@ -181,14 +191,24 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
       if (loaded.length === 0) {
         const legacyData = localStorage.getItem(LEGACY_DATA_KEY)
         const legacySettings = localStorage.getItem(LEGACY_SETTINGS_KEY)
+        // A damaged old key must not stop the load: an exception here would leave the editor on its loader for good.
+        const parseLegacy = <T,>(raw: string | null, normalize: (value: unknown) => T, fallback: T): T => {
+          if (!raw) return fallback
+          try {
+            return normalize(JSON.parse(raw))
+          } catch (e) {
+            console.error('Skipping unreadable legacy resume data:', e)
+            return fallback
+          }
+        }
         if (legacyData || legacySettings) {
           loaded = [
             {
               kind: 'resume',
               id: crypto.randomUUID(),
               name: t('defaultDocumentName'),
-              data: legacyData ? normalizeResumeData(JSON.parse(legacyData)) : defaultResumeData,
-              settings: legacySettings ? normalizeResumeSettings(JSON.parse(legacySettings)) : defaultResumeSettings,
+              data: parseLegacy(legacyData, normalizeResumeData, defaultResumeData),
+              settings: parseLegacy(legacySettings, normalizeResumeSettings, defaultResumeSettings),
               updatedAt: Date.now(),
             },
           ]
@@ -263,6 +283,7 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
         .catch((e) => {
           // Most likely a quota error (disk full / blocked storage). Warn once so the user knows edits aren't saving.
           console.error('Failed to save documents:', e)
+          setSaveStatus('error')
           if (!storageWarningShown) {
             storageWarningShown = true
             toast.error(tRef.current('storageFullTitle'), { description: tRef.current('storageFullDescription'), duration: 10000 })
@@ -522,7 +543,7 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
     activeData,
     activeSettings,
     setActiveData: setActiveDataWithHistory,
-    setActiveSettings: setActiveSettingsMarked,
+    setActiveSettings: setActiveSettingsWithHistory,
     isLoaded,
     saveStatus,
     lastSavedAt,
