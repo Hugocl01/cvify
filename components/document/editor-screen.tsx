@@ -4,6 +4,7 @@ import { useSharedDocumentStore } from '@/components/document/document-store-pro
 import { BrandLoader } from '@/components/marketing/brand-loader'
 import { ResumeBuilder } from '@/components/resume/resume-builder'
 import { CoverLetterBuilder } from '@/components/cover-letter/cover-letter-builder'
+import { useUndoShortcuts } from '@/hooks/use-undo-shortcuts'
 
 /**
  * Single entry point for /editor. Reads the app's one shared document store
@@ -15,6 +16,7 @@ import { CoverLetterBuilder } from '@/components/cover-letter/cover-letter-build
  */
 export function EditorScreen() {
   const store = useSharedDocumentStore()
+  useUndoShortcuts(store.undo, store.redo)
 
   if (!store.isLoaded) {
     return (

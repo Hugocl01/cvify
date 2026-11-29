@@ -17,6 +17,8 @@ interface EventMap {
   ats_review_opened: Record<string, never>
   letter_draft_created: Record<string, never>
   auto_backup_enabled: Record<string, never>
+  versions_compared: { base: 'snapshot' | 'document' }
+  follow_ups_exported: { count: number }
 }
 
 export function trackEvent<N extends keyof EventMap>(name: N, ...props: EventMap[N] extends Record<string, never> ? [] : [EventMap[N]]): void {

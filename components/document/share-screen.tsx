@@ -13,7 +13,6 @@ import { Footer } from '@/components/marketing/footer'
 import { ResumePreview } from '@/components/resume/resume-preview'
 import { CoverLetterPreview } from '@/components/cover-letter/cover-letter-preview'
 import { parseShareFragment } from '@/lib/share-link'
-import { loadShortShare } from '@/lib/short-links'
 import { downloadPagesAsPdf } from '@/lib/pdf-export'
 import { slugifyFileName } from '@/lib/document-io'
 import type { CvifyDocument } from '@/types/document'
@@ -26,7 +25,7 @@ type Status = 'loading' | 'invalid' | 'ready'
  * entirely in the recipient's browser (see lib/share-link.ts). Read-only: no
  * edit chrome, no localStorage write, just a preview and a CTA to build one.
  */
-export function ShareScreen({ shortId }: { shortId?: string } = {}) {
+export function ShareScreen() {
   const t = useTranslations('share')
   const [status, setStatus] = useState<Status>('loading')
   const [doc, setDoc] = useState<CvifyDocument | null>(null)
@@ -35,12 +34,9 @@ export function ShareScreen({ shortId }: { shortId?: string } = {}) {
   useEffect(() => {
     let cancelled = false
 
-    // The document is either in the fragment itself (/share#…) or, for a short link (/s/<id>#<key>),
-    // fetched as ciphertext and decrypted here with the key from the fragment.
-    const load = async () => {
+    const load = () => {
       const fragment = window.location.hash.slice(1)
-      const payload = shortId ? await loadShortShare(shortId, fragment) : fragment
-      const parsed = payload ? parseShareFragment(payload) : null
+      const parsed = fragment ? parseShareFragment(fragment) : null
       if (cancelled) return
       if (parsed) {
         setDoc(parsed)
@@ -50,16 +46,16 @@ export function ShareScreen({ shortId }: { shortId?: string } = {}) {
         setStatus('invalid')
       }
     }
-    void load()
+    load()
     // The hash can change without a full navigation (e.g. going from one share link to another while
     // already on the page) — without this, it would keep showing the previously-loaded document.
-    const onHashChange = () => void load()
+    const onHashChange = () => load()
     window.addEventListener('hashchange', onHashChange)
     return () => {
       cancelled = true
       window.removeEventListener('hashchange', onHashChange)
     }
-  }, [shortId])
+  }, [])
 
   if (status === 'loading') {
     return (
@@ -77,8 +73,8 @@ export function ShareScreen({ shortId }: { shortId?: string } = {}) {
               <EmptyMedia variant="icon">
                 <LinkIcon />
               </EmptyMedia>
-              <EmptyTitle role="heading" aria-level={1}>{shortId ? t('expiredTitle') : t('invalidTitle')}</EmptyTitle>
-              <EmptyDescription>{shortId ? t('expiredBody') : t('invalidBody')}</EmptyDescription>
+              <EmptyTitle role="heading" aria-level={1}>{t('invalidTitle')}</EmptyTitle>
+              <EmptyDescription>{t('invalidBody')}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Button asChild>

@@ -12,6 +12,40 @@ export async function openEditorWithSample(page: Page) {
   await expect(page.getByRole('status').filter({ hasText: 'Guardado' })).toBeVisible()
 }
 
+/** Waits until the editor has stored at least one version-history snapshot (taken on the debounced save after an edit). */
+export async function waitForSnapshot(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          // Opening a database that doesn't exist yet would create it empty, so look before opening.
+          if (!(await indexedDB.databases()).some((db) => db.name === 'cvify-history')) return false
+          return new Promise<boolean>((resolve) => {
+            const request = indexedDB.open('cvify-history')
+            request.onerror = () => resolve(false)
+            request.onsuccess = () => {
+              const db = request.result
+              if (!db.objectStoreNames.contains('snapshots')) {
+                db.close()
+                return resolve(false)
+              }
+              const count = db.transaction('snapshots').objectStore('snapshots').count()
+              count.onsuccess = () => {
+                db.close()
+                resolve(count.result > 0)
+              }
+              count.onerror = () => {
+                db.close()
+                resolve(false)
+              }
+            }
+          })
+        }),
+      { timeout: 10_000 },
+    )
+    .toBe(true)
+}
+
 /** All text inputs' current values, in DOM order — handy for asserting what an import filled in. */
 export async function inputValues(page: Page): Promise<string[]> {
   return page.locator('input').evaluateAll((els) => (els as HTMLInputElement[]).map((el) => el.value).filter(Boolean))

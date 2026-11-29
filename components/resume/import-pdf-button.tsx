@@ -54,9 +54,9 @@ export function usePdfImport(store: Store): { pick: () => void; busy: boolean; i
       })
     } catch (e) {
       // PdfImportError and DocxImportError both carry one of these codes (the docx one is lazy, so it can't be imported here).
-      const known = ['tooLarge', 'unreadable', 'noText']
+      const known = ['tooLarge', 'unreadable', 'noText'] as const
       const raw = e instanceof Error && 'code' in e ? String((e as { code: unknown }).code) : ''
-      const code = known.includes(raw) ? raw : 'unreadable'
+      const code = known.find((k) => k === raw) ?? 'unreadable'
       toast.error(t(`errors.${code}`), { id: toastId })
     } finally {
       setBusy(false)

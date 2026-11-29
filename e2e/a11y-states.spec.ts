@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { fixture, openEditorWithSample } from './helpers'
+import { fixture, openEditorWithSample, waitForSnapshot } from './helpers'
 
 /**
  * Accessibility beyond page loads: every dialog, menu and popover in its open state, the cover letter
@@ -145,11 +145,20 @@ for (const scheme of ['light', 'dark'] as const) {
         await expectNoViolations(page, 'history')
       })
 
-      test('share dialog with a short link', async ({ page }) => {
+      test('history comparison view', async ({ page }) => {
+        await page.getByPlaceholder('Juan Pérez').fill('Persona de Prueba')
+        await waitForSnapshot(page)
+        await page.getByRole('button', { name: 'Mi CV' }).click()
+        await page.getByRole('menuitem', { name: 'Historial de versiones' }).click()
+        await page.getByRole('dialog').getByRole('button', { name: /Ver cambios/ }).first().click()
+        await expect(page.getByRole('heading', { name: 'Comparar versiones' })).toBeVisible()
+        await expectNoViolations(page, 'history comparison')
+      })
+
+      test('share dialog', async ({ page }) => {
         await page.getByRole('button', { name: 'Mi CV' }).click()
         await page.getByRole('menuitem', { name: 'Compartir' }).click()
-        await page.getByRole('dialog').getByRole('button', { name: 'Crear enlace corto' }).click()
-        await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Enlace corto creado' })).toBeVisible()
+        await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue(/\/share#/)
         await expectNoViolations(page, 'share dialog')
       })
 

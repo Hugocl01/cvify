@@ -1,5 +1,4 @@
 import { normalizeApplications } from '@/lib/applications'
-import { addApplicationTombstone } from '@/lib/sync-storage'
 import type { JobApplication } from '@/types/application'
 
 const KEY = 'cvify-applications'
@@ -56,12 +55,7 @@ export const applicationActions = {
     commit(getApplications().map((a) => (a.id === id ? { ...a, ...patch, updatedAt: Date.now() } : a)))
   },
   remove(id: string) {
-    addApplicationTombstone(id) // remembered so that syncing doesn't bring it back from another device
     commit(getApplications().filter((a) => a.id !== id))
-  },
-  /** Replaces the whole list (what a sync round produced). */
-  replace(next: JobApplication[]) {
-    commit(next)
   },
   /** Adds applications from a backup, skipping ids already present. Returns how many were added. */
   merge(incoming: JobApplication[]) {

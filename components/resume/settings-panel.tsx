@@ -148,13 +148,13 @@ export const SettingsPanel = forwardRef<SettingsPanelHandle, SettingsPanelProps>
   }
 
   return (
-    <div className="flex items-center gap-0.5 no-print">
+    <div className="flex shrink-0 items-center gap-0.5 no-print">
         {/* Template Selector */}
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="sm" aria-label={t('templateButton')} className="gap-2 text-[13px] font-normal text-muted-foreground hover:text-foreground active:scale-[0.98]">
               <LayoutTemplate className="w-4 h-4" strokeWidth={1.75} />
-              <span className="hidden md:inline">{t('templateButton')}</span>
+              <span className="hidden @min-[44rem]/preview-bar:inline">{t('templateButton')}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent aria-label={t('templatesPopover')} className="w-64 p-2" align="center">
@@ -189,7 +189,7 @@ export const SettingsPanel = forwardRef<SettingsPanelHandle, SettingsPanelProps>
                 className="w-3.5 h-3.5 rounded-[3px] border border-border"
                 style={{ backgroundColor: settings.primaryColor }}
               />
-              <span className="hidden md:inline">{t('colorButton')}</span>
+              <span className="hidden @min-[44rem]/preview-bar:inline">{t('colorButton')}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent aria-label={t('colorPopover')} className="w-auto p-3" align="center">
@@ -264,7 +264,7 @@ export const SettingsPanel = forwardRef<SettingsPanelHandle, SettingsPanelProps>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="sm" aria-label={t('typographyButton')} className="gap-2 text-[13px] font-normal text-muted-foreground hover:text-foreground active:scale-[0.98]">
               <Type className="w-4 h-4" strokeWidth={1.75} />
-              <span className="hidden md:inline">{t('typographyButton')}</span>
+              <span className="hidden @min-[44rem]/preview-bar:inline">{t('typographyButton')}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent aria-label={t('typographyPopover')} className="w-80 p-3" align="center">
@@ -361,7 +361,7 @@ export const SettingsPanel = forwardRef<SettingsPanelHandle, SettingsPanelProps>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="sm" aria-label={t('layoutButton')} className="gap-2 text-[13px] font-normal text-muted-foreground hover:text-foreground active:scale-[0.98]">
               <Rows3 className="w-4 h-4" strokeWidth={1.75} />
-              <span className="hidden md:inline">{t('layoutButton')}</span>
+              <span className="hidden @min-[44rem]/preview-bar:inline">{t('layoutButton')}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent aria-label={t('layoutPopover')} className="w-80 p-3" align="center">

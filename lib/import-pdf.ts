@@ -34,7 +34,7 @@ const MONTHS: Record<string, number> = {
   oct: 10, october: 10, octubre: 10, nov: 11, november: 11, noviembre: 11, dec: 12, december: 12, dic: 12, diciembre: 12,
 }
 
-const PRESENT = /^(present|current|now|actualidad|actual|presente|hoy|ahora|actualmente)$/i
+const PRESENT = /^(present|current|now|today|actualidad|actual|presente|hoy|ahora|actualmente)$/i
 
 /** "Marzo de 2020", "Mar 2020", "03/2020", "2020" → "2020-03" (year-only → January). */
 export function parseDate(raw: string): string | null {
@@ -48,8 +48,11 @@ export function parseDate(raw: string): string | null {
   return null
 }
 
-const DATE_TOKEN = String.raw`(?:[A-Za-zÀ-ÿ]{3,10}\.?\s+(?:de\s+)?\d{4}|\d{1,2}[/.]\d{4}|\d{4})`
-const RANGE_RE = new RegExp(String.raw`\(?\s*(${DATE_TOKEN})\s*[-–—to]+\s*(${DATE_TOKEN}|[A-Za-zÀ-ÿ]+)\s*\)?(?:\s*·?\s*\(?\d+\s*(?:years?|yrs?|años?|meses|months?|mos?|años?)(?:\s*\d+\s*(?:months?|mos?|meses))?\)?)?`, 'i')
+const DATE_TOKEN = String.raw`(?:[A-Za-zÀ-ÿ]{3,10}\.?\s+(?:de\s+)?\d{4}|\d{1,2}[/.-]\d{4}|\d{4})`
+// A dash, or a word: "2019 to 2021", "Enero 2019 a Marzo 2021", "2019 hasta la actualidad". Words need spaces
+// around them so they can't be read out of the middle of another word.
+const RANGE_SEPARATOR = String.raw`(?:\s*[-–—]+\s*|\s+(?:to|until|a|al|hasta(?:\s+(?:la|el))?)\s+)`
+const RANGE_RE = new RegExp(String.raw`\(?\s*(${DATE_TOKEN})${RANGE_SEPARATOR}(${DATE_TOKEN}|[A-Za-zÀ-ÿ]+)\s*\)?(?:\s*·?\s*\(?\d+\s*(?:years?|yrs?|años?|meses|months?|mos?)(?:\s*\d+\s*(?:months?|mos?|meses))?\)?)?`, 'i')
 
 interface DateRange {
   start: string

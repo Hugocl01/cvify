@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
       // App screens and private/encrypted views, not content — see app/sitemap.ts.
-      disallow: ['/editor', '/editor/*', '/dashboard', '/share', '/applications', '/s/', '/offline.html'],
+      disallow: ['/editor', '/editor/*', '/dashboard', '/share', '/applications', '/offline.html'],
     },
   }
 }

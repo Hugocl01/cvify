@@ -4,9 +4,10 @@ import { SiteNav } from '@/components/marketing/site-nav'
 import { PageHeader } from '@/components/marketing/page-header'
 import { Footer } from '@/components/marketing/footer'
 import { TemplateGalleryGrid } from '@/components/template-gallery/template-gallery-grid'
+import { resolveLocale } from '@/i18n/routing'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params
+  const locale = resolveLocale((await params).locale)
   const t = await getTranslations({ locale, namespace: 'templateGallery' })
   return {
     title: `${t('title')} - CVify`,
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function TemplatesPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params
+  const locale = resolveLocale((await params).locale)
   setRequestLocale(locale)
   const t = await getTranslations({ locale, namespace: 'templateGallery' })
 

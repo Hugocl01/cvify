@@ -143,3 +143,23 @@ describe('parseResumeText — edge cases', () => {
     expect(data.sectionOrder.length).toBeGreaterThan(0)
   })
 })
+
+describe('parseResumeText — ways of writing a date range', () => {
+  const experienceWith = (range: string) =>
+    parseResumeText(['Ana López', 'Experiencia', 'Desarrolladora — Acme', range, 'Hice cosas.']).data.experiences[0]
+
+  it.each([
+    ['Enero 2019 a Marzo 2021', '2019-01', '2021-03'],
+    ['2019 al 2021', '2019-01', '2021-01'],
+    ['Enero 2019 hasta la actualidad', '2019-01', ''],
+    ['03-2019 - 05-2021', '2019-03', '2021-05'],
+    ['Mar 2019 to Present', '2019-03', ''],
+    ['2018 – 2020', '2018-01', '2020-01'],
+  ])('reads "%s"', (range, startDate, endDate) => {
+    expect(experienceWith(range)).toMatchObject({ position: 'Desarrolladora', company: 'Acme', startDate, endDate })
+  })
+
+  it('does not read a range out of a word that merely contains "a" or "to"', () => {
+    expect(experienceWith('Marzo 2019 para 2021')).toBeUndefined()
+  })
+})

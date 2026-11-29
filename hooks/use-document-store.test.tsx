@@ -7,6 +7,7 @@ import { __resetDocumentStorageForTests, loadDocuments, savePendingDocument } fr
 import type { ResumeData } from '@/types/resume'
 import { resetBrowserStorage } from './test-utils'
 import { useDocumentStore } from './use-document-store'
+import { useUndoShortcuts } from './use-undo-shortcuts'
 
 vi.mock('next-intl', async () => (await import('./test-utils')).nextIntlMock())
 vi.mock('sonner', async () => (await import('./test-utils')).sonnerMock())
@@ -43,6 +44,16 @@ describe('loading', () => {
     const { result, unmount } = await mount()
     expect(summaryOf(result.current)).toBe('De antes')
     expect(localStorage.getItem('resume-builder-data')).toBeNull()
+    unmount()
+  })
+
+  it('still loads when an old storage key is damaged', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    localStorage.setItem('resume-builder-data', '{not json')
+    localStorage.setItem('resume-builder-settings', JSON.stringify({ template: 'classic' }))
+    const { result, unmount } = await mount()
+    expect(result.current.isLoaded).toBe(true)
+    expect(result.current.activeSettings.template).toBe('classic')
     unmount()
   })
 
@@ -101,6 +112,65 @@ describe('undo and redo', () => {
     expect(result.current.canRedo).toBe(false)
   })
 
+  it('undoes and redoes design changes (template, colour) like any other edit', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const { result } = await mount()
+    const original = result.current.activeSettings
+
+    at(10_000)
+    act(() => result.current.setActiveSettings((prev) => ({ ...prev, template: 'swiss' })))
+    at(20_000)
+    act(() => result.current.setActiveSettings((prev) => ({ ...prev, primaryColor: '#112233' })))
+
+    act(() => result.current.undo())
+    expect(result.current.activeSettings).toMatchObject({ template: 'swiss', primaryColor: original.primaryColor })
+    act(() => result.current.undo())
+    expect(result.current.activeSettings.template).toBe(original.template)
+    expect(result.current.canUndo).toBe(false)
+
+    act(() => result.current.redo())
+    act(() => result.current.redo())
+    expect(result.current.activeSettings).toMatchObject({ template: 'swiss', primaryColor: '#112233' })
+  })
+
+  it('keeps content and design apart in separate steps, and together when changed at once', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const { result } = await mount()
+    const original = result.current.activeSettings
+
+    at(10_000)
+    act(() => type(result.current, 'texto'))
+    at(20_000)
+    act(() => result.current.setActiveSettings((prev) => ({ ...prev, template: 'swiss' })))
+    act(() => result.current.undo())
+    expect(result.current.activeSettings.template).toBe(original.template)
+    expect(summaryOf(result.current)).toBe('texto')
+
+    // "Load the sample" changes both in the same instant: one step undoes both.
+    at(30_000)
+    act(() => {
+      type(result.current, 'ejemplo')
+      result.current.setActiveSettings((prev) => ({ ...prev, contentLanguage: 'en' }))
+    })
+    act(() => result.current.undo())
+    expect(summaryOf(result.current)).toBe('texto')
+    expect(result.current.activeSettings.contentLanguage).toBe(original.contentLanguage)
+  })
+
+  it('steps back twice when undo is pressed twice before a render', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const { result } = await mount()
+    at(10_000)
+    act(() => type(result.current, 'uno'))
+    at(20_000)
+    act(() => type(result.current, 'dos'))
+    act(() => {
+      result.current.undo()
+      result.current.undo()
+    })
+    expect(summaryOf(result.current)).toBe('')
+  })
+
   it('forgets the redo steps once something new is typed', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     const { result } = await mount()
@@ -116,9 +186,15 @@ describe('undo and redo', () => {
     expect(result.current.canRedo).toBe(false)
   })
 
-  it('answers Ctrl/Cmd+Z, Shift+Z and Ctrl+Y from anywhere on the page', async () => {
+  it('answers Ctrl/Cmd+Z, Shift+Z and Ctrl+Y once the editor wires up the shortcuts', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
-    const { result } = await mount()
+    const hook = renderHook(() => {
+      const store = useDocumentStore()
+      useUndoShortcuts(store.undo, store.redo)
+      return store
+    })
+    await waitFor(() => expect(hook.result.current.isLoaded).toBe(true))
+    const { result } = hook
     at(10_000)
     act(() => type(result.current, 'uno'))
 
@@ -128,6 +204,38 @@ describe('undo and redo', () => {
     expect(summaryOf(result.current)).toBe('uno')
     act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true })))
     act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'y', ctrlKey: true })))
+    expect(summaryOf(result.current)).toBe('uno')
+  })
+
+  it('leaves Ctrl+Z to fields inside a dialog', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const hook = renderHook(() => {
+      const store = useDocumentStore()
+      useUndoShortcuts(store.undo, store.redo)
+      return store
+    })
+    await waitFor(() => expect(hook.result.current.isLoaded).toBe(true))
+    at(10_000)
+    act(() => type(hook.result.current, 'uno'))
+
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    const field = document.createElement('textarea')
+    dialog.append(field)
+    document.body.append(dialog)
+    const event = new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true, cancelable: true })
+    act(() => void field.dispatchEvent(event))
+    expect(event.defaultPrevented).toBe(false)
+    expect(summaryOf(hook.result.current)).toBe('uno')
+    dialog.remove()
+  })
+
+  it('does not take over Ctrl+Z on its own (outside the editor)', async () => {
+    const { result } = await mount()
+    act(() => type(result.current, 'uno'))
+    const event = new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, cancelable: true })
+    act(() => void window.dispatchEvent(event))
+    expect(event.defaultPrevented).toBe(false)
     expect(summaryOf(result.current)).toBe('uno')
   })
 

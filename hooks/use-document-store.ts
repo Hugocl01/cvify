@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo, useRef, type SetStateAction } from 'react'
+import { useState, useEffect, useCallback, useRef, type SetStateAction } from 'react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import type { ResumeData, ResumeSettings, TemplateType } from '@/types/resume'
@@ -14,18 +14,14 @@ import {
   normalizeCoverLetterData,
   normalizeCoverLetterSettings,
   createBlankDocument,
-  isUntouchedDocument,
 } from '@/lib/document-normalize'
 import { recordFirstSeen } from '@/lib/backup-tracker'
 import { clearPendingDocument, loadDocuments, saveDocuments, savePendingDocument, takePendingDocument } from '@/lib/document-storage'
 import { clearSnapshots, maybeSnapshot } from '@/lib/version-history'
-import { applicationActions, getApplications } from '@/lib/applications-store'
-import { addTombstone, readApplicationTombstones, readTombstones, writeApplicationTombstones, writeTombstones } from '@/lib/sync-storage'
-import type { SyncState } from '@/lib/sync-merge'
-import { mergeSyncStates } from '@/lib/sync-merge'
+import { addTombstone, forgetRetiredFeatureData, readTombstones, writeTombstones } from '@/lib/tombstones'
+import type { TabState } from '@/lib/tab-merge'
+import { mergeTabStates } from '@/lib/tab-merge'
 import { openTabChannel, type TabChannel } from '@/lib/tab-channel'
-import { useApplications } from './use-applications'
-import { useSync } from './use-sync'
 
 const ACTIVE_ID_KEY = 'cvify-active-id'
 // Pre-multi-CV storage keys, kept only to migrate existing users' single resume
@@ -39,7 +35,14 @@ const LEGACY_SETTINGS_KEY = 'resume-builder-settings'
 const MAX_HISTORY = 50
 const HISTORY_COALESCE_MS = 800
 
-export type SaveStatus = 'idle' | 'saving' | 'saved'
+/** One undo step: the document's content and design as they were. */
+interface HistoryEntry {
+  data: ResumeData | CoverLetterData
+  settings: ResumeSettings | CoverLetterSettings
+}
+
+/** `error`: the last write failed (most likely storage full); the next successful one clears it. */
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 let storageWarningShown = false
 
@@ -56,7 +59,7 @@ function mergeActive(
 ): CvifyDocument[] {
   const before = docs.find((doc) => doc.id === activeId)
   if (!before || (before.data === data && before.settings === settings)) return docs
-  maybeSnapshot(activeId, before.data, data)
+  void maybeSnapshot(activeId, before.data, data) // in the background: the save itself never waits on the history
   return docs.map((doc) => (doc.id === activeId ? ({ ...doc, data, settings, updatedAt: Date.now() } as CvifyDocument) : doc))
 }
 
@@ -76,25 +79,48 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null)
 
-  // Undo/redo history for the active document's data. The stacks themselves
-  // live in refs (pushing to them shouldn't itself trigger a render), but
-  // `canUndo`/`canRedo` are real state — render must never read a ref, so
-  // these are the only thing consumers (and the return value below) see.
+  // Undo/redo history for the active document: its content *and* its design (template, colour, fonts…), so
+  // trying a template and pressing Ctrl+Z goes back like any other edit. The stacks themselves live in refs
+  // (pushing to them shouldn't itself trigger a render), but `canUndo`/`canRedo` are real state — render must
+  // never read a ref, so these are the only thing consumers (and the return value below) see.
   const activeDataRef = useRef(activeData)
   useEffect(() => {
     activeDataRef.current = activeData
   }, [activeData])
-  const undoStackRef = useRef<(ResumeData | CoverLetterData)[]>([])
-  const redoStackRef = useRef<(ResumeData | CoverLetterData)[]>([])
+  const activeSettingsRef = useRef(activeSettings)
+  useEffect(() => {
+    activeSettingsRef.current = activeSettings
+  }, [activeSettings])
+  const undoStackRef = useRef<HistoryEntry[]>([])
+  const redoStackRef = useRef<HistoryEntry[]>([])
   const lastSnapshotAt = useRef(0)
   const [canUndo, setCanUndo] = useState(false)
   const [canRedo, setCanRedo] = useState(false)
 
-  // Settings edits (template, colour, fonts…) are saved by the same debounced effect as data.
-  const setActiveSettingsMarked = useCallback((value: SetStateAction<ResumeSettings | CoverLetterSettings>) => {
+  const currentEntry = (): HistoryEntry => ({ data: activeDataRef.current, settings: activeSettingsRef.current })
+
+  /**
+   * Opens a new undo step unless the previous edit was moments ago. Coalescing by time alone (not by what kind of
+   * edit it was) keeps a burst of typing — or a slider being dragged — as one step, and keeps actions that change
+   * content and design together ("load the sample") as one step too.
+   */
+  const recordHistory = useCallback(() => {
+    const now = Date.now()
+    if (now - lastSnapshotAt.current > HISTORY_COALESCE_MS) {
+      undoStackRef.current = [...undoStackRef.current, currentEntry()].slice(-MAX_HISTORY)
+      redoStackRef.current = []
+      setCanUndo(true)
+      setCanRedo(false)
+    }
+    lastSnapshotAt.current = now
     setSaveStatus('saving')
-    setActiveSettings(value)
   }, [])
+
+  // Settings edits are saved by the same debounced effect as data, and undone with it.
+  const setActiveSettingsWithHistory = useCallback((value: SetStateAction<ResumeSettings | CoverLetterSettings>) => {
+    recordHistory()
+    setActiveSettings(value)
+  }, [recordHistory])
 
   const resetHistory = useCallback(() => {
     undoStackRef.current = []
@@ -107,62 +133,42 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
   // Wraps setActiveData so structural edits (add/remove/duplicate/reorder)
   // and coalesced bursts of typing each become one undo step.
   const setActiveDataWithHistory = useCallback((updater: (prev: ResumeData | CoverLetterData) => ResumeData | CoverLetterData) => {
-    const now = Date.now()
-    if (now - lastSnapshotAt.current > HISTORY_COALESCE_MS) {
-      undoStackRef.current = [...undoStackRef.current, activeDataRef.current].slice(-MAX_HISTORY)
-      redoStackRef.current = []
-      setCanUndo(true)
-      setCanRedo(false)
-    }
-    lastSnapshotAt.current = now
-    setSaveStatus('saving')
+    recordHistory()
     setActiveData(updater)
-  }, [])
+  }, [recordHistory])
 
-  const undo = useCallback(() => {
-    if (undoStackRef.current.length === 0) return
-    const snapshot = undoStackRef.current[undoStackRef.current.length - 1]
-    undoStackRef.current = undoStackRef.current.slice(0, -1)
-    redoStackRef.current = [...redoStackRef.current, activeDataRef.current]
+  /** Puts a history entry in place. The refs move with it, so a second press before the next render steps further back. */
+  const applyEntry = (entry: HistoryEntry) => {
+    activeDataRef.current = entry.data
+    activeSettingsRef.current = entry.settings
     lastSnapshotAt.current = 0
     setSaveStatus('saving')
-    setActiveData(snapshot)
+    setActiveData(entry.data)
+    setActiveSettings(entry.settings)
+  }
+
+  const undo = useCallback(() => {
+    const entry = undoStackRef.current.at(-1)
+    if (!entry) return
+    undoStackRef.current = undoStackRef.current.slice(0, -1)
+    redoStackRef.current = [...redoStackRef.current, currentEntry()]
+    applyEntry(entry)
     setCanUndo(undoStackRef.current.length > 0)
     setCanRedo(true)
   }, [])
 
   const redo = useCallback(() => {
-    if (redoStackRef.current.length === 0) return
-    const snapshot = redoStackRef.current[redoStackRef.current.length - 1]
+    const entry = redoStackRef.current.at(-1)
+    if (!entry) return
     redoStackRef.current = redoStackRef.current.slice(0, -1)
-    undoStackRef.current = [...undoStackRef.current, activeDataRef.current]
-    lastSnapshotAt.current = 0
-    setSaveStatus('saving')
-    setActiveData(snapshot)
+    undoStackRef.current = [...undoStackRef.current, currentEntry()]
+    applyEntry(entry)
     setCanRedo(redoStackRef.current.length > 0)
     setCanUndo(true)
   }, [])
 
-  // Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z (or Ctrl+Y) — active regardless of focus,
-  // including inside a focused input: in a form this dense, an app-level undo
-  // across the whole document is more useful than the browser's native
-  // per-field undo, which only ever reverts raw typed characters in isolation.
-  useEffect(() => {
-    if (!enabled) return
-    const handler = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' && e.key.toLowerCase() !== 'y') return
-      if (e.key.toLowerCase() === 'y') {
-        e.preventDefault()
-        redo()
-        return
-      }
-      e.preventDefault()
-      if (e.shiftKey) redo()
-      else undo()
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [enabled, undo, redo])
+  // The Ctrl/Cmd+Z shortcuts are wired up by the editor (hooks/use-undo-shortcuts.ts), not here: this store
+  // stays alive on every page that lists documents, where Ctrl+Z belongs to whatever field is being typed in.
 
   // Load documents on mount (IndexedDB, migrating from localStorage and from the old single-resume keys if needed).
   // Async on purpose: state is only set once the data has arrived.
@@ -181,14 +187,24 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
       if (loaded.length === 0) {
         const legacyData = localStorage.getItem(LEGACY_DATA_KEY)
         const legacySettings = localStorage.getItem(LEGACY_SETTINGS_KEY)
+        // A damaged old key must not stop the load: an exception here would leave the editor on its loader for good.
+        const parseLegacy = <T,>(raw: string | null, normalize: (value: unknown) => T, fallback: T): T => {
+          if (!raw) return fallback
+          try {
+            return normalize(JSON.parse(raw))
+          } catch (e) {
+            console.error('Skipping unreadable legacy resume data:', e)
+            return fallback
+          }
+        }
         if (legacyData || legacySettings) {
           loaded = [
             {
               kind: 'resume',
               id: crypto.randomUUID(),
               name: t('defaultDocumentName'),
-              data: legacyData ? normalizeResumeData(JSON.parse(legacyData)) : defaultResumeData,
-              settings: legacySettings ? normalizeResumeSettings(JSON.parse(legacySettings)) : defaultResumeSettings,
+              data: parseLegacy(legacyData, normalizeResumeData, defaultResumeData),
+              settings: parseLegacy(legacySettings, normalizeResumeSettings, defaultResumeSettings),
               updatedAt: Date.now(),
             },
           ]
@@ -217,6 +233,7 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
       setActiveData(active.data)
       setActiveSettings(active.settings)
       recordFirstSeen()
+      forgetRetiredFeatureData()
       setIsLoaded(true)
     }
 
@@ -263,6 +280,7 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
         .catch((e) => {
           // Most likely a quota error (disk full / blocked storage). Warn once so the user knows edits aren't saving.
           console.error('Failed to save documents:', e)
+          setSaveStatus('error')
           if (!storageWarningShown) {
             storageWarningShown = true
             toast.error(tRef.current('storageFullTitle'), { description: tRef.current('storageFullDescription'), duration: 10000 })
@@ -404,14 +422,14 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
 
   const renameDocument = useCallback((id: string, name: string) => {
     setDocuments((prev) => {
-      // Counts as an edit, so another device picks the new name up when it syncs.
+      // Counts as an edit, so another open tab picks the new name up when it reconciles.
       return prev.map((doc) => (doc.id === id ? { ...doc, name, updatedAt: Date.now() } : doc))
     })
   }, [])
 
   const deleteDocument = useCallback((id: string) => {
-    clearSnapshots(id)
-    addTombstone(id) // remembered so that syncing doesn't bring the document back from another device
+    void clearSnapshots(id)
+    addTombstone(id) // remembered so that another open tab that still holds it doesn't bring it back
     const live = liveRef.current
     const remaining = live.documents.filter((doc) => doc.id !== id)
     const next = remaining.length > 0 ? remaining : [createBlankDocument('resume', t('defaultDocumentName'))]
@@ -427,47 +445,34 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
   }, [t, resetHistory])
 
   /** The documents as they are right now: the open one with its unsaved edits, without touching version history the way a save does. */
-  const liveState = (options: { leaveOutStarter: boolean; withApplications: boolean }) => {
+  const liveState = () => {
     const live = liveRef.current
-    const docs = live.documents.map((doc) =>
+    const documents = live.documents.map((doc) =>
       doc.id === live.activeId && (doc.data !== live.activeData || doc.settings !== live.activeSettings)
         ? ({ ...doc, data: live.activeData, settings: live.activeSettings, updatedAt: Date.now() } as CvifyDocument)
         : doc,
     )
-    // A browser's one untouched starter document isn't worth syncing: it would just appear, empty, on every other device.
-    const starter = options.leaveOutStarter && docs.length === 1 && isUntouchedDocument(docs[0]) ? docs[0].id : null
-    const shared = starter ? [] : docs
-    const state: SyncState = { documents: shared, tombstones: readTombstones() }
-    if (options.withApplications) {
-      state.applications = getApplications()
-      state.applicationTombstones = readApplicationTombstones()
-    }
-    return { state, local: { data: live.activeData, activeId: live.activeId, starter } }
+    const state: TabState = { documents, tombstones: readTombstones() }
+    return { state, local: { data: live.activeData, activeId: live.activeId } }
   }
 
   type LiveLocal = ReturnType<typeof liveState>['local']
 
-  /** Puts documents that arrived from another device or tab in place, keeping what the user is typing. */
-  const applyMerged = (merged: SyncState, local: LiveLocal) => {
+  /** Puts documents that another tab saved in place, keeping what the user is typing. */
+  const applyMerged = (merged: TabState, local: LiveLocal) => {
     writeTombstones(merged.tombstones)
-    if (merged.applications) {
-      writeApplicationTombstones(merged.applicationTombstones ?? {})
-      applicationActions.replace(merged.applications)
-    }
-    // Other documents arrived: the untouched starter makes way for them.
-    const arrived = merged.documents.length > 0 ? merged.documents : local.starter ? liveRef.current.documents : []
-    const next = arrived.length > 0 ? arrived : [createBlankDocument('resume', tRef.current('defaultDocumentName'))]
+    const next = merged.documents.length > 0 ? merged.documents : [createBlankDocument('resume', tRef.current('defaultDocumentName'))]
     const active = next.find((doc) => doc.id === local.activeId)
     if (!active) {
-      // The open document was deleted elsewhere.
+      // The open document was deleted in another tab.
       setActiveId(next[0].id)
       localStorage.setItem(ACTIVE_ID_KEY, next[0].id)
       setActiveData(next[0].data)
       setActiveSettings(next[0].settings)
       resetHistory()
     } else if (active.data !== local.data && activeDataRef.current === local.data) {
-      // It was edited last elsewhere and nothing was typed here in the meantime. (If something was, the
-      // newer local edit stands and the next round carries it out.)
+      // It was edited last in another tab and nothing was typed here in the meantime. (If something was, the
+      // newer local edit stands and is saved over it.)
       setActiveData(active.data)
       setActiveSettings(active.settings)
       resetHistory()
@@ -475,16 +480,9 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
     setDocuments(next)
   }
 
-  // Multi-device sync (does nothing until the user turns it on from the dashboard).
-  const { applications } = useApplications()
-  const syncToken = useMemo(() => ({ documents, applications }), [documents, applications])
-  const sync = useSync(isLoaded, syncToken, {
-    getLocal: () => liveState({ leaveOutStarter: true, withApplications: true }),
-    apply: applyMerged,
-  })
-
   // Other tabs of this browser: when one saves, fold what it wrote into this tab's list, so that this tab
-  // never works from — and later writes back — a list that is missing the other's documents.
+  // never works from — and later writes back — a list that is missing the other's documents. A document deleted
+  // in one tab leaves a tombstone, so another tab that still holds it doesn't bring it back.
   const reconcile = async () => {
     if (!liveRef.current.isLoaded) return
     let stored: CvifyDocument[]
@@ -493,8 +491,8 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
     } catch {
       return
     }
-    const { state, local } = liveState({ leaveOutStarter: false, withApplications: false })
-    const { state: merged, changesLocal } = mergeSyncStates(state, { documents: stored, tombstones: state.tombstones })
+    const { state, local } = liveState()
+    const { state: merged, changesLocal } = mergeTabStates(state, { documents: stored, tombstones: state.tombstones })
     if (changesLocal) applyMerged(merged, local)
   }
   const reconcileRef = useRef(reconcile)
@@ -515,14 +513,13 @@ export function useDocumentStore({ enabled = true }: { enabled?: boolean } = {})
   }, [isLoaded])
 
   return {
-    sync,
     documents,
     activeId,
     activeDocument: documents.find((d) => d.id === activeId),
     activeData,
     activeSettings,
     setActiveData: setActiveDataWithHistory,
-    setActiveSettings: setActiveSettingsMarked,
+    setActiveSettings: setActiveSettingsWithHistory,
     isLoaded,
     saveStatus,
     lastSavedAt,

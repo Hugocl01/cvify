@@ -1,6 +1,7 @@
 import type { ResumeData, ResumeSettings } from '@/types/resume'
 import { emailError, dateRangeError, SUMMARY_RECOMMENDED_MAX } from '@/lib/validation'
 import { ATS_RISK_TEMPLATES } from '@/lib/template-registry'
+import type messages from '@/messages/es.json'
 
 export type CheckStatus = 'ok' | 'warn' | 'fail'
 
@@ -17,7 +18,11 @@ export interface ResumeAnalysis {
 }
 
 /** Translator scoped to the `analysis` message namespace (see messages/{es,en}.json). */
-export type AnalysisTranslator = (key: string, values?: Record<string, string | number>) => string
+type AnalysisMessages = (typeof messages)['analysis']
+type LabelKey = keyof AnalysisMessages['labels'] & string
+type DetailKey = keyof AnalysisMessages['details'] & string
+/** Checked against messages/es.json: a check can't point at copy that doesn't exist. */
+export type AnalysisTranslator = (key: `labels.${LabelKey}` | `details.${DetailKey}`, values?: Record<string, string | number>) => string
 
 /**
  * Lightweight, offline heuristic review of a CV. Not a real ATS, but it catches
@@ -27,7 +32,7 @@ export type AnalysisTranslator = (key: string, values?: Record<string, string | 
 export function analyzeResume(data: ResumeData, settings: ResumeSettings, t: AnalysisTranslator): ResumeAnalysis {
   const { personalInfo: p, summary, experiences, education, skills } = data
   const checks: AnalysisCheck[] = []
-  const add = (id: string, labelKey: string, status: CheckStatus, detailKey: string, values?: Record<string, string | number>) =>
+  const add = (id: string, labelKey: LabelKey, status: CheckStatus, detailKey: DetailKey, values?: Record<string, string | number>) =>
     checks.push({ id, label: t(`labels.${labelKey}`), status, detail: t(`details.${detailKey}`, values) })
 
   // Contact

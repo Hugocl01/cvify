@@ -10,9 +10,10 @@ import { TemplateShowcase } from '@/components/marketing/template-showcase'
 import { CtaBand } from '@/components/marketing/cta-band'
 import { Footer } from '@/components/marketing/footer'
 import { TEMPLATE_COUNT } from '@/lib/template-registry'
+import { resolveLocale } from '@/i18n/routing'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params
+  const locale = resolveLocale((await params).locale)
   const t = await getTranslations({ locale, namespace: 'landing' })
 
   return {
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function LocaleHomePage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params
+  const locale = resolveLocale((await params).locale)
   // Without this, next-intl reads the request headers and the page can't be prerendered.
   setRequestLocale(locale)
 

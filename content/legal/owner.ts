@@ -10,4 +10,4 @@ export const OWNER = {
   email: '[CORREO DE CONTACTO]',
 }
 
-export const LEGAL_UPDATED = 'Última actualización: 2 de noviembre de 2026'
+export const LEGAL_UPDATED = 'Última actualización: 29 de noviembre de 2026'

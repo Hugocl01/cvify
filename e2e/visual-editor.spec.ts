@@ -38,6 +38,8 @@ for (const [label, viewport] of [['desktop', { width: 1440, height: 900 }], ['mo
       await page.addInitScript(() => {
         Math.random = () => 0.37
       })
+      // A letter drafted from an offer carries today's date: without a fixed date the snapshots would change daily.
+      await page.clock.setFixedTime(new Date('2026-03-02T10:00:00'))
     })
 
     test('the CV editor', async ({ page }, testInfo) => {
