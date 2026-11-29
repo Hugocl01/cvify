@@ -6,7 +6,7 @@ import { ErrorBoundary } from '@/components/error-boundary'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useIsMobile } from '@/components/ui/use-mobile'
+import { useIsMobile } from '@/hooks/use-mobile'
 import type { BuilderNamespace } from './editor-namespace'
 
 const TAB_CLASS =
@@ -49,10 +49,12 @@ export function EditorLayout({ namespace, header, form, preview, settingsPanel, 
 
   const previewPanel = (
     <aside aria-label={t('previewLabel')} className="h-full flex flex-col bg-muted/40">
-      <div className="px-6 md:px-8 py-3 border-b bg-background no-print flex items-center justify-between gap-3 min-h-14">
-        <div className="flex items-baseline gap-3 shrink-0">
-          <span className="eyebrow">{t('previewLabel')}</span>
-          {showLiveHint && <span className="hidden xl:inline text-[13px] text-muted-foreground">{t('previewLiveHint')}</span>}
+      {/* A size container: the toolbar's labels and the live hint appear by the width this bar actually has (the
+          form panel takes part of the window), not by the window's width — which let "Descargar" spill past the edge. */}
+      <div className="@container/preview-bar px-6 md:px-8 py-3 border-b bg-background no-print flex items-center justify-between gap-3 min-h-14">
+        <div className="flex items-baseline gap-3 min-w-0">
+          <span className="eyebrow shrink-0">{t('previewLabel')}</span>
+          {showLiveHint && <span className="hidden @min-[64rem]/preview-bar:inline truncate text-[13px] text-muted-foreground">{t('previewLiveHint')}</span>}
         </div>
         {!isMobile && settingsPanel}
       </div>
@@ -113,7 +115,9 @@ export function EditorLayout({ namespace, header, form, preview, settingsPanel, 
       {/* Left panel: form */}
       <div className="w-[45%] max-w-140 h-dvh border-r no-print">{formPanel}</div>
       {/* Right panel: preview */}
-      <div className="flex-1 h-dvh print:w-full">{previewPanel}</div>
+      {/* min-w-0: a flex item won't shrink below its content's width by default, and the A4 page is wider than this
+          column on a laptop — the whole page then scrolled sideways instead of the preview scaling down. */}
+      <div className="flex-1 min-w-0 h-dvh print:w-full">{previewPanel}</div>
       {overlays}
     </div>
   )

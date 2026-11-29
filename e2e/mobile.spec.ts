@@ -45,3 +45,17 @@ test('the editor works on a phone: tabs switch between form and preview', async 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
   expect(overflow).toBe(true)
 })
+
+test.describe('on a real phone browser', () => {
+  // `isMobile` makes the browser honour the viewport meta tag the way a phone does: content wider than the screen
+  // grows the layout viewport (and `window.innerWidth`) instead of only scrolling. The editor used to read that
+  // inflated innerWidth, render its desktop layout and stay stuck there.
+  test.use({ isMobile: true })
+
+  test('the editor opens in its phone layout, without sideways scrolling', async ({ page }) => {
+    await page.goto('/editor')
+    await expect(page.getByRole('tab', { name: 'Editar' })).toBeVisible()
+    const overflow = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, screen: document.documentElement.clientWidth }))
+    expect(overflow.doc).toBeLessThanOrEqual(overflow.screen)
+  })
+})

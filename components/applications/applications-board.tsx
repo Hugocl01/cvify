@@ -251,7 +251,7 @@ export function ApplicationsBoard() {
                                 <button
                                   type="button"
                                   onClick={() => update(app.id, { followUpDate: addDays(todayIso(), FOLLOW_UP_DAYS) })}
-                                  className="inline-flex items-center gap-1 rounded-md bg-warning/20 px-1.5 py-0.5 transition-colors hover:bg-warning/30"
+                                  className="inline-flex items-center gap-1 rounded-md bg-warning/10 px-1.5 py-0.5 transition-colors hover:bg-warning/15"
                                 >
                                   <Check className="size-3" />
                                   {t('followUpDone', { days: FOLLOW_UP_DAYS })}
