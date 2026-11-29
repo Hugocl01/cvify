@@ -1,3 +1,4 @@
+import { hasLocale, type Locale } from 'next-intl'
 import { defineRouting } from 'next-intl/routing'
 import { createNavigation } from 'next-intl/navigation'
 
@@ -12,3 +13,11 @@ export const routing = defineRouting({
 })
 
 export const { Link, redirect, usePathname, useRouter, getPathname } = createNavigation(routing)
+
+/**
+ * Narrows the `[locale]` route segment (a plain string) to a configured locale. The layout already answers 404 for
+ * anything else, so the fallback only keeps the types honest.
+ */
+export function resolveLocale(value: string): Locale {
+  return hasLocale(routing.locales, value) ? value : routing.defaultLocale
+}
