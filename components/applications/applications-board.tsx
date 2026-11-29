@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { AnimatePresence, LayoutGroup, m } from 'motion/react'
 import { toast } from 'sonner'
-import { ArrowRight, BellRing, CalendarClock, Check, ExternalLink, FileText, Mail, MoreVertical, Pencil, Plus, Trash2, Briefcase } from 'lucide-react'
+import { ArrowRight, BellRing, CalendarClock, CalendarPlus, Check, ExternalLink, FileText, Mail, MoreVertical, Pencil, Plus, Trash2, Briefcase } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -20,6 +20,8 @@ import { CountUp } from '@/components/motion/count-up'
 import { Stagger, StaggerItem } from '@/components/motion/reveal'
 import { useApplications } from '@/hooks/use-applications'
 import { trackEvent } from '@/lib/analytics'
+import { buildFollowUpCalendar, followUpsForCalendar } from '@/lib/calendar'
+import { downloadBlob } from '@/lib/document-io'
 import { safeHref } from '@/lib/sanitize'
 import { useSharedDocumentStore } from '@/components/document/document-store-provider'
 import { useRouter } from '@/i18n/routing'
@@ -49,6 +51,7 @@ export function ApplicationsBoard() {
   const groups = useMemo(() => groupByStatus(applications ?? []), [applications])
   const stats = useMemo(() => summarize(applications ?? []), [applications])
   const dueCount = useMemo(() => dueFollowUps(applications ?? []).length, [applications])
+  const calendarCount = useMemo(() => followUpsForCalendar(applications ?? []).length, [applications])
   const docName = (id: string) => store.documents.find((d) => d.id === id)?.name
 
   if (!isLoaded) {
@@ -82,6 +85,17 @@ export function ApplicationsBoard() {
   const moveTo = (app: JobApplication, status: ApplicationStatus) => {
     update(app.id, statusChange(app, status))
     setLanded((current) => ({ status, n: (current?.n ?? 0) + 1 }))
+  }
+  const exportCalendar = () => {
+    const ics = buildFollowUpCalendar(applications ?? [], {
+      calendarName: t('calendar.name'),
+      summary: (what) => t('calendar.summary', { what }),
+      untitled: t('calendar.untitled'),
+      postingLabel: t('posting'),
+    })
+    downloadBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'cvify-seguimientos.ics')
+    trackEvent('follow_ups_exported', { count: calendarCount })
+    toast.success(t('calendar.downloaded'), { description: t('calendar.downloadedHint') })
   }
   const handleRemove = (app: JobApplication) => {
     remove(app.id)
@@ -136,6 +150,15 @@ export function ApplicationsBoard() {
           </StaggerItem>
         ))}
       </Stagger>
+
+      {calendarCount > 0 && (
+        <div className="mb-4 flex justify-end">
+          <Button variant="outline" size="sm" onClick={exportCalendar}>
+            <CalendarPlus />
+            {t('calendar.export', { count: calendarCount })}
+          </Button>
+        </div>
+      )}
 
       {dueCount > 0 && (
         <div role="status" className="mb-4 flex items-center gap-2.5 rounded-xl border border-warning/30 bg-warning/10 px-4 py-2.5 text-[13px] text-warning">

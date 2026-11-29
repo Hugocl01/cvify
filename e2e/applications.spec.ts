@@ -34,6 +34,19 @@ test.describe('applications tracker', () => {
     await expect(page.getByRole('status').filter({ hasText: 'necesita seguimiento' })).toHaveCount(0)
   })
 
+  test('follow-ups can be downloaded as a calendar file', async ({ page }) => {
+    await seed(page, '2030-03-15')
+    await page.goto('/applications')
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Añadir 1 seguimiento al calendario' }).click()
+    const file = await download
+    expect(file.suggestedFilename()).toBe('cvify-seguimientos.ics')
+    const ics = await (await file.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks).toString('utf8'))
+    expect(ics).toContain('BEGIN:VCALENDAR')
+    expect(ics).toContain('DTSTART;VALUE=DATE:20300315')
+    expect(ics).toContain('SUMMARY:Seguimiento: Data engineer · Globex')
+  })
+
   test('logging an application from the editor links the CV', async ({ page }) => {
     await openEditorWithSample(page)
     await page.getByRole('button', { name: 'Mi CV' }).click()

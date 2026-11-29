@@ -1092,6 +1092,14 @@
     "dueBadge": "{count, plural, one {# seguimiento pendiente} other {# seguimientos pendientes}}",
     "trackMenu": "Registrar candidatura",
     "tracked": "Candidatura registrada",
-    "viewBoard": "Ver candidaturas"
+    "viewBoard": "Ver candidaturas",
+    "calendar": {
+      "export": "{count, plural, one {Añadir # seguimiento al calendario} other {Añadir # seguimientos al calendario}}",
+      "name": "Seguimiento de candidaturas · CVify",
+      "summary": "Seguimiento: {what}",
+      "untitled": "Candidatura",
+      "downloaded": "Calendario descargado",
+      "downloadedHint": "Ábrelo para añadir los recordatorios a tu calendario. Si más adelante lo descargas de nuevo, la mayoría de calendarios actualizarán los eventos en lugar de duplicarlos."
+    }
   }
 }
